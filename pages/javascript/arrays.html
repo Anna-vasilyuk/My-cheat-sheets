@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Перетворення типів — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Arrays and Objects</h1>
+      <p>Масиви, об'єкти, методи масивів, destructuring, spread/rest</p>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Вступ про об'єкти -->
+      <section class="conversion-intro">
+        <h2>Що таке Object?</h2>
+        <p>
+          <strong>JavaScript об'єкт</strong> — це самостійна одиниця, що має
+          властивості та методи. Порівняємо із чашкою: у неї є колір, форма,
+          вага та матеріал. Так само об'єкти мають властивості, які визначають
+          їхні характеристики.
+        </p>
+        <p>
+          Властивість об'єкта — це по суті звичайна змінна, але закріплена за
+          конкретним об'єктом. Отримати доступ до неї можна через крапку:
+          <code>objectName.propertyName</code>.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const cup = {
+  color: "білий",
+  material: "кераміка",
+  volume: 300
+};
+
+console.log(cup.color); // "білий"
+console.log(cup.volume); // 300</code></pre>
+        </div>
+      </section>
+
+      <!-- Секція 2: Зміна const об'єкта -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Чи можна змінити const об'єкт?</h2>
+          </div>
+        </div>
+
+        <p>
+          Ключове слово <code>const</code> захищає саму змінну від перезапису,
+          але <strong>дозволяє змінювати властивості</strong>
+          всередині об'єкта.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const user = {
+  name: "Anton"
+};
+
+user.name = "Anna"; // Чи буде працювати?
+
+console.log(user.name); // "Anna" — Так, працює!</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Що відбувається?</strong>
+          <p>
+            Ми не змінюємо посилання на сам об'єкт <code>user</code>, а лише
+            оновлюємо значення його внутрішньої властивості <code>name</code>.
+            Проте спроба написати <code>user = { name: "Anna" }</code> викличе
+            помилку.
+          </p>
+        </div>
+
+        <button onclick="showConstObject()">Перевірити приклад</button>
+        <div class="conversion-result" id="const-obj-result"></div>
+      </section>
+
+      <!-- Секція 3: Цикл for...in -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Перебір об'єкта: цикл for...in</h2>
+          </div>
+        </div>
+
+        <p>
+          Цикл <code>for...in</code> проходить по всіх властивостях об'єкта, що
+          перераховуються, по черзі повертаючи кожен ключ.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const person = { 
+  name: "John", 
+  age: 30, 
+  gender: "male" 
+};
+
+for (const key in person) {
+  console.log(`Key: ${key}, Value: ${person[key]}`);
+}
+// Key: name, Value: John
+// Key: age, Value: 30
+// Key: gender, Value: male</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Важливий нюанс:</strong>
+          <p>
+            Всередині циклу ми звертаємось до значення через квадратні дужки
+            <code>person[key]</code>, оскільки <code>key</code> — це змінна, яка
+            зберігає назву ключа у вигляді рядка.
+          </p>
+        </div>
+
+        <button onclick="showForInExample()">Перевірити цикл</button>
+        <div class="conversion-result" id="forin-result"></div>
+      </section>
+
+      <!-- Секція 4: Методи об'єкта -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Методи об'єкта</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Метод</strong> — це функція, асоційована з об'єктом (тобто
+          властивість об'єкта, значенням якої є функція). Вони описують дії, які
+          може виконувати об'єкт.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const person = {
+  name: "John",
+  age: 30,
+  gender: "male",
+  sayHi() {
+    console.log("Hi");
+  }
+};
+
+person.sayHi(); // "Hi"</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Що відбувається?</strong>
+          <p>
+            <code>sayHi()</code> — це скорочений сучасний запис методу всередині
+            об'єкта. Викликається він через крапку з круглими дужками:
+            <code>person.sayHi()</code>.
+          </p>
+        </div>
+
+        <button onclick="showMethodExample()">Викликати метод</button>
+        <div class="conversion-result" id="method-result"></div>
+      </section>
+      <!-- Секція 5: Практика по об'єктах -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Практика: Метод об'єкта</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Завдання:</strong> створіть об'єкт <code>user</code> із
+          властивостями <code>name</code> (рядок), <code>age</code> (число),
+          <code>email</code> (рядок) та <code>isAdmin</code> (булеве значення).
+          Додайте метод <code>getInfo</code>, який повертає рядок у форматі:
+          <em
+            >"Користувач: [ім'я], Вік: [вік], Електронна пошта: [пошта],
+            Адміністратор: [так/ні]"</em
+          >.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Розв'язок</div>
+          <pre><code>const user = {
+  name: "John",
+  age: 30,
+  email: "john@example.com",
+  isAdmin: true,
+  getInfo: function() {
+    const isAdminString = this.isAdmin ? "Так" : "Ні";
+    return `Користувач: ${this.name}, Вік: ${this.age}, Електронна пошта: ${this.email}, Адміністратор: ${isAdminString}`;
+  }
+};
+
+console.log(user.getInfo());</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює?</strong>
+          <p>
+            За допомогою тернарного оператора
+            <code>this.isAdmin ? "Так" : "Ні"</code> ми перетворюємо булеве
+            значення <code>true</code> у зрозуміле слово "Так". Ключове слово
+            <code>this</code> вказує на поточний об'єкт <code>user</code>,
+            дозволяючи безпечно отримати доступ до його властивостей.
+          </p>
+        </div>
+
+        <button onclick="showUserPractice()">Запустити розв'язок</button>
+        <div class="conversion-result" id="user-practice-result"></div>
+      </section>
+      <!-- Секція 6: Що таке масив -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Що таке масив (Array)?</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Масив</strong> — це впорядкована колекція значень. Кожне
+          значення називається <strong>елементом</strong> і має свою числову
+          позицію — <strong>індекс</strong> (відлік завжди починається з
+          <code>0</code>).
+        </p>
+
+        <p>
+          Масиви в JavaScript не типізовані: один масив може одночасно зберігати
+          рядки, числа, булеві значення та навіть об'єкти. Окремого типу «масив»
+          не існує — технічно він належить до типу
+          <code>object</code>.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const array = [
+  { type: "plate", form: "standard", material: "porcelain", radius: 200 },
+  "cup0",
+  "cup1",
+  "cup2",
+  "cup3",
+  "cup4",
+  "cup5"
+];
+
+console.log(array[0]); // { type: "plate", ... } (об'єкт)
+console.log(array[1]); // "cup0"
+console.log(array[6]); // "cup5"</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Важливий нюанс:</strong>
+          <p>
+            Перший елемент масиву завжди має індекс <code>0</code>, тому сьомий
+            за рахунком елемент <code>"cup5"</code> знаходиться під індексом
+            <code>6</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Секція 7: Базові операції з масивом -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Створення та робота з елементами</h2>
+          </div>
+        </div>
+
+        <p>
+          Найлегше створити масив за допомогою літералу — списку елементів у
+          квадратних дужках <code>[]</code>, розділених комами.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>// 1. Створення масиву
+const fruits = ["apple", "banana", "cherry"];
+
+// 2. Отримання доступу до елементу за індексом
+const firstFruit = fruits[0]; // "apple"
+
+// 3. Зміна значення елементу
+fruits[1] = "orange"; // ["apple", "orange", "cherry"]
+
+// 4. Отримання довжини масиву
+const length = fruits.length; // 3</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює?</strong>
+          <p>
+            Властивість <code>.length</code> автоматично підраховує кількість
+            елементів у масиві. Як і у випадку з об'єктами, <code>const</code>
+            дозволяє змінювати окремі елементи всередині масиву.
+          </p>
+        </div>
+
+        <button onclick="showArraysBasicExample()">Перевірити приклад</button>
+        <div class="conversion-result" id="arrays-basic-result"></div>
+      </section>
+      <!-- Секція 8: Метод includes() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Метод includes() — пошук елемента</h2>
+          </div>
+        </div>
+
+        <p>
+          Метод <code>includes()</code> перевіряє, чи є певний елемент у масиві.
+          Він працює як запитання «Так чи Ні?» і завжди повертає логічне
+          значення: <code>true</code> (знайдено) або <code>false</code>
+          (не знайдено).
+        </p>
+
+        <p>
+          <strong>Синтаксис:</strong>
+          <code>array.includes(що_шукаємо, з_якого_індексу_почати)</code>.
+          Другий параметр не обов'язковий — за замовчуванням пошук іде з початку
+          (індекс <code>0</code>).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const numbers =;
+
+// 1. Звичайний пошук з самого початку:
+console.log(numbers.includes(1)); // true (одиниця є на 0-му місці)
+
+// 2. Пошук з підступом (починаємо з 1-го індексу):
+// Індекс 0 (число 1) ми пропускаємо і дивимось тільки на індекс 1 (число 2)
+if (numbers.includes(1, 1)) {
+  console.log("Found");
+} else {
+  console.log("Not found"); // Виведе саме це!
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому вивело "Not found"?</strong>
+          <p>
+            У масиві <code>[1, 2]</code> число <code>1</code> має індекс
+            <code>0</code>, а число <code>2</code> — індекс <code>1</code>.
+            Запис <code>includes(1, 1)</code> наказує: «Шукай одиницю, починаючи
+            з індексу 1». Оскільки пошук стартує вже після першого елемента,
+            одиниця залишається позаду і не знаходиться.
+          </p>
+        </div>
+
+        <button onclick="showIncludesExample()">Перевірити приклад</button>
+        <div class="conversion-result" id="includes-result"></div>
+      </section>
+      <!-- Секція 9: push, pop, unshift, shift -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Додавання та видалення: push, pop, unshift, shift</h2>
+          </div>
+        </div>
+
+        <p>
+          Уявіть масив як <strong>чергу в магазині</strong>. У неї є початок
+          (лівий край) і кінець (правий край). Щоб змінювати цю чергу, у
+          JavaScript є 4 прості команди.
+        </p>
+
+        <div class="conversion-functions">
+          <div>
+            <strong>push("елемент")</strong>
+            <span>Додає новий елемент у <strong>кінець</strong> масиву.</span>
+          </div>
+
+          <div>
+            <strong>pop()</strong>
+            <span
+              >Видаляє <strong>останній</strong> елемент і повертає його.</span
+            >
+          </div>
+
+          <div>
+            <strong>unshift("елемент")</strong>
+            <span>Додає новий елемент на <strong>початок</strong> масиву.</span>
+          </div>
+
+          <div>
+            <strong>shift()</strong>
+            <span
+              >Видаляє <strong>перший</strong> елемент і повертає його.</span
+            >
+          </div>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const fruits = ["apple", "orange", "cherry"];
+
+// 1. Додаємо в кінець (черга росте справа)
+fruits.push("grape"); 
+// Тепер: ["apple", "orange", "cherry", "grape"]
+
+// 2. Видаляємо з кінця (дужки порожні, бо беремо останнього)
+const lastFruit = fruits.pop(); 
+// Видалили: "grape". Залишилось: ["apple", "orange", "cherry"]
+
+// 3. Додаємо на початок (черга росте зліва)
+fruits.unshift("kiwi"); 
+// Тепер: ["kiwi", "apple", "orange", "cherry"]
+
+// 4. Видаляємо з початку (дужки порожні, бо беремо першого)
+const firstFruit = fruits.shift(); 
+// Видалили: "kiwi". Залишилось: ["apple", "orange", "cherry"]</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Лайфхак, як запам'ятати назавжди:</strong>
+          <p>
+            <strong>Короткі слова</strong> (<code>push</code>, <code>pop</code>)
+            працюють із <strong>кінцем</strong> масиву.
+            <strong>Довгі слова</strong> (<code>unshift</code>,
+            <code>shift</code>) працюють із <strong>початком</strong> масиву. А
+            при видаленні (<code>pop</code> і <code>shift</code>) в дужки нічого
+            писати не треба — JavaScript і так знає, хто стоїть скраю.
+          </p>
+        </div>
+
+        <button onclick="showPushPopExample()">Перевірити чергу фруктів</button>
+        <div class="conversion-result" id="push-pop-result"></div>
+      </section>
+      <!-- Секція 10: Метод splice() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Метод splice() — швейцарський ніж для масиву</h2>
+          </div>
+        </div>
+
+        <p>
+          Якщо <code>push</code> та <code>pop</code> працюють тільки по краях,
+          то <strong><code>splice()</code></strong> дозволяє залізти
+          <strong>прямо в середину</strong> масиву. Він вміє робити три речі:
+          видаляти елементи, вставляти нові або замінювати старі на нові.
+        </p>
+
+        <p>
+          <strong>Як читати формулу:</strong>
+          <code>масив.splice(куди_стати, скільки_видалити, що_вставити)</code>
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>// Початковий масив (індекси: 0 - яблуко, 1 - банан, 2 - апельсин, 3 - вишня)
+let fruits = ["яблуко", "банан", "апельсин", "вишня"];
+
+// 1. ТІЛЬКИ ВИДАЛЯЄМО:
+// Стаємо на індекс 1 ("банан") і вирізаємо 1 штуку. Нічого не вставляємо.
+let removed = fruits.splice(1, 1);
+
+console.log(fruits);  // ["яблуко", "апельсин", "вишня"]
+console.log(removed); // ["банан"] — метод повертає те, що вирізав
+
+// 2. ТІЛЬКИ ВСТАВЛЯЄМО В СЕРЕДИНУ:
+// Зараз індекс 2 — це "вишня". Стаємо перед нею, видаляємо 0 штук і вставляємо 2 фрукти.
+fruits.splice(2, 0, "груша", "слива");
+
+console.log(fruits);  // ["яблуко", "апельсин", "груша", "слива", "вишня"]</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три головні правила, щоб не заплутатись:</strong>
+          <p>
+            1. <strong>Перша цифра</strong> — це індекс (місце), де ми
+            зупиняємось.<br />
+            2. <strong>Друга цифра</strong> — скільки елементів вирізати. Якщо
+            поставити <code>0</code>, нічого не видалиться — елементи просто
+            розсунуться для вставки.<br />
+            3. <strong>Усе, що далі через кому</strong> — вставляється в це
+            місце. При цьому сам початковий масив змінюється назавжди!
+          </p>
+        </div>
+
+        <button onclick="showSpliceExample()">
+          Перевірити приклад splice()
+        </button>
+        <div class="conversion-result" id="splice-result"></div>
+      </section>
+      <!-- Секція 11: Методи перебору масиву -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Методи перебору масиву: for, for...of, forEach, map</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Перебір масиву</strong> — це коли ми по черзі підходимо до
+          кожного елемента у списку, щоб щось із ним зробити: показати на
+          екрані, змінити або порахувати.
+        </p>
+
+        <div class="conversion-functions">
+          <div>
+            <strong>Цикл for</strong>
+            <span
+              >Ручний перебір за номерами (індексами). Дає повний
+              контроль.</span
+            >
+          </div>
+
+          <div>
+            <strong>Цикл for...of</strong>
+            <span>Зручний перебір самих значень без підрахунку індексів.</span>
+          </div>
+
+          <div>
+            <strong>forEach()</strong>
+            <span
+              >Метод, який просто виконує дію для кожного елемента, але нічого
+              не повертає.</span
+            >
+          </div>
+
+          <div>
+            <strong>map()</strong>
+            <span
+              >Бере старий масив, змінює кожен елемент і повертає
+              <strong>новий масив</strong></span
+            >
+          </div>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const fruits = ["apple", "banana", "cherry"];
+
+// 1. Класичний for (бачимо індекси: 0, 1, 2)
+for (let i = 0; i &lt; fruits.length; i++) {
+  console.log(fruits[i]);
+}
+
+// 2. Цикл for...of (одразу беремо сам фрукт без індексу)
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+
+// 3. Метод forEach (просто робимо дію для кожного елемента)
+fruits.forEach((fruit) => {
+  console.log(fruit);
+});
+
+// 4. Метод map (робимо НОВИЙ масив зі змінених елементів)
+const numbers =;
+const doubled = numbers.map((number) => number * 2);
+
+console.log(doubled); // [2, 4, 6] — новий масив
+console.log(numbers); // [1, 2, 3] — старий не змінився!</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як вибрати потрібний спосіб? (Шпаргалка)</strong>
+          <p>
+            • Потрібно зробити <strong>новий змінений масив</strong> (наприклад,
+            помножити всі ціни на 2)? Завжди бери <code>map()</code>.<br />
+            • Потрібно просто <strong>вивести дані</strong> або запустити
+            функцію для кожного елемента? Бери <code>forEach()</code> або
+            <code>for...of</code>.<br />
+            • Потрібно йти задом наперед, пропускати елементи або зупинити цикл
+            на півдорозі через <code>break</code>? Бери <code>for</code> або
+            <code>for...of</code>.
+          </p>
+        </div>
+
+        <button onclick="showIterationExample()">
+          Перевірити перебір та map()
+        </button>
+        <div class="conversion-result" id="iteration-result"></div>
+      </section>
+      <!-- Секція 12: Метод filter() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Метод filter() — фейс-контроль для масиву</h2>
+          </div>
+        </div>
+
+        <p>
+          Метод <strong><code>filter()</code></strong> працює як
+          <strong>кухонне сито</strong> або охоронець на вході. Він по черзі
+          перевіряє кожен елемент масиву за вашим правилом і складає в
+          <strong>новий масив</strong> тільки тих, хто пройшов перевірку.
+        </p>
+
+        <p>
+          <strong>Важливо:</strong> оригінальний масив не змінюється, а
+          результат може бути коротшим (або взагалі порожнім <code>[]</code>,
+          якщо ніхто не підійшов).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const numbers =;
+
+// Залишаємо тільки парні числа (які діляться на 2 без залишку)
+const evenNumbers = numbers.filter(function(number) {
+  return number % 2 === 0;
+});
+
+// Або коротший сучасний запис (стрілкова функція):
+// const evenNumbers = numbers.filter(number =&gt; number % 2 === 0);
+
+console.log(evenNumbers); // [2, 4, 6] — новий відфільтрований масив
+console.log(numbers);     // [1, 2, 3, 4, 5, 6] — старий масив не змінився</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює всередині?</strong>
+          <p>
+            Функція всередині <code>filter()</code> повинна завжди повертати
+            <code>true</code> («пропускаємо») або
+            <code>false</code> («відсіюємо»).<br />
+            Оператор <code>%</code> рахує <strong>залишок від ділення</strong>:
+            для числа <code>4</code> залишок від ділення на
+            <code>2</code> дорівнює <code>0</code> (<code>true</code> — беремо),
+            а для числа <code>3</code> залишок дорівнює <code>1</code> (<code
+              >false</code
+            >
+            — не беремо).
+          </p>
+        </div>
+
+        <button onclick="showFilterExample()">
+          Відфільтрувати парні числа
+        </button>
+        <div class="conversion-result" id="filter-result"></div>
+      </section>
+      <!-- Секція 13: Метод reduce() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Метод reduce() — касовий апарат для масиву</h2>
+          </div>
+        </div>
+
+        <p>
+          Метод <strong><code>reduce()</code></strong> бере цілий масив
+          елементів, проходить по них зліва направо і
+          <strong>«стискає» все в одне єдине значення</strong> (наприклад, рахує
+          загальну суму всіх чисел).
+        </p>
+
+        <p>
+          Уявіть касира в магазині: спочатку на екрані каси горить
+          <code>0</code>
+          (стартове значення), а потім касир по черзі пробиває кожен товар і
+          додає його ціну до загального чека.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>const array1 =;
+
+// Стартове значення на "екрані каси" (скарбничка)
+const initialValue = 0;
+
+// previousValue — накопичена сума (скарбничка)
+// currentValue  — поточний елемент масиву
+const sumWithInitial = array1.reduce(
+  (previousValue, currentValue) =&gt; previousValue + currentValue,
+  initialValue
+);
+
+console.log(sumWithInitial); // 10 (бо 0 + 1 + 2 + 3 + 4 = 10)</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює по кроках?</strong>
+          <p>
+            • <strong>Крок 1:</strong> у скарбничці <code>0</code> + беремо
+            <code>1</code> = стає <code>1</code>.<br />
+            • <strong>Крок 2:</strong> у скарбничці <code>1</code> + беремо
+            <code>2</code> = стає <code>3</code>.<br />
+            • <strong>Крок 3:</strong> у скарбничці <code>3</code> + беремо
+            <code>3</code> = стає <code>6</code>.<br />
+            • <strong>Крок 4:</strong> у скарбничці <code>6</code> + беремо
+            <code>4</code> = фінальний результат <code>10</code>!
+          </p>
+        </div>
+
+        <button onclick="showReduceExample()">
+          Порахувати суму через reduce()
+        </button>
+        <div class="conversion-result" id="reduce-result"></div>
+      </section>
+      <!-- Секція 14: Підступні особливості масивів (Посилання та Array.isArray) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Пастка з посиланням та перевірка Array.isArray()</h2>
+          </div>
+        </div>
+
+        <p>
+          Оскільки в JavaScript <strong>масиви — це об'єкти</strong>, вони
+          зберігаються і копіюються <strong>за посиланням</strong>. Якщо просто
+          прирівняти один масив до іншого через <code>=</code>, новий масив не
+          створиться — дві змінні просто вказуватимуть на один і той самий
+          список у пам'яті.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Задача з підступом: що виведе код?</div>
+          <pre><code>const fruits = ["Яблуко", "Груша", "Апельсин"];
+
+// Ми НЕ робимо копію, а просто даємо ще одне ім'я тому самому масиву
+let shoppingCart = fruits;
+
+// Додаємо банан у shoppingCart
+shoppingCart.push("Банан");
+
+// Перевіряємо довжину початкового fruits:
+console.log(fruits.length); // Виведе: 4! (бо змінився спільний масив)</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому так сталося?</strong>
+          <p>
+            Уявіть одну записку зі списком продуктів на столі. Змінні
+            <code>fruits</code> та <code>shoppingCart</code> — це просто дві
+            руки, які вказують на <strong>ту саму записку</strong>Якщо дописати
+            «Банан» у записку, його побачать обидві змінні.
+          </p>
+        </div>
+
+        <h3>Як точно перевірити, що перед нами масив?</h3>
+        <p>
+          Звичайний <code>typeof</code> для масиву повертає
+          <code>"object"</code>, тому відрізнити масив від об'єкта допомагає
+          спеціальний метод <strong><code>Array.isArray()</code></strong
+          >.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад перевірки</div>
+          <pre><code>console.log(typeof ["b"]);          // "object" (незрозуміло, масив це чи ні)
+
+console.log(Array.isArray({ a: "b" })); // false (це звичайний об'єкт)
+console.log(Array.isArray(["b"]));      // true  (так, це справжній масив!)</code></pre>
+        </div>
+
+        <button onclick="showReferenceAndIsArray()">
+          Перевірити обидва приклади
+        </button>
+        <div class="conversion-result" id="reference-result"></div>
+      </section>
+      <!-- Секція 15: Деструктуризація (Destructuring) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Деструктуризація — дістаємо дані одним рухом</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Деструктуризація</strong> (страшне слово, але проста суть) —
+          це швидкий спосіб дістати потрібні значення з масиву чи об'єкта і
+          одразу розкласти їх по окремих змінних. Замість п'яти рядків коду ви
+          пишете всього один.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду: як це працює</div>
+          <pre><code>// --- ВАРІАНТ 1: МАСИВ (важливий порядок, хто за ким стоїть) ---
+// Раніше писали так:
+// let firstName = arr;
+// let lastName = arr;
+
+// А тепер робимо це за один рух:
+let [firstName, lastName] = ["Іван", "Пупкін"];
+
+console.log(firstName); // "Іван" (перший пішов у першу змінну)
+console.log(lastName);  // "Пупкін" (другий пішов у другу змінну)
+
+
+// --- ВАРІАНТ 2: ОБ'ЄКТ (важливі точні назви ключів) ---
+let user = {
+  name: "Петро",
+  age: 25
+};
+
+// Раніше писали так:
+// let name = user.name;
+// let age = user.age;
+
+// А тепер дістаємо все однією командою:
+let { name, age } = user;
+
+console.log(name); // "Петро"
+console.log(age);  // 25</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як не заплутатись? Запам'ятайте 2 правила:</strong>
+          <p>
+            1. Бачите <strong>квадратні дужки</strong>
+            <code>let [a, b] = ...</code> — це для<strong> масиву</strong>Тут
+            працює принцип черги: хто перший стоїть, той у першу змінну і
+            потрапить.<br />
+            2. Бачите <strong>фігурні дужки</strong>
+            <code>let { name, age } = ...</code> — це для
+            <strong>об'єкта</strong>Тут комп'ютер шукає за назвою: яку назву
+            написали в дужках, таку він і витягне з об'єкта.
+          </p>
+        </div>
+
+        <button onclick="showDestructuringExample()">
+          Перевірити на прикладі
+        </button>
+        <div class="conversion-result" id="destructuring-result"></div>
+      </section>
+      <!-- Секція 16: Оператор залишку ...rest -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Оператор залишку ...rest — збираємо «все інше»</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Оператор залишку <code>...rest</code></strong> (три крапки
+          перед назвою змінної) працює як мішок для решти даних. Коли ми
+          дістаємо перші кілька елементів із масиву, а решту хочемо зібрати в
+          одну купу (навіть якщо не знаємо, скільки їх там залишилось) — ставимо
+          три крапки.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>// У нас є масив із 4-х слів:
+let [firstName, lastName, ...info] = ["Іван", "Пупкін", "front-end", "junior"];
+
+console.log(firstName); // "Іван" (забрав 1-й елемент)
+console.log(lastName);  // "Пупкін" (забрав 2-й елемент)
+console.log(info);      // ["front-end", "junior"] — зібрав УСЕ ІНШЕ в новий масив!</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Два прості правила, щоб не помилитися:</strong>
+          <p>
+            1. <strong>Завжди повертає масив:</strong> навіть якщо в кінці
+            залишився всього один елемент (або взагалі нуль), змінна з трьома
+            крапками <code>info</code> все одно стане масивом (наприклад,
+            <code>["front-end"]</code> або порожнім <code>[]</code>).<br />
+            2. <strong>Тільки в самому кінці:</strong> оператор
+            <code>...rest</code> завжди має стояти останнім у дужках. Не можна
+            написати <code>[...info, lastName]</code> — буде помилка!
+          </p>
+        </div>
+
+        <button onclick="showRestExample()">Перевірити ...rest</button>
+        <div class="conversion-result" id="rest-result"></div>
+      </section>
+      <!-- Секція 17: Оператор розширення ...spread -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Оператор розширення ...spread — розпаковуємо масив назовні</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Оператор розширення <code>...spread</code></strong> (від англ.
+          <em>spread</em> — «розкласти, розсипати») робить дію, протилежну до
+          <code>...rest</code>. Він бере запакований масив і буквально
+          <strong>висипає його елементи окремо через кому</strong> — наприклад,
+          у виклик функції або в інший масив.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду</div>
+          <pre><code>// Функція чекає 3 окремі слова (a, b, c)
+const log = function(a, b, c) {
+  console.log(a, b, c);
+};
+
+const words = ["Spread", "Rest", "Operator"];
+
+// Три крапки розпаковують масив на 3 окремі аргументи:
+log(...words); // Виведе: Spread Rest Operator
+
+// А ще так легко склеювати масиви:
+const part1 =;
+const part2 =;
+const together = [...part1, ...part2]; // [1, 2, 3, 4]</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як не плутати Rest і Spread (обидва пишуться як ...)?</strong>
+          <p>
+            <strong>...Rest (Залишок)</strong> — завжди стоїть
+            <strong>зліва від знака <code>=</code></strong> (або в оголошенні
+            функції). Він <strong>запаковує</strong> окремі речі в один
+            масив.<br />
+            <strong>...Spread (Розширення)</strong> — завжди стоїть
+            <strong>справа від знака <code>=</code></strong> або
+            <strong>всередині виклику функції</strong>
+            <code>func(...arr)</code>. Він <strong>розпаковує</strong> масив на
+            окремі елементи.
+          </p>
+        </div>
+
+        <button onclick="showSpreadExample()">Перевірити ...spread</button>
+        <div class="conversion-result" id="spread-result"></div>
+      </section>
+      <!-- Секція 18: Практичні приклади ...spread (вставка та копіювання) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Де ...spread рятує життя: склеювання та справжнє копіювання</h2>
+          </div>
+        </div>
+
+        <p>
+          На практиці три крапки <code>...</code> найчастіше використовують у
+          двох ситуаціях: щоб красиво вбудувати один масив всередину іншого або
+          щоб зробити <strong>незалежну копію</strong> масиву.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 1: Вставка масиву всередину іншого
+          </div>
+          <pre><code>let arr = ["will", "love"];
+
+// Висипаємо елементи arr прямо посеред нового масиву:
+let data = ["You", ...arr, "spread", "operator"];
+
+console.log(data); // ["You", "will", "love", "spread", "operator"]</code></pre>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 2: Справжня копія проти посилання
+          </div>
+          <pre><code>let arr =;
+
+let data = [...arr]; // Створили НОВУ коробку і пересипали туди значення (копія)
+let copy = arr;      // НЕ копія! Просто друга назва для тієї самої коробки
+
+console.log(arr === data); // false (це два різні масиви в пам'яті)
+console.log(arr === copy); // true  (це один і той самий масив)</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому це критично важливо знати?</strong>
+          <p>
+            Якщо ви зробите <code>let copy = arr</code> і видалите елемент із
+            <code>copy</code>, він зникне і з початкового <code>arr</code>, бо
+            обидві змінні дивляться на один і той самий масив. А от
+            <code>let data = [...arr]</code> робить
+            <strong>безпечного близнюка</strong>: змінюєте копію — оригінал
+            залишається недоторканим!
+          </p>
+        </div>
+
+        <button onclick="showSpreadCopyExample()">Перевірити копіювання</button>
+        <div class="conversion-result" id="spread-copy-result"></div>
+      </section>
+      <!-- Секція 19: Порівняння Spread vs Rest -->
+      <section class="conversion-comparison">
+        <h2>Spread vs Rest: як відрізнити три крапки (...)</h2>
+
+        <p>
+          Коли ми бачимо <code>...</code> у коді, це можуть бути як залишкові
+          параметри <strong><code>...rest</code></strong
+          >, так і оператор розширення <strong><code>...spread</code></strong
+          >. Разом ці конструкції допомагають легко перетворювати звичайні
+          набори значень на масиви і навпаки.
+        </p>
+
+        <div class="comparison-grid">
+          <div class="comparison-card explicit-card">
+            <h3>...Rest (Залишкові параметри)</h3>
+            <p>
+              Стоїть <strong>наприкінці списку</strong> при створенні функції.
+              Збирає решту не зазначених аргументів і робить з них масив.
+            </p>
+            <code>function sum(a, ...rest)</code>
+            <span>Збирає купу значень → в один масив.</span>
+          </div>
+
+          <div class="comparison-card implicit-card">
+            <h3>...Spread (Оператор розширення)</h3>
+            <p>
+              Зустрічається у <strong>виклику функції</strong> або всередині
+              нового масиву. Витягує елементи з масиву назовні.
+            </p>
+            <code>sum(...numbers)</code>
+            <span>Витягує елементи з масиву → у список значень.</span>
+          </div>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду: Rest проти Spread</div>
+          <pre><code>// 1. ...REST — при СТВОРЕННІ функції (збирає зайві аргументи в масив)
+function showTeam(captain, ...players) {
+  console.log("Капітан:", captain);
+  console.log("Інші гравці (масив):", players);
+}
+
+// Передаємо скільки завгодно імен через кому:
+showTeam("Олег", "Іван", "Анна", "Максим");
+// Капітан: "Олег"
+// Інші гравці (масив): ["Іван", "Анна", "Максим"]
+
+
+// 2. ...SPREAD — при ВИКЛИКУ функції (витягує елементи з масиву)
+const numbers =;
+
+// Math.max чекає звичайний список чисел (5, 12, 8, 20), а не масив.
+// Тому розпаковуємо масив трьома крапками:
+const maxNumber = Math.max(...numbers);
+
+console.log("Найбільше число:", maxNumber); // 20</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Корисно запам'ятати (головне правило):</strong>
+          <p>
+            <strong>...rest</strong> використовується для створення функцій, у
+            які можна передати
+            <strong>невизначену кількість аргументів</strong> (вони всі впадуть
+            у масив).<br />
+            <strong>...spread</strong> дозволяє вставити готовий масив у
+            функцію, яка за замовчуванням працює зі звичайним списком аргументів
+            через кому.
+          </p>
+        </div>
+
+        <button onclick="showSpreadVsRestCompare()">
+          Перевірити різницю на коді
+        </button>
+        <div class="conversion-result" id="spread-rest-compare-result"></div>
+      </section>
+      <!-- Секція 20: Практика sumInput() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Практика: функція sumInput()</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Завдання:</strong> напишіть функцію <code>sumInput()</code>,
+          яка просить користувача вводити числа через <code>prompt</code> і
+          зберігає їх у масиві. Введення зупиняється, коли користувач введе
+          нечислове значення, порожній рядок або натисне «Скасувати». Після
+          цього функція підраховує та повертає суму всіх чисел у масиві.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Розв'язок</div>
+          <pre><code>function sumInput() {
+  let numbers = []; // 1. Створюємо порожній кошик (масив) для чисел
+
+  while (true) {
+    let value = prompt("Введіть число:", "");
+
+    // 2. Перевіряємо умови зупинки:
+    // - натиснули "Скасувати" (null)
+    // - залишили порожній рядок або пробіли (value.trim() === "")
+    // - ввели не число (!isFinite(value))
+    if (value === null || value.trim() === "" || !isFinite(value)) {
+      break;
+    }
+
+    // 3. Перетворюємо рядок на число (+value) і додаємо в масив
+    numbers.push(+value);
+  }
+
+  // 4. Підраховуємо суму всіх елементів у масиві
+  let sum = 0;
+  for (let number of numbers) {
+    sum += number;
+  }
+
+  return sum;
+}
+
+let result = sumInput();
+console.log("Сума введених чисел: " + result);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому ми пишемо саме ці перевірки?</strong>
+          <p>
+            • <code>value === null</code> ловить натискання кнопки
+            «Скасувати».<br />
+            • <code>value.trim() === ""</code> ловить порожній рядок (без цієї
+            перевірки JavaScript перетворив би порожній рядок на
+            <code>0</code> і не зупинив би цикл).<br />
+            • <code>+value</code> перетворює текст із <code>prompt</code> на
+            звичайне число, щоб числа правильно додавалися, а не склеювалися як
+            рядки.
+          </p>
+        </div>
+
+        <button onclick="runSumInputPractice()">
+          Запустити задачу sumInput()
+        </button>
+        <div class="conversion-result" id="sum-input-result"></div>
+      </section>
+      <!-- Секція 20: Практика sumInput() — ітеративний спосіб -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Практика: sumInput() — ітеративний спосіб</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Завдання:</strong> створити функцію <code>sumInput()</code>,
+          яка через <code>prompt</code> збирає числа в масив, зупиняється при
+          введенні тексту, порожнього рядка чи натисканні «Скасувати», а потім
+          рахує та повертає суму всіх чисел.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Розв'язок зі слайду (while + reduce)</div>
+          <pre><code>function sumInput() {
+  let numbers = [];
+
+  while (true) {
+    let userInput = prompt("Будь ласка, введіть число:", "");
+
+    // Перевіряємо: натиснули Скасувати, порожній рядок або не число
+    if (userInput === null || userInput === "" || !isFinite(userInput)) {
+      break;
+    }
+
+    // Перетворюємо рядок на число (навіть дробове) і кладемо в масив
+    let number = parseFloat(userInput);
+    numbers.push(number);
+  }
+
+  // Рахуємо суму через reduce (як снігова куля, що збирає всі числа)
+  let sum = numbers.reduce(function (accumulator, currentValue) {
+    return accumulator + currentValue;
+  }, 0);
+
+  return sum;
+}
+
+let result = sumInput();
+console.log("Сума введених чисел: " + result);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює простими словами?</strong>
+          <p>
+            • <strong><code>while (true)</code></strong> — нескінченний цикл,
+            який крутиться доти, доки не спрацює команда
+            <code>break</code>.<br />
+            • <strong><code>parseFloat(userInput)</code></strong> — перетворює
+            текст із <code>prompt</code> на справжнє число (ціле або дробове,
+            наприклад <code>12.5</code>).<br />
+            • <strong><code>reduce(..., 0)</code></strong> — проходить по всьому
+            масиву та складає всі числа в одну купу (<code>accumulator</code>),
+            починаючи з початкового значення <code>0</code>.
+          </p>
+        </div>
+
+        <button onclick="runSumInputIterative()">
+          Запустити ітеративний розв'язок
+        </button>
+        <div class="conversion-result" id="sum-input-iterative-result"></div>
+      </section>
+      <!-- Секція 21: Практика sumInput() — рекурсивний спосіб -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Практика: sumInput() — рекурсивний спосіб</h2>
+          </div>
+        </div>
+
+        <p>
+          Ту саму задачу можна вирішити
+          <strong>без циклу <code>while</code></strong
+          >, використавши <strong>рекурсію</strong> — прийом, коли функція
+          викликає сама себе знову і знову, доки користувач не зупинить
+          введення.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Розв'язок зі слайду (рекурсія + reduce)</div>
+          <pre><code>function sumInput() {
+  let numbers = [];
+
+  // Створюємо внутрішню функцію getInput і миттєво її запускаємо через () в кінці
+  (function getInput() {
+    let input = prompt("Введіть число: ");
+
+    // Базовий випадок (умова виходу з рекурсії):
+    // Якщо порожньо, натиснули Скасувати або ввели не число — зупиняємось!
+    if (input === "" || input === null || isNaN(input)) {
+      return;
+    }
+
+    numbers.push(+input); // Додаємо число в масив (+ перетворює рядок на число)
+    getInput();           // Функція викликає САМУ СЕБЕ для наступного числа
+  })();
+
+  // Коли рекурсія зупинилась — рахуємо суму зібраних чисел
+  return numbers.reduce(function (acc, curr) {
+    return acc + curr;
+  }, 0);
+}
+
+console.log(sumInput());</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Що тут відбувається простими словами?</strong>
+          <p>
+            •
+            <strong
+              >Рекурсія (<code>getInput()</code> всередині
+              <code>getInput</code>)</strong
+            >
+            — замінює цикл. Поки ви вводите числа, функція перезапускає саму
+            себе.<br />
+            • <strong>Умова виходу (<code>return;</code>)</strong> —
+            найголовніше в рекурсії. Якби її не було, функція викликала б себе
+            нескінченно, поки браузер не зависне.<br />
+            • <strong>Дужки <code>(function ... )()</code></strong> — це
+            самовикликаюча функція (IIFE). Вона стартує автоматично в ту ж
+            секунду, як тільки запускається <code>sumInput()</code>.
+          </p>
+        </div>
+
+        <button onclick="runSumInputRecursive()">
+          Запустити рекурсивний розв'язок
+        </button>
+        <div class="conversion-result" id="sum-input-recursive-result"></div>
+      </section>
+    </main>
+    <script>
+      // 1. Зміна const об'єкта
+      function showConstObject() {
+        const user = { name: "Anton" };
+        user.name = "Anna";
+        document.getElementById("const-obj-result").textContent =
+          "Початкове ім'я: Anton\nОновлене ім'я (user.name): " + user.name;
+      }
+
+      // 2. Цикл for...in
+      function showForInExample() {
+        const person = { name: "John", age: 30, gender: "male" };
+        let output = "";
+        for (const key in person) {
+          output += `Key: ${key}, Value: ${person[key]}\n`;
+        }
+        document.getElementById("forin-result").textContent = output.trim();
+      }
+
+      // 3. Метод об'єкта
+      function showMethodExample() {
+        const person = {
+          name: "John",
+          sayHi() {
+            return "Hi! Мене звати " + this.name;
+          },
+        };
+        document.getElementById("method-result").textContent =
+          "Результат виклику person.sayHi():\n" + person.sayHi();
+      }
+      // 4. Практика: об'єкт user та метод getInfo
+      function showUserPractice() {
+        const user = {
+          name: "John",
+          age: 30,
+          email: "john@example.com",
+          isAdmin: true,
+          getInfo: function () {
+            const isAdminString = this.isAdmin ? "Так" : "Ні";
+            return `Користувач: ${this.name}, Вік: ${this.age}, Електронна пошта: ${this.email}, Адміністратор: ${isAdminString}`;
+          },
+        };
+
+        document.getElementById("user-practice-result").textContent =
+          user.getInfo();
+      }
+      // 5. Базові операції з масивами
+      function showArraysBasicExample() {
+        const fruits = ["apple", "banana", "cherry"];
+        const firstFruit = fruits[0];
+        fruits[1] = "orange";
+        const length = fruits.length;
+
+        document.getElementById("arrays-basic-result").textContent =
+          "Перший елемент (fruits[0]): " +
+          firstFruit +
+          "\nОновлений масив: [" +
+          fruits.join(", ") +
+          "]\nДовжина масиву (fruits.length): " +
+          length;
+      }
+      // 6. Метод includes()
+      function showIncludesExample() {
+        const numbers = [1, 2];
+
+        const searchFromStart = numbers.includes(1);
+        const searchFromIndex1 = numbers.includes(1, 1) ? "Found" : "Not found";
+
+        document.getElementById("includes-result").textContent =
+          "Масив: [1, 2]\n" +
+          "1) numbers.includes(1) → " +
+          searchFromStart +
+          " (шукали з початку)\n" +
+          "2) numbers.includes(1, 1) → " +
+          searchFromIndex1 +
+          " (почали з 1-го індексу, пропустивши 0-й)";
+      }
+      // 7. Методи push, pop, unshift, shift
+      function showPushPopExample() {
+        const fruits = ["apple", "orange", "cherry"];
+        let log = "Старт: [" + fruits.join(", ") + "]\n\n";
+
+        fruits.push("grape");
+        log += '1. push("grape") → [' + fruits.join(", ") + "]\n";
+
+        const lastFruit = fruits.pop();
+        log +=
+          '2. pop() забрав "' + lastFruit + '" → [' + fruits.join(", ") + "]\n";
+
+        fruits.unshift("kiwi");
+        log += '3. unshift("kiwi") → [' + fruits.join(", ") + "]\n";
+
+        const firstFruit = fruits.shift();
+        log +=
+          '4. shift() забрав "' +
+          firstFruit +
+          '" → [' +
+          fruits.join(", ") +
+          "]";
+
+        document.getElementById("push-pop-result").textContent = log;
+      }
+      // 8. Метод splice()
+      function showSpliceExample() {
+        let fruits = ["яблуко", "банан", "апельсин", "вишня"];
+        let log = "Старт: [" + fruits.join(", ") + "]\n\n";
+
+        let removed = fruits.splice(1, 1);
+        log +=
+          "1. fruits.splice(1, 1) — вирізали з 1-го індексу:\n" +
+          "   Залишилось: [" +
+          fruits.join(", ") +
+          "]\n" +
+          "   Вирізано (removed): [" +
+          removed.join(", ") +
+          "]\n\n";
+
+        fruits.splice(2, 0, "груша", "слива");
+        log +=
+          '2. fruits.splice(2, 0, "груша", "слива") — вставили перед 2-м індексом:\n' +
+          "   Результат: [" +
+          fruits.join(", ") +
+          "]";
+
+        document.getElementById("splice-result").textContent = log;
+      }
+      // 9. Перебір масивів та метод map()
+      function showIterationExample() {
+        const fruits = ["apple", "banana", "cherry"];
+        let forOfText = [];
+
+        for (const fruit of fruits) {
+          forOfText.push(fruit.toUpperCase());
+        }
+
+        const numbers = [1, 2, 3];
+        const doubled = numbers.map((number) => number * 2);
+
+        document.getElementById("iteration-result").textContent =
+          "1. Перебір fruits через for...of:\n   " +
+          forOfText.join(" → ") +
+          "\n\n2. Робота методу map() для [1, 2, 3]:\n" +
+          "   Початковий масив: [" +
+          numbers.join(", ") +
+          "]\n" +
+          "   Новий масив (number * 2): [" +
+          doubled.join(", ") +
+          "]";
+      }
+      // 10. Метод filter()
+      function showFilterExample() {
+        const numbers = [1, 2, 3, 4, 5, 6];
+
+        const evenNumbers = numbers.filter(function (number) {
+          return number % 2 === 0;
+        });
+
+        document.getElementById("filter-result").textContent =
+          "Початковий масив: [" +
+          numbers.join(", ") +
+          "]\n" +
+          "Умова: number % 2 === 0 (тільки парні)\n" +
+          "Новий масив (evenNumbers): [" +
+          evenNumbers.join(", ") +
+          "]";
+      }
+      // 11. Метод reduce()
+      function showReduceExample() {
+        const array1 = [1, 2, 3, 4];
+        const initialValue = 0;
+
+        const sumWithInitial = array1.reduce(
+          (previousValue, currentValue) => previousValue + currentValue,
+          initialValue,
+        );
+
+        document.getElementById("reduce-result").textContent =
+          "Масив: [" +
+          array1.join(", ") +
+          "]\n" +
+          "Початкове значення (initialValue): " +
+          initialValue +
+          "\nФормула: 0 + 1 + 2 + 3 + 4\n" +
+          "Фінальний результат (sumWithInitial): " +
+          sumWithInitial;
+      }
+      // 12. Передача за посиланням та Array.isArray()
+      function showReferenceAndIsArray() {
+        const fruits = ["Яблуко", "Груша", "Апельсин"];
+        let shoppingCart = fruits;
+        shoppingCart.push("Банан");
+
+        const checkObj = Array.isArray({ a: "b" });
+        const checkArr = Array.isArray(["b"]);
+
+        document.getElementById("reference-result").textContent =
+          "1. Загадка з кошиком:\n" +
+          "   shoppingCart.push('Банан') змінив спільний масив!\n" +
+          "   fruits.length тепер дорівнює: " +
+          fruits.length +
+          " (" +
+          fruits.join(", ") +
+          ")\n\n" +
+          "2. Перевірка Array.isArray():\n" +
+          "   Array.isArray({ a: 'b' }) → " +
+          checkObj +
+          "\n   Array.isArray(['b']) → " +
+          checkArr;
+      }
+      // 13. Деструктуризація масиву та об'єкта
+      function showDestructuringExample() {
+        let [firstName, lastName] = ["Іван", "Пупкін"];
+
+        let user = {
+          name: "Петро",
+          age: 25,
+        };
+        let { name, age } = user;
+
+        document.getElementById("destructuring-result").textContent =
+          "1. З масиву ['Іван', 'Пупкін']:\n" +
+          "   firstName → " +
+          firstName +
+          "\n   lastName  → " +
+          lastName +
+          "\n\n2. З об'єкта { name: 'Петро', age: 25 }:\n" +
+          "   name → " +
+          name +
+          "\n   age  → " +
+          age;
+      }
+      // 14. Оператор залишку ...rest
+      function showRestExample() {
+        let [firstName, lastName, ...info] = [
+          "Іван",
+          "Пупкін",
+          "front-end",
+          "junior",
+        ];
+
+        document.getElementById("rest-result").textContent =
+          "Початковий масив: ['Іван', 'Пупкін', 'front-end', 'junior']\n\n" +
+          "1. firstName → " +
+          firstName +
+          "\n2. lastName  → " +
+          lastName +
+          "\n3. ...info   → [" +
+          info.join(", ") +
+          "] (зібрав усе, що залишилось)";
+      }
+      // 15. Оператор розширення ...spread
+      function showSpreadExample() {
+        const log = function (a, b, c) {
+          return `a = "${a}", b = "${b}", c = "${c}"`;
+        };
+
+        const words = ["Spread", "Rest", "Operator"];
+        const unpackedResult = log(...words);
+
+        const combined = [...[1, 2], ...[3, 4]];
+
+        document.getElementById("spread-result").textContent =
+          "1. Передача масиву у функцію через log(...words):\n   " +
+          unpackedResult +
+          "\n\n2. Об'єднання масивів [...[1, 2], ...[3, 4]]:\n   [" +
+          combined.join(", ") +
+          "]";
+      }
+      // 16. Вставка та копіювання масивів через ...spread
+      function showSpreadCopyExample() {
+        let words = ["will", "love"];
+        let sentence = ["You", ...words, "spread", "operator"];
+
+        let arr = [1, 2, 3];
+        let data = [...arr];
+        let copy = arr;
+
+        document.getElementById("spread-copy-result").textContent =
+          "1. Вставка всередину масиву:\n   [" +
+          sentence.join(", ") +
+          "]\n\n2. Перевірка копіювання для:\n" +
+          "   arr === data (через [...arr]) → " +
+          (arr === data) +
+          " (два різні масиви)\n" +
+          "   arr === copy (через = arr)   → " +
+          (arr === copy) +
+          " (один і той самий масив)";
+      }
+      // 17. Порівняння Spread vs Rest
+      function showSpreadVsRestCompare() {
+        function showTeam(captain, ...players) {
+          return `Капітан: ${captain}\nІнші гравці (...players): [${players.join(", ")}]`;
+        }
+
+        const teamResult = showTeam("Олег", "Іван", "Анна", "Максим");
+
+        const numbers = [5, 12, 8, 20];
+        const maxNumber = Math.max(...numbers);
+
+        document.getElementById("spread-rest-compare-result").textContent =
+          "1. ...REST (створення функції з невизначеною кількістю аргументів):\n" +
+          teamResult +
+          "\n\n2. ...SPREAD (передача масиву [5, 12, 8, 20] у Math.max):\n" +
+          "Math.max(...numbers) → " +
+          maxNumber;
+      }
+      // 18. Практика: функція sumInput()
+      function runSumInputPractice() {
+        let numbers = [];
+
+        while (true) {
+          let value = prompt(
+            "Введіть число (або натисніть Скасувати / введіть текст для зупинки):",
+            "",
+          );
+
+          if (value === null || value.trim() === "" || !isFinite(value)) {
+            break;
+          }
+
+          numbers.push(+value);
+        }
+
+        let sum = 0;
+        for (let number of numbers) {
+          sum += number;
+        }
+
+        document.getElementById("sum-input-result").textContent =
+          "Збережений масив чисел: [" +
+          numbers.join(", ") +
+          "]\nСума введених чисел: " +
+          sum;
+      }
+      // 18. Практика: функція sumInput() (ітеративний спосіб)
+      function runSumInputIterative() {
+        let numbers = [];
+
+        while (true) {
+          let userInput = prompt("Будь ласка, введіть число:", "");
+
+          if (userInput === null || userInput === "" || !isFinite(userInput)) {
+            break;
+          }
+
+          let number = parseFloat(userInput);
+          numbers.push(number);
+        }
+
+        let sum = numbers.reduce(function (accumulator, currentValue) {
+          return accumulator + currentValue;
+        }, 0);
+
+        document.getElementById("sum-input-iterative-result").textContent =
+          "Зібраний масив numbers: [" +
+          numbers.join(", ") +
+          "]\nСума введених чисел (через reduce): " +
+          sum;
+      }
+      // 19. Практика: функція sumInput() (рекурсивний спосіб)
+      function runSumInputRecursive() {
+        let numbers = [];
+
+        (function getInput() {
+          let input = prompt("Введіть число (рекурсивний спосіб):", "");
+
+          if (input === "" || input === null || isNaN(input)) {
+            return;
+          }
+
+          numbers.push(+input);
+          getInput();
+        })();
+
+        let sum = numbers.reduce(function (acc, curr) {
+          return acc + curr;
+        }, 0);
+
+        document.getElementById("sum-input-recursive-result").textContent =
+          "Зібраний масив (через рекурсію): [" +
+          numbers.join(", ") +
+          "]\nСума введених чисел: " +
+          sum;
+      }
+    </script>
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
+  </body>
+</html>

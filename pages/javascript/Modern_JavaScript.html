@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Modern JavaScript</h1>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+    </header>
+
+    <main class="container">
+      <section class="conversion-comparison">
+        <h2>JavaScript vs ECMAScript: у чому різниця?</h2>
+
+        <p>
+          Ці два терміни часто плутають, хоча це не дві різні мови. Вони
+          працюють у парі, як офіційні правила та сам робочий інструмент.
+        </p>
+
+        <div class="comparison-grid">
+          <div class="comparison-card explicit-card">
+            <h3>ECMAScript (Стандарт / Правила)</h3>
+            <p>
+              Офіційна <strong>специфікація</strong> (інструкція), на якій
+              заснована мова. Вона описує, як саме має працювати код, щоб усі
+              браузери розуміли його однаково.
+            </p>
+            <code>ES6 / ES2015+</code>
+            <span>Для розробників браузерів: «як створити мову».</span>
+          </div>
+
+          <div class="comparison-card implicit-card">
+            <h3>JavaScript (Сама мова)</h3>
+            <p>
+              Повноцінна <strong>мова програмування</strong>, створена за
+              правилами ECMAScript, якою ми пишемо код для сайтів і додатків.
+            </p>
+            <code>console.log("Hello!");</code>
+            <span>Для програмістів: «як використовувати мову».</span>
+          </div>
+        </div>
+
+        <div class="explanation">
+          <strong>Супер-проста аналогія, щоб запам'ятати назавжди:</strong>
+          <ul>
+            <li>
+              <b>ECMAScript</b> — це <b>креслення та правила</b> (як правильно
+              збудувати двигун).
+            </li>
+            <li>
+              <b>JavaScript</b> — це <b>готова машина</b>, на якій ви їздите
+              щодня.
+            </li>
+            <li>
+              <b>ES6+</b> — скорочена назва всіх сучасних оновлень мови,
+              починаючи з 2015 року.
+            </li>
+          </ul>
+        </div>
+      </section>
+      <!-- Секція 2: Змінні let (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Ключове слово let (з'явилося в ES6 / 2015)</h2>
+          </div>
+        </div>
+
+        <p>
+          До 2015 року в JavaScript використовували лише <code>var</code>, через
+          що змінні часто випадково перезаписували одна одну. У стандарті
+          <strong>ES6 (ECMAScript 2015)</strong> додали <code>let</code>, яка
+          працює за суворими та зрозумілими правилами.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: кімнати { ... } та порядок рядків
+          </div>
+          <pre><code>// 1. БЛОКОВА ОБЛАСТЬ ВИДИМОСТІ { ... }
+let apples = 5; // Змінна на "вулиці"
+
+if (true) {
+  let apples = 10; // Це ІНША змінна, замкнена всередині кімнати { ... }
+  console.log(apples); // 10 (бачить свою локальну змінну)
+}
+
+console.log(apples); // 5 (зовнішня змінна не змінилася!)
+
+
+// 2. ВИДНО ЛИШЕ ПІСЛЯ ОГОЛОШЕННЯ
+// console.log(a); // ПОМИЛКА! Не можна звернутися до змінної раніше, ніж її створили
+let a = 5;
+console.log(a); // 5 (тепер працює)
+
+
+// 3. У ЦИКЛАХ змінна живе тільки під час роботи циклу
+for (let i = 0; i &lt; 3; i++) {
+  let test = i;
+  console.log(test); // 0, 1, 2
+}
+// console.log(test); // ПОМИЛКА! За межами циклу змінної test не існує</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Два головні правила змінної let:</strong>
+          <ul>
+            <li>
+              <b>Правило кімнати <code>{ ... }</code>:</b> змінна
+              <code>let</code> живе тільки всередині тих фігурних дужок, де її
+              створили (в <code>if</code>, <code>for</code> тощо). Зовні її не
+              видно.
+            </li>
+            <li>
+              <b>Правило черги:</b> змінну <code>let</code> можна
+              використовувати лише <b>після</b> рядка, де вона оголошена. Спроба
+              звернутися до неї вище викличе помилку.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showLetScopeExample()">
+          Перевірити область видимості let
+        </button>
+        <div class="conversion-result" id="let-scope-result"></div>
+      </section>
+      <!-- Секція 3: Змінні const (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Ключове слово const — незмінна константа</h2>
+          </div>
+        </div>
+
+        <p>
+          Як і <code>let</code>, ключове слово <code>const</code> з'явилося у
+          стандарті <strong>ES6 (2015)</strong> і має таку саму блокову область
+          видимості <code>{ ... }</code>. Головна відмінність: значення
+          <code>const</code> <strong>не можна перезаписати</strong> після
+          створення.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду: спроба змінити константу</div>
+          <pre><code>const apple = 5;
+
+// Спроба перезаписати константу викличе червону помилку:
+apple = 10; // Uncaught TypeError: Assignment to constant variable.
+
+// Також не можна створити const без початкового значення:
+// const banana; // SyntaxError: Missing initializer in const declaration</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три правила для const, щоб не ламати код:</strong>
+          <ul>
+            <li>
+              <b>Одразу давай значення:</b> створити порожній
+              <code>const x;</code> не можна — значення треба записати в ту ж
+              секунду, коли створюєш змінну.
+            </li>
+            <li>
+              <b>Захист від випадкової зміни:</b> якщо спробувати переприсвоїти
+              нове значення (<code>apple = 10</code>), браузер видасть помилку
+              <code>TypeError</code>.
+            </li>
+            <li>
+              <b>Нюанс із об'єктами та масивами:</b> <code>const</code> захищає
+              саму змінну від заміни, але вміст масиву чи властивості об'єкта
+              всередині неї змінювати можна.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showConstErrorExample()">
+          Спробувати змінити const
+        </button>
+        <div class="conversion-result" id="const-error-result"></div>
+      </section>
+      <!-- Секція 4: Розширені літерали об'єктів (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Розширені літерали об'єктів — не пишемо одне слово двічі</h2>
+          </div>
+        </div>
+
+        <p>
+          У стандарті <strong>ES6</strong> з'явився зручний короткий запис для
+          створення об'єктів. Якщо ім'я властивості (ключа) в об'єкті
+          <strong>точно збігається</strong> з назвою змінної, їх не потрібно
+          дублювати через двокрапку.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: було (ES5) проти стало (ES6)
+          </div>
+          <pre><code>// ❌ Як писали РАНІШЕ (повторювали кожне слово двічі):
+function getOldMobile(manufacturer, model, year) {
+  return {
+    manufacturer: manufacturer,
+    model: model,
+    year: year
+  };
+}
+
+// ✅ Як пишуть ТЕПЕР у ES6 (пишемо слово лише один раз):
+function getMobile(manufacturer, model, year) {
+  return {
+    manufacturer,
+    model,
+    year
+  };
+}
+
+console.log(getMobile("Samsung", "Galaxy", "2020"));
+// Виведе: { manufacturer: "Samsung", model: "Galaxy", year: "2020" }</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Як це працює простими словами?</strong>
+          <ul>
+            <li>
+              <b>Автоматична підстановка:</b> коли JavaScript бачить всередині
+              фігурних дужок просто слово <code>model</code> без двокрапки, він
+              сам перетворює його на пару <code>model: model</code>.
+            </li>
+            <li>
+              <b>Умова спрацювання:</b> цей трюк працює
+              <b>лише при повному збігу імен</b>. Якщо ви хочете назвати ключ
+              по-іншому (наприклад, <code>brand: manufacturer</code>), двокрапку
+              доведеться залишити.
+            </li>
+            <li>
+              <b>Те саме з методами:</b> всередині об'єкта тепер можна писати
+              <code>sayHi() { ... }</code> замість довгого
+              <code>sayHi: function() { ... }</code>.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showEnhancedObjectExample()">
+          Створити об'єкт телефону
+        </button>
+        <div class="conversion-result" id="enhanced-obj-result"></div>
+      </section>
+      <!-- Секція 5: Стрілочні функції (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              Стрілочні функції (=&gt;) — короткий запис без слова function
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У стандарті <strong>ES6</strong> з'явився зручний синтаксис
+          <strong>стрілочних функцій</strong>. Вони прибирають зайві слова
+          <code>function</code> та <code>return</code>, роблячи код коротким і
+          читабельним (особливо всередині методів масивів на кшталт
+          <code>map</code> або <code>filter</code>).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду: 1 аргумент та 2 аргументи</div>
+          <pre><code>// 1. ОДИН АРГУМЕНТ (круглі дужки навколо x можна не писати):
+let inc = x =&gt; x + 1;
+
+// Це повний аналог старого запису:
+// let inc = function(x) { return x + 1; };
+
+console.log(inc(5)); // 6
+
+
+// 2. ДВА І БІЛЬШЕ АРГУМЕНТІВ (круглі дужки обов'язкові):
+let sum = (a, b) =&gt; a + b;
+
+// Це повний аналог старого запису:
+// let sum = function(a, b) { return a + b; };
+
+console.log(sum(1, 2)); // 3</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три правила для стрілочних функцій (як для чайників):</strong>
+          <ul>
+            <li>
+              <b>1 аргумент — без дужок:</b> якщо передаємо лише одне значення,
+              пишемо просто <code>x =&gt; x + 1</code>.
+            </li>
+            <li>
+              <b>0 або 2+ аргументів — ставимо дужки:</b> якщо аргументів немає
+              <code>() =&gt; "Hi"</code> або їх кілька
+              <code>(a, b) =&gt; a + b</code>, дужки обов'язкові.
+            </li>
+            <li>
+              <b>1 рядок — без фігурних дужок і без return:</b> якщо функція
+              робить одну просту дію, слово <code>return</code> працює
+              автоматично. Якщо ж рядків багато і ви відкрили
+              <code>{ ... }</code>, то <code>return</code> треба написати
+              вручну.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showArrowFunctionExample()">
+          Перевірити стрілочні функції
+        </button>
+        <div class="conversion-result" id="arrow-func-result"></div>
+      </section>
+      <!-- Секція 6: Шаблонні рядки (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Шаблонні рядки (`...`) — забуваємо про плюсики в тексті</h2>
+          </div>
+        </div>
+
+        <p>
+          У стандарті <strong>ES6</strong> з'явилися
+          <strong>шаблонні рядки</strong>. Замість звичайних одинарних чи
+          подвійних лапок тут використовуються
+          <strong>зворотні лапки (бектіки) <code>`...`</code></strong
+          >, а будь-яку змінну чи вираз можна вставити прямо в текст через
+          конструкцію <code>${...}</code>.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад коду: косі лапки проти плюсиків</div>
+          <pre><code>let [firstName, lastName] = ["Іван", "Пупкін"];
+
+// ✅ СУЧАСНИЙ СПОСІБ (шаблонний рядок у зворотних лапках ` `):
+console.log(`Мене звати ${firstName} ${lastName}`); // "Мене звати Іван Пупкін"
+
+// ❌ СТАРИЙ СПОСІБ (довге склеювання через + і постійні пробіли):
+console.log("Мене звати " + firstName + " " + lastName); // "Мене звати Іван Пупкін"
+
+// Всередині ${...} можна навіть рахувати:
+let price = 100;
+console.log(`Ціна зі знижкою: ${price - 20} грн`); // "Ціна зі знижкою: 80 грн"</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три речі, які варто запам'ятати:</strong>
+          <ul>
+            <li>
+              <b>Де знайти лапки <code>`</code> на клавіатурі:</b> увімкніть
+              англійську розкладку і натисніть клавішу <b>~ / Ё</b> (ліворуч від
+              цифри <code>1</code>, над <code>Tab</code>).
+            </li>
+            <li>
+              <b>Працює ТІЛЬКИ з косими лапками:</b> якщо написати
+              <code>"Привіт ${name}"</code> у звичайних лапках, магія не спрацює
+              — браузер виведе текст буквально зі знаком долара.
+            </li>
+            <li>
+              <b>Багаторядковий текст:</b> у косих лапках можна спокійно
+              натискати <code>Enter</code> і писати текст у кілька рядків — усі
+              переноси збережуться автоматично.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showTemplateLiteralsExample()">
+          Перевірити шаблонні рядки
+        </button>
+        <div class="conversion-result" id="template-literals-result"></div>
+      </section>
+      <!-- Секція 7: Цикл for...of (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Цикл for...of — сучасний перебір без зайвого коду</h2>
+          </div>
+        </div>
+
+        <p>
+          У стандарті <strong>ES6</strong> з'явився цикл
+          <strong><code>for...of</code></strong
+          >. Він поєднав у собі найкраще від старого циклу <code>for</code> та
+          методу <code>forEach</code>: не змушує рахувати індекси
+          <code>i</code>, але дозволяє зупинити перебір у будь-який момент.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Еволюція циклів: від ES5 до ES6</div>
+          <pre><code>// 1. Старий ES5 for (треба вручну створювати лічильник i та діставати array[i])
+var array = ["a", "b", "c", "d"];
+for (var i = 0; i &lt; array.length; i++) {
+  var element = array[i];
+  console.log(element);
+}
+
+// 2. ES5 forEach (коротше, але не можна зупинити через break)
+array.forEach(function (element) {
+  console.log(element);
+});
+
+// 3. Сучасний ES6 for...of (читається як звичайне речення, працює break)
+const modernArray = ["a", "b", "c", "d"];
+for (const element of modernArray) {
+  console.log(element);
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому for...of кращий за попередників?</strong>
+          <ul>
+            <li>
+              <b>Ніяких лічильників:</b> не потрібно писати
+              <code>let i = 0; i &lt; array.length; i++</code> — ви одразу
+              отримуєте готове значення у змінну <code>element</code>.
+            </li>
+            <li>
+              <b>Можна зупинити через <code>break</code>:</b> на відміну від
+              <code>forEach</code>, цикл <code>for...of</code> можна миттєво
+              перервати, як тільки ви знайшли потрібний елемент.
+            </li>
+            <li>
+              <b>Не плутайте з <code>for...in</code>:</b>
+              <code>for...of</code> створений для
+              <b>масивів і рядків</b> (перебирає самі значення), а
+              <code>for...in</code> — для <b>об'єктів</b> (перебирає ключі).
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showModernForOfExample()">
+          Перевірити цикл for...of
+        </button>
+        <div class="conversion-result" id="modern-forof-result"></div>
+      </section>
+      <!-- Секція 8: Модулі (ES6 Modules: import / export) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Модулі (import / export) — ділимо код на окремі файли</h2>
+          </div>
+        </div>
+
+        <p>
+          У стандарті <strong>ES6</strong> з'явилися <strong>модулі</strong>.
+          Замість того щоб звалювати тисячі рядків коду в один гігантський файл,
+          ми розкладаємо код по різних <code>.js</code> файлах і з'єднуємо їх
+          між собою двома командами: <code>export</code> та <code>import</code>.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад: як 3 різні файли спілкуються між собою
+          </div>
+          <pre><code>// 📁 Файл 1: part1.js (віддаємо функцію назовні)
+export function getName(fullName) {
+  return fullName;
+}
+
+
+// 📁 Файл 2: part2.js (віддаємо змінну назовні)
+export let num = 50;
+
+
+// 📁 Файл 3: app.js (забираємо потрібне з перших двох файлів)
+import { getName } from "./part1.js";
+import { num } from "./part2.js";
+
+console.log(num);              // 50
+console.log(getName("Anton")); // "Anton"</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три правила для чайників, щоб модулі працювали:</strong>
+          <ul>
+            <li>
+              <b><code>export</code> — «відкрити двері»:</b> за замовчуванням
+              кожен <code>.js</code> файл закритий. Поки ти не напишеш
+              <code>export</code> перед функцією чи змінною, жоден інший файл її
+              не побачить.
+            </li>
+            <li>
+              <b
+                ><code>import { що } from "звідки"</code> — «забрати
+                посилку»:</b
+              >
+              фігурні дужки <code>{ ... }</code> потрібні для того, щоб
+              витягнути з файлу конкретну змінну чи функцію за її точним ім'ям.
+            </li>
+            <li>
+              <b>У HTML треба вказати <code>type="module"</code>:</b> щоб
+              браузер зрозумів ці команди, у HTML файл підключають так:
+              <code
+                >&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</code
+              >.
+            </li>
+          </ul>
+        </div>
+      </section>
+      <!-- Секція 9: Повний гід по колекції Map (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Колекція Map — прокачаний словник (ES6)</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>Map</code></strong> — це колекція для зберігання пар
+          <strong>«ключ: значення»</strong>. На відміну від звичайного об'єкта
+          <code>{ }</code>, де всі ключі примусово перетворюються на рядки, у
+          <code>Map</code> ключем може бути
+          <strong>будь-який тип даних</strong>: число, булеве значення або
+          навіть цілий об'єкт.
+        </p>
+
+        <!-- Підрозділ 1: Пульт керування (усі методи) -->
+        <h3>1. Основні методи та властивості</h3>
+        <div class="conversion-functions">
+          <div>
+            <strong>new Map()</strong>
+            <span>Створює нову порожню колекцію.</span>
+          </div>
+
+          <div>
+            <strong>map.set(key, value)</strong>
+            <span
+              >Записує значення <code>value</code> за ключем
+              <code>key</code>.</span
+            >
+          </div>
+
+          <div>
+            <strong>map.get(key)</strong>
+            <span
+              >Повертає значення за ключем або <code>undefined</code>, якщо
+              ключа немає.</span
+            >
+          </div>
+
+          <div>
+            <strong>map.has(key)</strong>
+            <span
+              >Повертає <code>true</code>, якщо ключ є в колекції, інакше
+              <code>false</code>.</span
+            >
+          </div>
+
+          <div>
+            <strong>map.delete(key)</strong>
+            <span
+              >Видаляє один конкретний запис за ключем <code>key</code>.</span
+            >
+          </div>
+
+          <div>
+            <strong>map.clear()</strong>
+            <span>Повністю очищає колекцію від усіх записів.</span>
+          </div>
+
+          <div>
+            <strong>map.size</strong>
+            <span
+              >Властивість (без дужок!), яка повертає кількість елементів.</span
+            >
+          </div>
+        </div>
+
+        <!-- Підрозділ 2: Створення, доступ та головна пастка -->
+        <h3>2. Створення та головна помилка новачків</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад: ключі різних типів та правило методу .get()
+          </div>
+          <pre><code>// Створюємо Map і одразу передаємо масив пар [ключ, значення]:
+let recipeMap = new Map([
+  ["огірок", 500],
+  ["помідор", 350],
+  ["буряк", 50]
+]);
+
+// Можна додавати ключі БУДЬ-ЯКОГО типу (навіть число чи об'єкт):
+let john = { name: "John" };
+recipeMap.set(1, "числовий ключ");
+recipeMap.set(john, "об'єкт як ключ");
+
+// ❌ ПАСТКА: квадратні дужки [] у Map НЕ ПРАЦЮЮТЬ!
+console.log(recipeMap["огірок"]); // undefined
+console.log(recipeMap[0]);        // undefined
+
+// ✅ ПРАВИЛЬНО: дістаємо дані ТІЛЬКИ через .get()
+console.log(recipeMap.get("огірок")); // 500
+console.log(recipeMap.get(1));        // "числовий ключ"
+console.log(recipeMap.get(john));     // "об'єкт як ключ"
+console.log(recipeMap.size);          // 5</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Перебір Map (ітерація) -->
+        <h3>3. Перебір елементів (Map ітерований)</h3>
+        <p>
+          На відміну від звичайного об'єкта (який доводиться перебирати через
+          <code>for...in</code>), колекція <code>Map</code> є ітерованою,
+          пам'ятає порядок додавання елементів і має власний зручний метод
+          <code>forEach</code> (де першим іде <b>значення</b>, а другим —
+          <b>ключ</b>).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">Приклад: перебір Map через forEach</div>
+          <pre><code>const mapTest = new Map([
+  ["a", 1],
+  ["b", 2]
+]);
+
+// Зверніть увагу на порядок параметрів: спочатку value, потім key!
+mapTest.forEach((value, key) =&gt; {
+  console.log(`${key}: ${value}`);
+});
+// Виведе:
+// a: 1
+// b: 2</code></pre>
+        </div>
+
+        <!-- Підрозділ 4: Коли обирати Map, а коли звичайний Object -->
+        <h3>4. Коли використовувати Map, а коли звичайний Object?</h3>
+        <div class="comparison-grid">
+          <div class="comparison-card explicit-card">
+            <h3>Коли краще Map</h3>
+            <p>
+              • Потрібно швидко знати розмір (<code>map.size</code>).<br />
+              • Ключами мають бути числа, булеві значення або об'єкти.<br />
+              • Важливий точний порядок додавання та зручний перебір.
+            </p>
+            <code>map.set(userObj, 123)</code>
+            <span>Для динамічних словників та складних ключів.</span>
+          </div>
+
+          <div class="comparison-card implicit-card">
+            <h3>Коли краще Object { }</h3>
+            <p>
+              • Потрібно працювати з <strong>JSON</strong> (<code
+                >JSON.stringify</code
+              >
+              / <code>JSON.parse</code>).<br />
+              • Проста структура з відомими текстовими ключами, де зручно
+              звертатися напряму через крапку (<code>user.name</code>).
+            </p>
+            <code>JSON.stringify(user)</code>
+            <span
+              >Для стандартних даних, анкет та запитів до сервера (API).</span
+            >
+          </div>
+        </div>
+
+        <div class="explanation">
+          <strong>Головне про Map у трьох пунктах:</strong>
+          <ul>
+            <li>
+              <b>Тільки <code>.get()</code> та <code>.set()</code>:</b> забудьте
+              про квадратні дужки <code>map['key']</code> — вони завжди
+              повернуть <code>undefined</code>.
+            </li>
+            <li>
+              <b>У <code>forEach</code> спочатку йде значення:</b>
+              <code>map.forEach((value, key) =&gt; ...)</code> — не переплутайте
+              місцями ключ і значення.
+            </li>
+            <li>
+              <b>Не працює з JSON напряму:</b> якщо дані треба відправити на
+              сервер у форматі JSON, використовуйте звичайний об'єкт
+              <code>{ }</code>.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showFullMapExample()">Перевірити роботу Map</button>
+        <div class="conversion-result" id="full-map-result"></div>
+      </section>
+      <!-- Секція 10: Повний гід по колекції Set (ES6) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Колекція Set — список тільки унікальних значень (ES6)</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>Set</code></strong> (множина) — це колекція для
+          зберігання <strong>унікальних значень без дублікатів</strong>. На
+          відміну від <code>Map</code>, тут немає пар «ключ: значення» — це
+          просто список елементів (як масив), у якому кожне значення може
+          зустрічатися <strong>лише один раз</strong>.
+        </p>
+
+        <!-- Підрозділ 1: Пульт керування (усі методи Set) -->
+        <h3>1. Основні методи та властивості</h3>
+        <div class="conversion-functions">
+          <div>
+            <strong>new Set(iterable)</strong>
+            <span
+              >Створює новий <code>Set</code> (якщо передати масив — копіює з
+              нього лише унікальні елементи).</span
+            >
+          </div>
+
+          <div>
+            <strong>set.add(value)</strong>
+            <span
+              >Додає значення. Якщо воно вже є всередині — просто нічого не
+              робить.</span
+            >
+          </div>
+
+          <div>
+            <strong>set.has(value)</strong>
+            <span
+              >Повертає <code>true</code>, якщо значення є у множині, інакше
+              <code>false</code>.</span
+            >
+          </div>
+
+          <div>
+            <strong>set.delete(value)</strong>
+            <span
+              >Видаляє значення і повертає <code>true</code> (якщо воно там
+              було) або <code>false</code>.</span
+            >
+          </div>
+
+          <div>
+            <strong>set.clear()</strong>
+            <span>Видаляє абсолютно всі значення з колекції.</span>
+          </div>
+
+          <div>
+            <strong>set.size</strong>
+            <span
+              >Властивість (без дужок!), яка повертає кількість унікальних
+              елементів.</span
+            >
+          </div>
+        </div>
+
+        <!-- Підрозділ 2: Приклад роботи та головний лайфхак -->
+        <h3>2. Захист від дублікатів та очищення масиву</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: додавання композиторів та видалення дублів з масиву
+          </div>
+          <pre><code>// 1. Створюємо Set і додаємо значення через .add()
+const set = new Set();
+
+set.add("Beethoven");
+set.add("Mozart");
+set.add("Chopin");
+set.add("Chopin"); // Дублікат! Set його просто проігнорує
+
+console.log(set);      // Set(3) { 'Beethoven', 'Mozart', 'Chopin' }
+console.log(set.size); // 3
+
+
+// 2. ГОЛОВНИЙ ЛАЙФХАК: як швидко прибрати дублікати зі звичайного масиву
+const dirtyArray =;
+
+// Пропускаємо масив через Set (він відсіє зайву трійку) і повертаємо назад у масив через ...spread:
+const cleanArray = [...new Set(dirtyArray)];
+
+console.log(cleanArray); //</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Коли обирати Set, а коли звичайний масив -->
+        <h3>3. Коли використовувати Set, а коли звичайний масив?</h3>
+        <div class="comparison-grid">
+          <div class="comparison-card explicit-card">
+            <h3>Коли краще Set</h3>
+            <p>
+              • Потрібно гарантовано уникнути дублікатів (список унікальних
+              тегів, ID користувачів).<br />
+              • Потрібно миттєво перевіряти, чи є елемент у списку (<code
+                >set.has()</code
+              >
+              працює набагато швидше за <code>array.includes()</code>).
+            </p>
+            <code>[...new Set(arr)]</code>
+            <span>Для унікальності та швидкої перевірки наявності.</span>
+          </div>
+
+          <div class="comparison-card implicit-card">
+            <h3>Коли краще Array [ ]</h3>
+            <p>
+              • Потрібні потужні методи обробки: <code>map()</code>,
+              <code>filter()</code>, <code>reduce()</code>,
+              <code>sort()</code>.<br />
+              • Потрібен доступ за індексом (<code>arr</code>) або відправка
+              даних у форматі <strong>JSON</strong>.
+            </p>
+            <code>arr.filter(...).map(...)</code>
+            <span>Для сортування, трансформацій та роботи з API (JSON).</span>
+          </div>
+        </div>
+
+        <div class="explanation">
+          <strong>Запам'ятайте про Set:</strong>
+          <ul>
+            <li>
+              <b>Немає індексів:</b> у <code>Set</code> не можна звернутися до
+              елемента за номером <code>set</code> (видасть
+              <code>undefined</code>).
+            </li>
+            <li>
+              <b>Найкращий друг <code>...spread</code>:</b> формула
+              <code>[...new Set(array)]</code> — найшвидший у JavaScript спосіб
+              очистити масив від повторів в один рядок.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showFullSetExample()">Перевірити колекцію Set</button>
+        <div class="conversion-result" id="full-set-result"></div>
+      </section>
+      <!-- Секція 11: Стандарти ES7 (2016) та ES8 (2017) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Стандарти ES7 (2016) та ES8 (2017) — корисні покращення</h2>
+          </div>
+        </div>
+
+        <p>
+          Після величезного оновлення ES6 стандарти почали виходити щороку
+          невеликими порціями. <strong>ES7</strong> та <strong>ES8</strong>
+          додали в мову лаконічні інструменти, які замінили старі громіздкі
+          конструкції.
+        </p>
+
+        <!-- Підрозділ 1: ES7 (2016) -->
+        <h3>1. Стандарт ES7 (2016): дві прості, але незамінні фішки</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: includes() та оператор степеня **
+          </div>
+          <pre><code>// 1. Array.prototype.includes() — проста перевірка наявності в масиві
+const fruits = ["apple", "banana", "orange"];
+console.log(fruits.includes("banana")); // true (раніше писали fruits.indexOf("banana") !== -1)
+
+// 2. Оператор піднесення до степеня (**) — замість довгого Math.pow()
+console.log(2 ** 3); // 8 (2 у 3-му степені: 2 * 2 * 2)
+console.log(5 ** 2); // 25 (5 у квадраті)</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: ES8 (2017) -->
+        <h3>2. Стандарт ES8 (2017): рядки, об'єкти та async/await</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: padStart, Object.values, Object.entries та коми
+          </div>
+          <pre><code>// 1. Доповнення рядків: padStart(довжина, чим_заповнити) та padEnd()
+const day = "5";
+console.log(day.padStart(2, "0")); // "05" (ідеально для годинників і дат!)
+console.log("7".padEnd(4, "*"));   // "7***" (доповнює в кінець)
+
+// 2. Object.values() та Object.entries() — перетворюємо об'єкт у масив
+const user = { name: "Олена", age: 25 };
+
+console.log(Object.values(user));  // ["Олена", 25] — масив значень
+console.log(Object.entries(user)); // [["name", "Олена"], ["age", 25]] — масив пар
+
+// 3. Завершальні коми у параметрах функцій (більше не викликають помилку!)
+function createOrder(
+  item,
+  price, // &lt;-- кома в кінці тепер дозволена!
+) {
+  return `${item}: ${price} грн`;
+}
+
+// 4. Асинхронні функції (async / await) — зручне очікування даних із сервера
+async function loadData() {
+  // await змушує код почекати завершення операції без заплутаних .then()
+  return "Дані успішно завантажено!";
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Шпаргалка по ES7 та ES8 (що навіщо потрібне):</strong>
+          <ul>
+            <li>
+              <b><code>2 ** 3</code> (ES7):</b> дві зірочки підносять число до
+              степеня. Забудьте про <code>Math.pow(2, 3)</code>.
+            </li>
+            <li>
+              <b><code>padStart()</code> / <code>padEnd()</code> (ES8):</b>
+              добивають рядок потрібними символами до вказаної довжини
+              (наприклад, перетворюють <code>"9"</code> на <code>"09"</code> для
+              формату часу <code>09:05</code>).
+            </li>
+            <li>
+              <b
+                ><code>Object.values()</code> та
+                <code>Object.entries()</code> (ES8):</b
+              >
+              рятують, коли треба пробігтися по об'єкту методами масиву
+              (<code>map</code>, <code>filter</code>).
+            </li>
+            <li>
+              <b><code>Object.getOwnPropertyDescriptors()</code> (ES8):</b>
+              системний метод для глибокого копіювання всіх прихованих
+              налаштувань властивостей об'єкта (геттерів, сеттерів, прав на
+              перезапис).
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showEs7Es8Example()">
+          Перевірити фішки ES7 та ES8
+        </button>
+        <div class="conversion-result" id="es7-es8-result"></div>
+      </section>
+      <!-- Секція 12: Стандарт ES9 (ES2018) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              Стандарт ES9 (2018) — три крапки (...) для об'єктів та finally()
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Специфікація <strong>ES9 (ES2018)</strong> зробила роботу з об'єктами
+          таким же задоволенням, як і з масивами — тепер оператори
+          <code>...spread</code> та <code>...rest</code> працюють і всередині
+          фігурних дужок <code>{ ... }</code>.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: копіювання об'єктів, ...rest та .finally()
+          </div>
+          <pre><code>// 1. ...SPREAD для об'єктів (копіювання та оновлення полів)
+const user = { name: "Анна", age: 22, city: "Київ" };
+
+// Створюємо НОВИЙ об'єкт, копіюємо все з user і змінюємо тільки місто:
+const updatedUser = { ...user, city: "Львів", role: "Designer" };
+
+console.log(updatedUser); // { name: "Анна", age: 22, city: "Львів", role: "Designer" }
+console.log(user.city);   // "Київ" (початковий об'єкт не змінився!)
+
+
+// 2. ...REST для об'єктів (відділяємо секретні дані від решти полів)
+const account = { login: "anna_dev", password: "12345", email: "anna@mail.com" };
+
+// Забираємо password окремо, а все інше складаємо в новий об'єкт publicProfile:
+const { password, ...publicProfile } = account;
+
+console.log(publicProfile); // { login: "anna_dev", email: "anna@mail.com" }
+
+
+// 3. Promise.prototype.finally() — виконується ЗАВЖДИ (успіх чи помилка)
+fetch("https://example.com")
+  .then((response) =&gt; console.log("Успішно завантажено!"))
+  .catch((error) =&gt; console.log("Сталася помилка!"))
+  .finally(() =&gt; {
+    console.log("Ховаємо колесо завантаження (спрацює в будь-якому разі)");
+  });</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три головні фішки ES9, які варто запам'ятати:</strong>
+          <ul>
+            <li>
+              <b><code>{ ...obj }</code> (Spread для об'єктів):</b> найшвидший
+              спосіб зробити незалежну копію об'єкта або об'єднати два об'єкти в
+              один без <code>Object.assign()</code>. Якщо ключі збігаються —
+              перемагає той, що написаний правіше.
+            </li>
+            <li>
+              <b
+                ><code>const { a, ...rest } = obj</code> (Rest для об'єктів):</b
+              >
+              зручно видаляє непотрібну властивість з об'єкта без мутації
+              оригіналу (наприклад, прибирає <code>password</code> перед
+              відправкою даних).
+            </li>
+            <li>
+              <b><code>.finally()</code> у промісах:</b> блок коду, який спрацює
+              гарантовано після завершення запиту на сервер (ідеально для
+              вимкнення індикатора завантаження).
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showEs9Example()">
+          Перевірити фішки ES9 для об'єктів
+        </button>
+        <div class="conversion-result" id="es9-result"></div>
+      </section>
+      <!-- Секція 13: Стандарт ES10 (ES2019) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              Стандарт ES10 (2019) — розрівнюємо масиви та збираємо об'єкти
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Специфікація <strong>ES10 (ES2019)</strong> додала практичні методи
+          для очищення рядків, «розгладжування» багатоповерхових масивів та
+          зворотного перетворення масиву пар на об'єкт.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: flat, trimStart/End, fromEntries та catch
+          </div>
+          <pre><code>// 1. Array.flat() — перетворює "матрьошку" з масивів на один рівний список
+const nested =,];
+console.log(nested.flat()); // (розгладив на 1 рівень вглиб)
+
+// Якщо рівнів багато — передаємо глибину або Infinity:
+const deepNested =]]];
+console.log(deepNested.flat(Infinity)); //
+
+// 2. Array.flatMap() — спочатку змінює (map), потім розрівнює (flat)
+const sentences = ["Привіт світ", "Вчимо JS"];
+console.log(sentences.flatMap((text) =&gt; text.split(" "))); // ["Привіт", "світ", "Вчимо", "JS"]
+
+// 3. String.trimStart() та String.trimEnd() — обрізають пробіли лише з одного боку
+const greeting = "   Привіт!   ";
+console.log(greeting.trimStart()); // "Привіт!   " (прибрав зліва)
+console.log(greeting.trimEnd());   // "   Привіт!" (прибрав справа)
+
+// 4. Object.fromEntries() — збирає об'єкт назад із масиву пар [ключ, значення]
+const entries = [["brand", "Apple"], ["model", "iPhone"]];
+const phoneObj = Object.fromEntries(entries);
+console.log(phoneObj); // { brand: "Apple", model: "iPhone" }
+
+// 5. Необов'язковий параметр у catch (можна без дужок (err), якщо помилка не потрібна)
+try {
+  JSON.parse("неправильний текст");
+} catch {
+  console.log("Сталася помилка, але змінну error ми не створювали!");
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Шпаргалка по ES10 (що навіщо потрібне):</strong>
+          <ul>
+            <li>
+              <b><code>arr.flat(глибина)</code>:</b> прибирає зайві вкладені
+              квадратні дужки. Без аргументів знімає 1 рівень вкладеності, а
+              <code>flat(Infinity)</code> розрівняє масив будь-якої складності.
+            </li>
+            <li>
+              <b><code>Object.fromEntries(arr)</code>:</b> ідеальна пара до
+              <code>Object.entries(obj)</code>. Дозволяє перетворити об'єкт у
+              масив, відфільтрувати його через <code>.filter()</code> і зібрати
+              назад у новий об'єкт.
+            </li>
+            <li>
+              <b><code>trimStart()</code> / <code>trimEnd()</code>:</b> точкове
+              видалення пробілів на початку або в кінці рядка (на відміну від
+              <code>trim()</code>, який ріже з обох боків).
+            </li>
+            <li>
+              <b><code>Function.toString()</code>:</b> повертає точний код
+              функції разом із коментарями та відступами, як він написаний у
+              файлі.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showEs10Example()">Перевірити фішки ES10</button>
+        <div class="conversion-result" id="es10-result"></div>
+      </section>
+      <!-- Секція 14: Стандарт ES11 (ES2020) — усі 8 нововведень із кодом -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Стандарт ES11 (2020) — повний розбір усіх 8 фішок</h2>
+          </div>
+        </div>
+
+        <p>
+          Специфікація <strong>ES11 (ECMAScript 2020)</strong> принесла 8
+          важливих оновлень. Вони захищають код від падінь, спрощують роботу з
+          великими числами, асинхронними запитами та пошуком у тексті.
+        </p>
+
+        <!-- Підрозділ 1: Захисні оператори (?.) та (??) -->
+        <h3>
+          1. Безпечна робота з даними: Optional Chaining (?.) та Nullish
+          Coalescing (??)
+        </h3>
+        <div class="code-example">
+          <div class="code-title">Приклад коду: оператори ?. та ??</div>
+          <pre><code>// 1. OPTIONAL CHAINING (?.) — не ламає код, якщо властивості немає
+const adventurer = { name: "Alice", cat: { name: "Dinah" } };
+
+console.log(adventurer.cat?.name); // "Dinah"
+console.log(adventurer.dog?.name); // undefined (замість червоної помилки TypeError!)
+
+
+// 2. NULLISH COALESCING (??) — реагує ТІЛЬКИ на null або undefined
+const userScore = 0;
+
+console.log(userScore ?? 100); // 0 (чесно зберігає число 0!)
+console.log(userScore || 100); // 100 (старий оператор || помилково вважав 0 порожнечею)
+console.log(null ?? "Гість");  // "Гість" (спрацювало, бо зліва null)</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Модулі та глобальний об'єкт -->
+        <h3>2. Динамічний import() та універсальний globalThis</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: import() за вимогою та globalThis
+          </div>
+          <pre><code>// 3. ДИНАМІЧНИЙ import() — завантажує файл лише тоді, коли він потрібен
+async function loadCalculator() {
+  const mathModule = await import("./utils.js"); // підвантажуємо модуль по кліку
+  console.log(mathModule.add(2, 3)); // 5
+}
+
+
+// 4. globalThis — єдине ім'я для головного об'єкта всюди
+// Раніше: у браузері був window, у Node.js — global, у Web Workers — self.
+// Тепер скрізь працює одна команда:
+console.log(globalThis === window); // true (у браузері)</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Нові можливості для чисел, тексту та запитів -->
+        <h3>3. BigInt, String.prototype.matchAll() та Promise.allSettled()</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: гігантські числа, пошук у рядку та групові запити
+          </div>
+          <pre><code>// 5. BigInt — для чисел, більших за максимум звичайного Number (9007199254740991)
+// Просто додаємо літеру "n" в кінці числа:
+const hugeNumber = 9007199254740991n + 10n;
+console.log(hugeNumber); // 9007199254741001n
+
+
+// 6. String.prototype.matchAll() — знаходить УСІ збіги за шаблоном із деталями
+const text = "Замовлення #101 та замовлення #202";
+const matches = [...text.matchAll(/#(\d+)/g)];
+
+console.log(matches[0][0]); // "#101" (перший збіг)
+console.log(matches[1][0]); // "#202" (другий збіг)
+
+
+// 7. Promise.allSettled() — чекає завершення ВСІХ запитів (навіть якщо якийсь впав)
+const req1 = Promise.resolve("Дані профілю OK");
+const req2 = Promise.reject("Помилка сервера 500");
+
+Promise.allSettled([req1, req2]).then((results) =&gt; {
+  console.log(results);
+  // [
+  //   { status: "fulfilled", value: "Дані профілю OK" },
+  //   { status: "rejected", reason: "Помилка сервера 500" }
+  // ]
+});</code></pre>
+        </div>
+
+        <!-- Підрозділ 4: Стандартизація циклу for...in -->
+        <h3>4. Єдиний стандарт для циклу for...in</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: передбачуваний порядок перебору ключів
+          </div>
+          <pre><code>// 8. for...in — у ES11 офіційно закріпили єдиний порядок перебору ключів у всіх браузерах
+const user = { name: "Іван", age: 30, role: "Admin" };
+
+for (const key in user) {
+  console.log(`${key}: ${user[key]}`);
+}
+// Тепер усі браузери (Chrome, Safari, Firefox) гарантовано проходять ключі однаково</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >Коротка шпаргалка по всіх 8 пунктах ES11 (як для чайників):</strong
+          >
+          <ul>
+            <li>
+              <b><code>?.</code> (Optional chaining):</b> безпечна крапка — якщо
+              об'єкта немає, поверне <code>undefined</code> замість помилки.
+            </li>
+            <li>
+              <b><code>??</code> (Nullish coalescing):</b> запасне значення, яке
+              спрацьовує <b>тільки</b> на <code>null</code> і
+              <code>undefined</code> (не чіпає <code>0</code> і
+              <code>""</code>).
+            </li>
+            <li>
+              <b><code>import()</code>:</b> завантажує JS-файл по команді
+              всередині коду, а не при старті сторінки.
+            </li>
+            <li>
+              <b><code>BigInt</code>:</b> числа з літерою
+              <code>n</code> наприкінці для космічних розрахунків без втрати
+              точності.
+            </li>
+            <li>
+              <b><code>Promise.allSettled()</code>:</b> запускає кілька запитів
+              одночасно і повертає звіт по кожному (хто виконався, а хто впав),
+              не перериваючи роботу через одну помилку.
+            </li>
+            <li>
+              <b><code>matchAll()</code>:</b> знаходить усі збіги регулярного
+              виразу в тексті одразу з групами та індексами.
+            </li>
+            <li>
+              <b><code>globalThis</code>:</b> універсальний доступ до
+              глобального середовища (працює однаково і в браузері, і в
+              Node.js).
+            </li>
+            <li>
+              <b><code>for...in</code>:</b> стандартизували правила, щоб усі
+              браузери перебирали ключі об'єкта в однаковому порядку.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showFullEs11Example()">
+          Перевірити фішки ES11 на практиці
+        </button>
+        <div class="conversion-result" id="es11-result"></div>
+      </section>
+      <!-- Секція 15: Повний гід по ключовому слову "this" (усі приклади без повторів) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>Ключове слово «this» — контекст виконання функції</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>this</code></strong> — це спеціальне ключове слово, яке
+          вказує на об'єкт, із яким зараз працює функція. Головне правило
+          JavaScript: <code>this</code> визначається
+          <strong>не тим, де функцію створили, а тим, ЯК її викликали</strong>
+          (хто стоїть ліворуч від крапки в момент запуску).
+        </p>
+
+        <!-- Підрозділ 1: Базова робота this та спільні функції для кількох об'єктів -->
+        <h3>1. «this» у методах та одна функція для різних об'єктів</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 1: метод усередині об'єкта та спільна функція getFullName /
+            sayInnerHeight
+          </div>
+          <pre><code>// 1. Всередині методу об'єкта this посилається на сам цей об'єкт:
+let user = {
+  id: 1,
+  firstName: "Anton",
+  lastName: "Holovin",
+  age: 30,
+  fullName() {
+    return `${this.firstName} ${this.lastName}`;
+  }
+};
+
+console.log(user.fullName()); // "Anton Holovin" (перед крапкою стоїть user)
+// fullName(); // ReferenceError: fullName is not defined (окремо такої функції не існує)
+
+
+// 2. "this" не є фіксованим — одну функцію можна прикріпити до різних об'єктів:
+const user1 = { name: "User1", surname: "Moderator" };
+const user2 = { name: "User2", surname: "Admin" };
+
+function getFullName() {
+  return `${this.name} ${this.surname}`;
+}
+
+user1.getFullName = getFullName;
+user2.getFullName = getFullName;
+
+console.log(user1.getFullName()); // "User1 Moderator" (this = user1)
+console.log(user2.getFullName()); // "User2 Admin" (this = user2)</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Втрата this, глобальний window, пастка з var data та загадка window.name -->
+        <h3>
+          2. Втрата «this»: глобальний window, підміна даних та загадка "result"
+        </h3>
+        <p>
+          Якщо скопіювати метод у звичайну змінну і викликати її
+          <strong>без об'єкта перед крапкою</strong>, функція втрачає свій
+          контекст. У нестрогому режимі її <code>this</code> автоматично стає
+          рівним глобальному об'єкту браузера <code>window</code> (куди
+          записуються змінні <code>var</code>, але не <code>let</code> чи
+          <code>const</code>).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 2: втрата контексту, підміна на глобальний var data та
+            window.name
+          </div>
+          <pre><code>// А. Глобальні var потрапляють у window, а let — ні:
+var counter = 0;
+console.log(window.counter); // 0
+let secret = 10;
+console.log(window.secret);  // undefined
+
+
+// Б. ПАСТКА ПІДМІНИ ДАНИХ (із практики):
+var data = [
+  { name: "Samantha", age: 12 },
+  { name: "Alex", age: 14 }
+];
+
+let playerObj = {
+  data: [
+    { name: "T. Woods", age: 37 },
+    { name: "P. Mickelson", age: 43 }
+  ],
+  showData() {
+    return `${this.data.name} - ${this.data.age}`;
+  }
+};
+
+// Відриваємо метод від об'єкта у змінну:
+let showDataVar = playerObj.showData;
+console.log(showDataVar()); // "Samantha - 12" (взяло дані з глобального window.data замість playerObj!)
+
+
+// В. ЗАГАДКА З ЛЕКЦІЇ: чому виводиться "" або "result"?
+const moderator = {
+  name: "User",
+  surname: "Moderator",
+  getData() {
+    console.log(this.name);
+  }
+};
+
+const getUserData = moderator.getData;
+getUserData(); // Це те саме, що window.getUserData()!
+// Виведе "" (порожній рядок) або "result", бо в браузера вже є системна властивість window.name (ім'я вкладки/фрейму).</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Стрілочні функції -->
+        <h3>3. Чому у стрілочних функцій немає свого «this»?</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 3: стрілкова функція бере this із зовнішнього оточення
+          </div>
+          <pre><code>const team = {
+  title: "Frontend Team",
+  members: ["Іван", "Олена"],
+  showMembers() {
+    // Стрілкова функція всередині не має власного this, тому бере його у showMembers (тобто team)
+    this.members.forEach((member) =&gt; {
+      console.log(`${this.title}: ${member}`);
+    });
+  }
+};
+
+team.showMembers();
+// "Frontend Team: Іван"
+// "Frontend Team: Олена"</code></pre>
+        </div>
+
+        <!-- Підрозділ 4: Ручне керування this: call(), apply() та bind() -->
+        <h3>
+          4. Як повернути або задати «this» вручну: call(), apply() та bind()
+        </h3>
+        <div class="conversion-functions">
+          <div>
+            <strong>func.call(obj, a, b)</strong>
+            <span
+              >Викликає функцію <b>одразу</b> із вказаним <code>this</code>.
+              Додаткові аргументи передаються <b>через кому</b>.</span
+            >
+          </div>
+
+          <div>
+            <strong>func.apply(obj, [a, b])</strong>
+            <span
+              >Викликає функцію <b>одразу</b> із вказаним <code>this</code>.
+              Додаткові аргументи передаються <b>масивом</b>.</span
+            >
+          </div>
+
+          <div>
+            <strong>func.bind(obj, a, b)</strong>
+            <span
+              ><b>Не викликає</b> функцію одразу, а створює
+              <b>нову функцію</b> з намертво прив'язаним
+              <code>this</code>.</span
+            >
+          </div>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 4: book summary (call), introduce (apply) та порятунок
+            showDataVar (bind)
+          </div>
+          <pre><code>// 1. call() — миттєвий виклик із потрібним об'єктом (аргументи через кому):
+const book = {
+  title: "Brave New World",
+  author: "Aldous Huxley"
+};
+
+function summary() {
+  return `${this.title} was written by ${this.author}.`;
+}
+
+console.log(summary());           // "undefined was written by undefined." (без об'єкта)
+console.log(summary.call(book));  // "Brave New World was written by Aldous Huxley."
+
+
+// 2. apply() — миттєвий виклик, але аргументи передаються масивом:
+const person1 = { name: "Alex" };
+
+function introduce(city, country) {
+  return `${this.name} lives in ${city}, ${country}`;
+}
+
+console.log(introduce.apply(person1, ["Lviv", "Ukraine"])); // "Alex lives in Lviv, Ukraine"
+
+
+// 3. bind() — створює НОВУ функцію з назавжди приклеєним this (рятуємо приклад із playerObj!):
+let boundShowData = playerObj.showData.bind(playerObj);
+console.log(boundShowData()); // "T. Woods - 37" (тепер навіть без крапки бере дані з playerObj!)</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Головна шпаргалка по «this» (4 правила назавжди):</strong>
+          <ul>
+            <li>
+              <b>Правило крапки:</b> дивіться ліворуч від крапки в момент
+              виклику (<code>user1.getFullName()</code> →
+              <code>this = user1</code>). Немає крапки — у звичайному режимі
+              <code>this = window</code> (а в <code>"use strict"</code> —
+              <code>undefined</code>).
+            </li>
+            <li>
+              <b>Стрілкові функції <code>() =&gt; {}</code>:</b> не мають свого
+              <code>this</code> — вони просто успадковують його із зовнішньої
+              функції, де були створені.
+            </li>
+            <li>
+              <b>Мнемоніка для <code>call</code> та <code>apply</code>:</b>
+              <b>C</b>all = <b>C</b>omma (аргументи через кому), <b>A</b>pply =
+              <b>A</b>rray (аргументи масивом). Обидва запускають функцію
+              миттєво.
+            </li>
+            <li>
+              <b><code>bind()</code> на майбутнє:</b> не запускає функцію зараз,
+              а повертає її прив'язану копію, яку можна безпечно передавати в
+              змінні чи обробники подій.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showCompleteThisExample()">
+          Перевірити всі приклади «this»
+        </button>
+        <div class="conversion-result" id="this-keyword-result"></div>
+      </section>
+    </main>
+    <script>
+      // 1. Область видимості let (ES6)
+      function showLetScopeExample() {
+        let apples = 5;
+        let insideBlockApples = 0;
+
+        if (true) {
+          let apples = 10;
+          insideBlockApples = apples;
+        }
+
+        document.getElementById("let-scope-result").textContent =
+          "1. Всередині блоку if { let apples = 10 } → " +
+          insideBlockApples +
+          "\n2. Зовні після блоку if (let apples = 5)  → " +
+          apples +
+          " (зовнішня змінна залишилася цілою!)";
+      }
+      // 2. Спроба перезаписати const (ES6)
+      function showConstErrorExample() {
+        const apple = 5;
+        let errorMessage = "";
+
+        try {
+          // Намагаємося змінити константу через eval, щоб браузер зловив помилку під час виконання
+          eval("const apple = 5; apple = 10;");
+        } catch (err) {
+          errorMessage = err.name + ": " + err.message;
+        }
+
+        document.getElementById("const-error-result").textContent =
+          "Початкове значення const apple = " +
+          apple +
+          "\nСпроба виконати apple = 10 викликала помилку:\n" +
+          errorMessage;
+      }
+      // 3. Розширені літерали об'єктів (ES6)
+      function showEnhancedObjectExample() {
+        function getMobile(manufacturer, model, year) {
+          return {
+            manufacturer,
+            model,
+            year,
+          };
+        }
+
+        const phone = getMobile("Samsung", "Galaxy", "2020");
+
+        document.getElementById("enhanced-obj-result").textContent =
+          'Виклик getMobile("Samsung", "Galaxy", "2020") повернув об\'єкт:\n' +
+          JSON.stringify(phone, null, 2);
+      }
+      // 4. Стрілочні функції (ES6)
+      function showArrowFunctionExample() {
+        let inc = (x) => x + 1;
+        let sum = (a, b) => a + b;
+
+        document.getElementById("arrow-func-result").textContent =
+          "1. Один аргумент: inc = x => x + 1\n   inc(5) → " +
+          inc(5) +
+          "\n\n2. Два аргументи: sum = (a, b) => a + b\n   sum(1, 2) → " +
+          sum(1, 2);
+      }
+      // 5. Шаблонні рядки (ES6)
+      function showTemplateLiteralsExample() {
+        let [firstName, lastName] = ["Іван", "Пупкін"];
+        let price = 100;
+
+        let greeting = `Мене звати ${firstName} ${lastName}`;
+        let discountText = `Ціна товару: ${price} грн, зі знижкою 20%: ${price * 0.8} грн`;
+
+        document.getElementById("template-literals-result").textContent =
+          "1. Підстановка змінних (`Мене звати ${firstName} ${lastName}`):\n   " +
+          greeting +
+          "\n\n2. Обчислення прямо всередині тексту (${price * 0.8}):\n   " +
+          discountText;
+      }
+      // 6. Цикл for...of (ES6)
+      function showModernForOfExample() {
+        const modernArray = ["a", "b", "c", "d"];
+        let resultList = [];
+
+        for (const element of modernArray) {
+          resultList.push(element.toUpperCase());
+        }
+
+        document.getElementById("modern-forof-result").textContent =
+          "Початковий масив: ['a', 'b', 'c', 'd']\n" +
+          "Перебір через for (const element of modernArray):\n" +
+          resultList.join(" → ");
+      }
+      // 7. Колекція Map (ES6)
+      function showMapExample() {
+        let map = new Map();
+        map.set("1", "str1");
+        map.set(1, "num1");
+        map.set(true, "bool1");
+
+        document.getElementById("map-result").textContent =
+          '1. map.get("1") (ключ-рядок)  → ' +
+          map.get("1") +
+          "\n2. map.get(1) (ключ-число)    → " +
+          map.get(1) +
+          "\n3. map.get(true) (ключ-boolean) → " +
+          map.get(true) +
+          "\n4. Розмір колекції (map.size) → " +
+          map.size;
+      }
+      // 8. Усі методи колекції Map
+      function showMapMethodsExample() {
+        const userRoles = new Map();
+
+        userRoles
+          .set("Олена", "Адмін")
+          .set("Ігор", "Редактор")
+          .set("Максим", "Гість");
+        let log =
+          "1. Додали 3 записи через set() → розмір (size): " +
+          userRoles.size +
+          "\n";
+
+        log +=
+          '2. Перевірка has("Ігор"): ' +
+          userRoles.has("Ігор") +
+          ', get("Ігор"): "' +
+          userRoles.get("Ігор") +
+          '"\n';
+
+        userRoles.delete("Максим");
+        log +=
+          '3. Після delete("Максим") → has("Максим"): ' +
+          userRoles.has("Максим") +
+          ", розмір: " +
+          userRoles.size +
+          "\n";
+
+        userRoles.clear();
+        log += "4. Після clear() → колекція порожня, розмір: " + userRoles.size;
+
+        document.getElementById("map-methods-result").textContent = log;
+      }
+      // 9. Об'єкт як ключ у Map
+      function showObjectKeyMapExample() {
+        let john = { name: "John" };
+        let pete = { name: "Pete" };
+
+        let visitCountMap = new Map();
+        visitCountMap.set(john, 123);
+        visitCountMap.set(pete, 45);
+
+        document.getElementById("obj-key-map-result").textContent =
+          "1. visitCountMap.get(john) → " +
+          visitCountMap.get(john) +
+          " візитів\n" +
+          "2. visitCountMap.get(pete) → " +
+          visitCountMap.get(pete) +
+          " візитів\n" +
+          "3. Загальна кількість користувачів у Map (size): " +
+          visitCountMap.size;
+      }
+      // 7. Повний приклад роботи з Map (методи, об'єкт-ключ, forEach)
+      function showFullMapExample() {
+        let john = { name: "John" };
+        let recipeMap = new Map([
+          ["огірок", 500],
+          ["помідор", 350],
+        ]);
+
+        recipeMap.set(1, "число-ключ");
+        recipeMap.set(john, 123);
+
+        let iteratedItems = [];
+        recipeMap.forEach((value, key) => {
+          let keyLabel =
+            typeof key === "object" ? `Об'єкт {name: "${key.name}"}` : key;
+          iteratedItems.push(`${keyLabel} => ${value}`);
+        });
+
+        document.getElementById("full-map-result").textContent =
+          "1. Перевірка квадратних дужок: recipeMap['огірок'] → " +
+          recipeMap["огірок"] +
+          "\n2. Правильний доступ: recipeMap.get('огірок') → " +
+          recipeMap.get("огірок") +
+          "\n3. Доступ за об'єктом: recipeMap.get(john) → " +
+          recipeMap.get(john) +
+          "\n4. Розмір колекції (size): " +
+          recipeMap.size +
+          "\n\n5. Перебір усіх записів через forEach:\n   • " +
+          iteratedItems.join("\n   • ");
+      }
+      // 8. Повний приклад роботи з Set (унікальність та очищення масиву)
+      function showFullSetExample() {
+        const set = new Set();
+        set.add("Beethoven");
+        set.add("Mozart");
+        set.add("Chopin");
+        set.add("Chopin"); // Ігнорується
+
+        const dirtyArray = [
+          "Beethoven",
+          "Mozart",
+          "Chopin",
+          "Chopin",
+          "Beethoven",
+          "Bach",
+        ];
+        const cleanArray = [...new Set(dirtyArray)];
+
+        document.getElementById("full-set-result").textContent =
+          "1. Додали 4 рази (Chopin двічі) → у Set залишилось (" +
+          set.size +
+          " шт.):\n   " +
+          [...set].join(", ") +
+          "\n\n2. Очищення масиву через [...new Set(dirtyArray)]:\n   Було:  [" +
+          dirtyArray.join(", ") +
+          "]\n   Стало: [" +
+          cleanArray.join(", ") +
+          "]";
+      }
+      // 9. Фішки стандартів ES7 (2016) та ES8 (2017)
+      function showEs7Es8Example() {
+        const powerResult = 2 ** 3;
+        const formattedTime = "9".padStart(2, "0") + ":" + "5".padStart(2, "0");
+
+        const user = { name: "Олена", age: 25 };
+        const values = Object.values(user);
+        const entries = Object.entries(user);
+
+        document.getElementById("es7-es8-result").textContent =
+          "--- ES7 (2016) ---\n" +
+          "1. Степінь (2 ** 3) → " +
+          powerResult +
+          "\n\n--- ES8 (2017) ---\n" +
+          '2. padStart для часу ("9" і "5") → ' +
+          formattedTime +
+          "\n3. Object.values(user)  → [" +
+          values.join(", ") +
+          "]\n4. Object.entries(user) → " +
+          JSON.stringify(entries);
+      }
+      // 10. Стандарт ES9 (2018): spread та rest для об'єктів
+      function showEs9Example() {
+        const user = { name: "Анна", age: 22, city: "Київ" };
+        const updatedUser = { ...user, city: "Львів", role: "Designer" };
+
+        const account = {
+          login: "anna_dev",
+          password: "12345",
+          email: "anna@mail.com",
+        };
+        const { password, ...publicProfile } = account;
+
+        document.getElementById("es9-result").textContent =
+          "1. Оригінал user: " +
+          JSON.stringify(user) +
+          "\n2. Копія через { ...user, city: 'Львів' }:\n   " +
+          JSON.stringify(updatedUser) +
+          "\n\n3. Відділили password через { password, ...publicProfile }:\n   Безпечний профіль: " +
+          JSON.stringify(publicProfile);
+      }
+      // 11. Стандарт ES10 (2019): flat, trimStart/End, Object.fromEntries
+      function showEs10Example() {
+        const deepNested = [
+          [[1], [2]],
+          [[3], [4]],
+        ];
+        const flatArray = deepNested.flat(Infinity);
+
+        const text = "   Код без зайвих пробілів   ";
+        const trimmedStart = text.trimStart();
+
+        const entries = [
+          ["brand", "Apple"],
+          ["model", "iPhone"],
+        ];
+        const phoneObj = Object.fromEntries(entries);
+
+        document.getElementById("es10-result").textContent =
+          "1. deepNested.flat(Infinity) → [" +
+          flatArray.join(", ") +
+          "]\n" +
+          '2. "   Код...   ".trimStart() → "' +
+          trimmedStart +
+          '"\n' +
+          "3. Object.fromEntries([['brand', 'Apple'], ['model', 'iPhone']]) →\n   " +
+          JSON.stringify(phoneObj);
+      }
+      // 12. Повний тест фішок ES11 (2020)
+      async function showFullEs11Example() {
+        const adventurer = { name: "Alice", cat: { name: "Dinah" } };
+        const dogName = adventurer.dog?.name;
+
+        const score = 0;
+        const huge = 9007199254740991n + 10n;
+
+        const text = "Замовлення #101 та #202";
+        const matches = [...text.matchAll(/#(\d+)/g)].map((m) => m[0]);
+
+        const settled = await Promise.allSettled([
+          Promise.resolve("OK"),
+          Promise.reject("Помилка"),
+        ]);
+
+        document.getElementById("es11-result").textContent =
+          "1. Optional Chaining (adventurer.dog?.name) → " +
+          dogName +
+          "\n2. Nullish Coalescing (0 ?? 100)            → " +
+          (score ?? 100) +
+          "\n3. BigInt (9007199254740991n + 10n)         → " +
+          huge.toString() +
+          "n\n4. matchAll() знайшов номери                → " +
+          matches.join(", ") +
+          "\n5. globalThis === window                    → " +
+          (globalThis === window) +
+          "\n6. Promise.allSettled() статуси             → " +
+          settled.map((r) => r.status).join(", ");
+      }
+      // 13. Повна перевірка всіх прикладів ключового слова "this"
+      function showCompleteThisExample() {
+        // 1. Спільна функція для двох об'єктів
+        const user1 = { name: "User1", surname: "Moderator" };
+        const user2 = { name: "User2", surname: "Admin" };
+        function getFullName() {
+          return `${this.name} ${this.surname}`;
+        }
+        user1.getFullName = getFullName;
+        user2.getFullName = getFullName;
+
+        // 2. call() для book
+        const book = { title: "Brave New World", author: "Aldous Huxley" };
+        function summary() {
+          return `${this.title} was written by ${this.author}.`;
+        }
+
+        // 3. apply() для introduce
+        const person1 = { name: "Alex" };
+        function introduce(city, country) {
+          return `${this.name} lives in ${city}, ${country}`;
+        }
+
+        // 4. bind() для порятунку втраченого контексту
+        const playerObj = {
+          data: [{ name: "T. Woods", age: 37 }],
+          showData() {
+            return `${this.data.name} - ${this.data.age}`;
+          },
+        };
+        const boundShowData = playerObj.showData.bind(playerObj);
+
+        document.getElementById("this-keyword-result").textContent =
+          "1. Спільна функція через крапку:\n" +
+          "   • user1.getFullName() → " +
+          user1.getFullName() +
+          "\n   • user2.getFullName() → " +
+          user2.getFullName() +
+          "\n\n2. Керування контекстом (call, apply, bind):\n" +
+          "   • summary.call(book)  → " +
+          summary.call(book) +
+          "\n   • introduce.apply(...) → " +
+          introduce.apply(person1, ["Lviv", "Ukraine"]) +
+          "\n   • boundShowData()     → " +
+          boundShowData();
+      }
+    </script>
+  </body>
+</html>
