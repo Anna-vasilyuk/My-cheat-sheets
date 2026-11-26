@@ -1,0 +1,2862 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM, Events та BOM — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>DOM, Events та BOM</h1>
+      <p>
+        DOM, маніпуляції елементами, події, bubbling, event delegation, BOM
+        basics
+      </p>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Що таке DOM (Document Object Model) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Document Object Model (DOM) — жива модель сторінки</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>DOM (Document Object Model)</strong> — це об'єктна модель
+          документа, через яку JavaScript бачить HTML-сторінку і може керувати
+          нею. Головною точкою входу є глобальний об'єкт
+          <strong><code>document</code></strong
+          >: кожен HTML-тег перетворюється на окремий вузол-об'єкт (елемент), а
+          вкладені в нього теги стають його дочірніми вузлами.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом, коли браузер відкриває HTML?</strong
+          >
+          <p>
+            Браузер не працює з HTML-файлом як зі звичайним текстом — він будує
+            в оперативній пам'яті складну ієрархію об'єктів:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Парсинг тегів у токени):</b> HTML-парсер читає файл
+              зверху вниз і розпізнає відкриваючі та закриваючі теги
+              (<code>&lt;html&gt;</code>, <code>&lt;body&gt;</code>,
+              <code>&lt;div&gt;</code>).
+            </li>
+            <li>
+              <b>Крок 2 (Створення JS-об'єктів для кожного вузла):</b> для
+              кожного тегу рушій створює реальний JavaScript-об'єкт у пам'яті
+              (наприклад, <code>HTMLElement</code>), записує туди його атрибути
+              (<code>id</code>, <code>class</code>) та зв'язує батьків із
+              дітьми.
+            </li>
+            <li>
+              <b>Крок 3 (Миттєва перемальовка):</b> коли ви в JavaScript
+              змінюєте властивість такого вузла (наприклад,
+              <code>h1.textContent = "Новий заголовок"</code>), браузер бачить
+              зміну в DOM-дереві й автоматично перемальовує цей шматок сторінки
+              на екрані.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: HTML-код та Візуальна діаграма DOM-дерева -->
+        <h3>1.1. Як HTML-код перетворюється на дерево вузлів (Діаграма)</h3>
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Вихідний HTML-документ (index.html)</div>
+            <pre><code>&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;My HTML Document&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Heading&lt;/h1&gt;
+    &lt;div id="div1"&gt;
+      &lt;p&gt;P Tag 1&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div id="div2"&gt;
+      &lt;p class="p2"&gt;P Tag 2&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </div>
+
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Діаграма DOM-дерева у пам'яті браузера</div>
+            <pre><code>📄 document (Корінь дерева)
+ └── 🏷️ &lt;html&gt;
+      ├── 🏷️ &lt;head&gt;
+      │    └── 🏷️ &lt;title&gt;
+      │         └── 📝 "My HTML Document"
+      │
+      └── 🏷️ &lt;body&gt;
+           ├── 🏷️ &lt;h1&gt;
+           │    └── 📝 "Heading"
+           ├── 🏷️ &lt;div id="div1"&gt;
+           │    └── 🏷️ &lt;p&gt;
+           │         └── 📝 "P Tag 1"
+           └── 🏷️ &lt;div id="div2"&gt;
+                └── 🏷️ &lt;p class="p2"&gt;
+                     └── 📝 "P Tag 2"</code></pre>
+          </div>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця основних типів вузлів DOM -->
+        <h3>1.2. Основні типи вузлів у DOM-дереві</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Тип вузла</th>
+              <th>Що це таке</th>
+              <th>Приклад із діаграми</th>
+              <th>Коли зустрічається в коді</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Document</code></td>
+              <td>Головна точка входу в усе дерево</td>
+              <td><code>document</code></td>
+              <td>
+                <code>document.body</code>,
+                <code>document.querySelector(...)</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Element</code> (<code>HTMLElement</code>)</td>
+              <td>Будь-який HTML-тег на сторінці</td>
+              <td>
+                <code>&lt;html&gt;</code>, <code>&lt;h1&gt;</code>,
+                <code>&lt;div id="div1"&gt;</code>, <code>&lt;p&gt;</code>
+              </td>
+              <td>Зміна стилів, класів, атрибутів, пошук дітей</td>
+            </tr>
+            <tr>
+              <td><code>Text</code></td>
+              <td>
+                Текст усередині тегу (завжди «листок» дерева — не має дітей)
+              </td>
+              <td>
+                <code>"Heading"</code>, <code>"P Tag 1"</code>,
+                <code>"P Tag 2"</code>
+              </td>
+              <td><code>element.textContent</code></td>
+            </tr>
+            <tr>
+              <td><code>Comment</code></td>
+              <td>HTML-коментар (теж потрапляє в DOM!)</td>
+              <td><code>&lt;!-- Мій коментар --&gt;</code></td>
+              <td>Видно при переборі всіх вузлів <code>childNodes</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>Три правила DOM для чайників:</strong>
+          <ul>
+            <li>
+              <b>Усе в DOM є об'єктом:</b> кожен тег, який ви бачите на екрані,
+              у JavaScript є звичайним об'єктом із десятками властивостей
+              (<code>id</code>, <code>className</code>, <code>style</code>,
+              <code>innerHTML</code>).
+            </li>
+            <li>
+              <b>Сімейні зв'язки:</b> тег <code>&lt;body&gt;</code> є
+              <b>батьком (parent)</b> для <code>&lt;h1&gt;</code> та
+              <code>&lt;div&gt;</code>, а два блоки
+              <code>&lt;div id="div1"&gt;</code> і
+              <code>&lt;div id="div2"&gt;</code> —
+              <b>сусідами / братами (siblings)</b>.
+            </li>
+            <li>
+              <b>У текстового вузла не буває дітей:</b> текст усередині тегу
+              (наприклад, <code>"P Tag 2"</code>) — це кінцева гілка дерева,
+              всередину якої вже не можна вкласти інший тег.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showDomTreeExample()">
+          Дослідити DOM цієї сторінки
+        </button>
+        <div class="conversion-result" id="dom-tree-result"></div>
+      </section>
+      <!-- Секція 2: Можливості JS у DOM та анатомія HTML-елемента -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>2. Анатомія HTML-елемента та 7 суперсил JavaScript у DOM</h2>
+          </div>
+        </div>
+
+        <p>
+          Коли HTML-тег потрапляє у DOM-дерево, JavaScript отримує над ним
+          повний контроль: він бачить окремо сам тег, його атрибути (назву і
+          значення), внутрішній текст, стилі та події.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом, коли JS змінює елемент?</strong>
+          <p>
+            Кожна частина HTML-рядка розкладається в оперативній пам'яті на
+            окремі властивості об'єкта <code>HTMLElement</code>:
+          </p>
+          <ul>
+            <li>
+              <b>Розбір тегу та атрибутів:</b> назва тегу записується у
+              <code>element.tagName</code> (<code>"H1"</code>), атрибути
+              потрапляють у колекцію <code>element.attributes</code>, а їхні
+              значення синхронізуються з властивостями об'єкта (наприклад,
+              <code>class="primary"</code> → <code>element.className</code>).
+            </li>
+            <li>
+              <b>Керування контентом:</b> текст усередині тегу зберігається як
+              дочірній текстовий вузол, до якого JS звертається через
+              <code>textContent</code> або <code>innerHTML</code>.
+            </li>
+            <li>
+              <b>Перерахунок стилів (Reflow / Repaint):</b> щойно JS змінює
+              <code>element.style</code> або клас, браузер миттєво перераховує
+              вигляд елемента і перемальовує його на екрані без перезавантаження
+              сторінки.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна схема анатомії HTML-елемента зі слайду -->
+        <!-- Підрозділ 2.1: Візуальна схема анатомії HTML-елемента зі слайду -->
+        <h3>2.1. З чого складається HTML-елемент (Діаграма зі слайду)</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Анатомія рядка: &lt;h1 class="primary"&gt;Example Heading&lt;/h1&gt;
+          </div>
+          <pre><code>   Tag     Attribute     Attribute
+   Name      Name          Value
+    │         │              │
+    ▼         ▼              ▼
+  &lt;h1       class     =   "primary"&gt;Example Heading&lt;/h1&gt;
+   │         └───────┬──────┘       └──────┬──────┘└──┬──┘
+   │             Attribute                 │          │
+   └─────────────────┬───────────────┘     │          │
+                 Start Tag          Affected Content End Tag
+   └───────────────────────────┬──────────────────────────┘
+                          HTML Element</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця 7 можливостей JS при роботі з DOM -->
+        <h3>2.2. Усі 7 можливостей JavaScript при роботі з DOM</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Що вміє робити JavaScript</th>
+              <th>Приклад команди в JS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>
+                <strong>Змінювати</strong> будь-які HTML-елементи та їхній текст
+              </td>
+              <td><code>h1.textContent = "Новий заголовок";</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>
+                <strong>Змінювати</strong> будь-які атрибути HTML
+                (<code>class</code>, <code>src</code>, <code>href</code>)
+              </td>
+              <td><code>h1.setAttribute("class", "active");</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>Змінювати</strong> будь-які стилі CSS на сторінці</td>
+              <td><code>h1.style.color = "#8c3b3b";</code></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>
+                <strong>Видаляти</strong> існуючі HTML-елементи та атрибути
+              </td>
+              <td>
+                <code>h1.remove();</code> /
+                <code>h1.removeAttribute("class");</code>
+              </td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>Додавати</strong> нові HTML-елементи та атрибути</td>
+              <td>
+                <code>document.createElement("p");</code> /
+                <code>body.append(p);</code>
+              </td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>
+                <strong>Реагувати</strong> на будь-які події користувача (клік,
+                скрол, клавіші)
+              </td>
+              <td><code>btn.addEventListener("click", () =&gt; ...);</code></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>
+                <strong>Створювати</strong> власні нові HTML-події та запускати
+                їх
+              </td>
+              <td>
+                <code>new CustomEvent("myEvent");</code> /
+                <code>el.dispatchEvent(...)</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>Чому це так важливо?</strong>
+          <ul>
+            <li>
+              <b>Жива сторінка без перезавантаження:</b> саме завдяки цим 7
+              можливостям сайти працюють як додатки — відкривають модальні
+              вікна, перевіряють форми, додають товари в кошик і змінюють тему
+              на темну без оновлення вкладки.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showDomCapabilitiesDemo()">
+          Випробувати зміну DOM наживо
+        </button>
+        <div class="conversion-result" id="dom-capabilities-result">
+          Натисніть кнопку, щоб JS змінив цей блок!
+        </div>
+      </section>
+      <!-- Секція 3: Пошук HTML-елементів у DOM -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>3. Пошук HTML-елементів у DOM — як знайти потрібний тег</h2>
+          </div>
+        </div>
+
+        <p>
+          Перш ніж змінити текст, стиль або повісити подію на кнопку, її
+          потрібно знайти в DOM-дереві. У JavaScript для цього є
+          <strong>2 методи, які повертають один елемент</strong>, та
+          <strong>3 методи, які повертають список елементів</strong>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом під час пошуку елементів?</strong>
+          <p>
+            Різні методи пошуку використовують різні механізми браузера та
+            повертають різні типи колекцій:
+          </p>
+          <ul>
+            <li>
+              <b
+                ><code>getElementById()</code> (прямий стрибок по
+                хеш-таблиці):</b
+              >
+              браузер під час завантаження сторінки веде окремий внутрішній
+              словник усіх <code>id</code>. Тому <code>getElementById</code> не
+              сканує все дерево, а миттєво дістає елемент за ключем — це
+              найшвидший метод пошуку.
+            </li>
+            <li>
+              <b><code>querySelector()</code> (зупинка на першому збігу):</b>
+              рушій обходить DOM-дерево зверху вниз, перевіряючи кожен вузол
+              через CSS-двигун браузера. Щойно знайдено перший підходящий
+              елемент — пошук миттєво припиняється.
+            </li>
+            <li>
+              <b
+                ><code>NodeList</code> проти «живої»
+                <code>HTMLCollection</code>:</b
+              >
+              <code>querySelectorAll()</code> робить «фотографію» (статичний
+              зліпок <code>NodeList</code>) на момент виклику, у якому працює
+              <code>.forEach()</code>. А старі методи
+              <code>getElementsBy...</code> повертають «живу» колекцію
+              <code>HTMLCollection</code>, яка автоматично змінюється при
+              додаванні нових тегів на сторінку, але не має методу
+              <code>.forEach()</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Порівняльна таблиця всіх 5 методів пошуку -->
+        <h3>3.1. Порівняльна таблиця всіх 5 методів пошуку</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод пошуку</th>
+              <th>Що передаємо в дужки</th>
+              <th>Що повертає</th>
+              <th>Особливість / Коли використовувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>document.getElementById(id)</code></td>
+              <td>
+                Ім'я <code>id</code> <b>без</b> <code>#</code
+                ><br />(<code>"element"</code>)
+              </td>
+              <td><b>1 елемент</b> або <code>null</code></td>
+              <td>Найшвидший пошук за унікальним <code>id</code>.</td>
+            </tr>
+            <tr>
+              <td><code>document.querySelector(selector)</code></td>
+              <td>
+                Будь-який CSS-селектор<br />(<code>".box"</code>,
+                <code>"#id"</code>, <code>"div p"</code>)
+              </td>
+              <td><b>Перший</b> знайдений елемент або <code>null</code></td>
+              <td>
+                Найуніверсальніший метод, коли потрібен лише один елемент.
+              </td>
+            </tr>
+            <tr>
+              <td><code>document.querySelectorAll(selector)</code></td>
+              <td>
+                Будь-який CSS-селектор<br />(<code>".item"</code>,
+                <code>"ul &gt; li"</code>)
+              </td>
+              <td>
+                Статичний список <code>NodeList</code> (може бути порожнім)
+              </td>
+              <td>
+                <b>Основний сучасний спосіб</b> знайти групу елементів
+                (підтримує <code>.forEach()</code>).
+              </td>
+            </tr>
+            <tr>
+              <td><code>document.getElementsByClassName(name)</code></td>
+              <td>Ім'я класу <b>без</b> крапки<br />(<code>"card"</code>)</td>
+              <td>«Жива» колекція <code>HTMLCollection</code></td>
+              <td>
+                Старіший метод, потребує перетворення в масив для
+                <code>.forEach()</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>document.getElementsByTagName(name)</code></td>
+              <td>
+                Назва тегу<br />(<code>"div"</code>, <code>"p"</code>,
+                <code>"*"</code>)
+              </td>
+              <td>«Жива» колекція <code>HTMLCollection</code></td>
+              <td>
+                Шукає всі теги вказаного типу на сторінці або всередині блоку.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду та пастка з id -->
+        <h3>3.2. Приклади коду та правило унікальності «id»</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: правильний пошук та помилка з неіснуючим id
+          </div>
+          <pre><code>&lt;!-- HTML розмітка --&gt;
+&lt;div id="element"&gt;
+  &lt;div id="element-content"&gt;Element&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  // 1. Пошук за id (БЕЗ решітки #):
+  let elem = document.getElementById("element");
+  console.log(elem); // &lt;div id="element"&gt;...&lt;/div&gt;
+
+  // ❌ Якщо помилитися в назві (наприклад, написати 'elem' замість 'element'):
+  let wrongElem = document.getElementById("elem");
+  console.log(wrongElem); // null (елемент не знайдено!)
+
+  // 2. Пошук через CSS-селектори (ТУТ решітка # і крапка . ОБОВ'ЯЗКОВІ!):
+  let content = document.querySelector("#element-content"); // перший збіг
+  let allDivs = document.querySelectorAll("div");            // усі div на сторінці
+
+  // 3. Пошук усередині вже знайденого елемента (не обов'язково шукати по всьому document):
+  let innerDiv = elem.querySelector("div"); // шукає тільки всередині #element!
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три важливі правила пошуку елементів (пам'ятка):</strong>
+          <ul>
+            <li>
+              <b
+                >Значення <code>id</code> має бути унікальним на всю
+                сторінку:</b
+              >
+              один документ може мати лише один елемент із конкретним
+              <code>id</code>. Якщо створити два елементи з однаковим
+              <code>id</code>, браузер поверне будь-який із них випадковим
+              чином, і код працюватиме непередбачувано.
+            </li>
+            <li>
+              <b>Не плутайте <code>#</code> і <code>.</code>:</b> у
+              <code>getElementById("box")</code> та
+              <code>getElementsByClassName("box")</code> символи
+              <code>#</code> і <code>.</code> <b>не ставляться</b>. А от у
+              <code>querySelector("#box")</code> та
+              <code>querySelectorAll(".box")</code> вони <b>обов'язкові</b>, як
+              у CSS!
+            </li>
+            <li>
+              <b>Різниця при «порожньому» пошуку:</b> якщо нічого не знайдено,
+              методи для одного елемента (<code>getElementById</code>,
+              <code>querySelector</code>) повертають <code>null</code>, а методи
+              для групи (<code>querySelectorAll</code>) — порожній список (<code
+                >length === 0</code
+              >).
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showDomSearchExample()">
+          Перевірити методи пошуку на цій сторінці
+        </button>
+        <div class="conversion-result" id="dom-search-result"></div>
+      </section>
+      <!-- Секція 4: Зміна властивостей та стилів HTML-елементів -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>4. Зміна властивостей, вмісту та стилів елементів</h2>
+          </div>
+        </div>
+
+        <p>
+          Знайшовши елемент у DOM, ми можемо миттєво переписати його вміст через
+          <strong><code>innerHTML</code></strong> або
+          <strong><code>textContent</code></strong
+          >, а також змінити його зовнішній вигляд через об'єкт
+          <strong><code>element.style</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом при зміні innerHTML та style?</strong
+          >
+          <p>
+            Коли ви змінюєте вміст або CSS-властивість елемента, браузер виконує
+            складну роботу у фоні:
+          </p>
+          <ul>
+            <li>
+              <b
+                ><code>element.innerHTML = "..."</code> (повний перезапис
+                гілки):</b
+              >
+              браузер бере ваш новий рядок, запускає HTML-парсер, знищує всі
+              старі дочірні вузли всередині елемента (разом із їхніми
+              обробниками подій!) і будує нові DOM-вузли з нуля.
+            </li>
+            <li>
+              <b
+                ><code>element.textContent = "..."</code> (швидка заміна
+                тексту):</b
+              >
+              парсер HTML не запускається — рушій просто замінює внутрішній
+              текстовий вузол, що працює набагато швидше та повністю захищає від
+              вставки чужого коду (XSS-атак).
+            </li>
+            <li>
+              <b><code>element.style.property = "..."</code> (інлайн-стилі):</b>
+              запис у <code>element.style</code> додає стиль прямо в
+              HTML-атрибут <code>style="..."</code> цього тегу. Оскільки
+              інлайн-стилі мають найвищий пріоритет у CSS, вони перебивають
+              стилі зі звичайних CSS-файлів.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Порівняльна таблиця innerHTML, textContent та style -->
+        <h3>4.1. Порівняння способів зміни вмісту та стилів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Властивість</th>
+              <th>Що робить</th>
+              <th>Як обробляє теги (<code>&lt;b&gt;</code>)</th>
+              <th>Коли використовувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>element.innerHTML</code></td>
+              <td>Змінює або читає внутрішній HTML-код елемента</td>
+              <td>Перетворює на справжні HTML-теги</td>
+              <td>
+                Коли треба вставити нову розмітку (список, картку, іконку).
+              </td>
+            </tr>
+            <tr>
+              <td><code>element.textContent</code></td>
+              <td>Змінює або читає чистий текст усередині елемента</td>
+              <td>Показує теги як звичайний текст (екранує їх)</td>
+              <td>
+                <b>Завжди</b>, коли треба просто оновити текст (швидше і
+                безпечніше).
+              </td>
+            </tr>
+            <tr>
+              <td><code>element.style.prop</code></td>
+              <td>Змінює конкретну CSS-властивість елемента</td>
+              <td>Записує в інлайн-атрибут <code>style="..."</code></td>
+              <td>
+                Для динамічних значень (наприклад, координати миші, ширина
+                прогрес-бару).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду та правило camelCase для стилів -->
+        <h3>4.2. Приклади коду: innerHTML та зміна стилів (camelCase)</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: зміна фону, розміру шрифту та HTML-вмісту
+          </div>
+          <pre><code>&lt;!-- HTML розмітка (id має точно збігатися з тим, що шукаємо в JS!) --&gt;
+&lt;div id="element"&gt;
+  &lt;div id="element-content"&gt;Element&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  // 1. Отримуємо елемент за його точним id:
+  let elem = document.getElementById("element");
+
+  // 2. Змінюємо стилі CSS (властивості з дефісом пишемо в camelCase!):
+  elem.style.background = "blue";          // background
+  elem.style.backgroundColor = "#1e3a8a";  // у CSS було background-color
+  elem.style.color = "white";              // колір тексту
+  elem.style.padding = "12px";             // внутрішній відступ
+
+  // 3. Змінюємо внутрішній HTML-вміст:
+  elem.innerHTML = "&lt;strong&gt;Оновлений&lt;/strong&gt; &lt;em&gt;HTML-вміст!&lt;/em&gt;";
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три важливі підказки при зміні стилів та вмісту:</strong>
+          <ul>
+            <li>
+              <b>Дефіс перетворюється на велику літеру (camelCase):</b> у CSS ви
+              пишете <code>font-size</code> або <code>border-radius</code>, а в
+              JS через крапку — <code>elem.style.fontSize = "18px"</code> та
+              <code>elem.style.borderRadius = "8px"</code>.
+            </li>
+            <li>
+              <b>Не забувайте одиниці виміру:</b> для розмірів у
+              <code>style</code> завжди передавайте рядок з одиницями:
+              <code>"20px"</code> або <code>"50%"</code>, а не просто число
+              <code>20</code> (інакше браузер проігнорує стиль).
+            </li>
+            <li>
+              <b>Як скинути інлайн-стиль:</b> щоб прибрати стиль, доданий через
+              JS, і повернути вигляд із CSS-файлу, присвойте йому порожній
+              рядок: <code>elem.style.background = ""</code>.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showDomStyleAndHtmlDemo()">
+          Змінити HTML та стиль блоку нижче
+        </button>
+        <div class="conversion-result" id="dom-style-html-result">
+          Початковий текст блоку (натисніть кнопку вище)
+        </div>
+      </section>
+      <!-- Секція 5: Отримання стилів елементів (getComputedStyle) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>5. Отримання стилів елементів — метод getComputedStyle()</h2>
+          </div>
+        </div>
+
+        <p>
+          Властивість <code>element.style</code> читає лише ті стилі, які
+          записані безпосередньо в атрибуті <code>style="..."</code> самого
+          тегу. Щоб дізнатися реальні розміри, відступи або колір елемента,
+          задані у CSS-файлі, використовують глобальний метод
+          <strong><code>getComputedStyle(element[, pseudo])</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час виклику
+            getComputedStyle()?</strong
+          >
+          <p>
+            Браузер поєднує всі таблиці стилів (власні стилі браузера, файли
+            <code>.css</code>, теги <code>&lt;style&gt;</code> та
+            інлайн-атрибути) і вираховує фінальний результат:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Збір каскаду CSS):</b> рушій знаходить усі CSS-правила,
+              які підходять до цього елемента, і визначає переможців за
+              пріоритетом селекторів.
+            </li>
+            <li>
+              <b>Крок 2 (Переведення в абсолютні одиниці):</b> якщо у CSS ви
+              написали відносні одиниці (наприклад,
+              <code>margin-top: 2em</code>, <code>width: 50%</code> або колір
+              <code>red</code>), браузер перераховує їх у точні фінальні
+              значення: пікселі (<code>"32px"</code>) та формат
+              <code>"rgb(255, 0, 0)"</code>.
+            </li>
+            <li>
+              <b>Крок 3 (Повернення об'єкта тільки для читання):</b> функція
+              повертає спеціальний живий об'єкт
+              <code>CSSStyleDeclaration</code>. Змінити в ньому щось напряму не
+              можна — він працює виключно на читання.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Порівняльна таблиця element.style проти getComputedStyle() -->
+        <h3>5.1. Порівняння: element.style проти getComputedStyle()</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th><code>element.style.prop</code></th>
+              <th><code>getComputedStyle(element).prop</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Що бачить?</strong></td>
+              <td>Тільки інлайн-стилі з атрибута <code>style="..."</code></td>
+              <td>
+                <b>Усі фінальні стилі</b> (з <code>.css</code> файлів, браузера
+                та інлайн)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Читання / Запис</strong></td>
+              <td>Можна і читати, і <b>змінювати</b></td>
+              <td><b>Тільки для читання</b> (змінити через нього не можна)</td>
+            </tr>
+            <tr>
+              <td><strong>Формат значень</strong></td>
+              <td>
+                Повертає рядок у тому вигляді, як ви його записали (або
+                <code>""</code>)
+              </td>
+              <td>
+                Завжди повертає точні обчислені значення (<code>"16px"</code>,
+                <code>"rgb(...)"</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Псевдоелементи</strong></td>
+              <td>Не підтримує <code>::before</code> / <code>::after</code></td>
+              <td>
+                Підтримує другим аргументом:
+                <code>getComputedStyle(el, "::before")</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду -->
+        <h3>
+          5.2. Приклади коду: читання відступів, кольору та псевдоелементів
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: використання getComputedStyle()
+          </div>
+          <pre><code>// 1. Отримуємо об'єкт усіх обчислених стилів для &lt;body&gt;:
+let computedStyle = getComputedStyle(document.body);
+
+// Читаємо властивості у стилі camelCase (як у element.style):
+console.log(computedStyle.marginTop);       // наприклад, "0px" або "8px"
+console.log(computedStyle.color);           // наприклад, "rgb(34, 34, 34)"
+console.log(computedStyle.backgroundColor); // фінальний колір фону сторінки
+
+
+// 2. Як отримати чисте число без "px" для математичних розрахунків:
+let fontSizeNum = parseFloat(computedStyle.fontSize); // із "16px" отримаємо число 16
+
+
+// 3. Другий необов'язковий параметр — читання стилів псевдоелемента (::before / ::after):
+let beforeStyle = getComputedStyle(document.body, "::before");
+console.log(beforeStyle.content);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три важливі підказки про getComputedStyle():</strong>
+          <ul>
+            <li>
+              <b>Повертає рядок із <code>"px"</code>:</b>
+              <code>computedStyle.marginTop</code> поверне рядок
+              <code>"5px"</code>, а не число <code>5</code>. Якщо треба щось
+              додати чи відняти — пропустіть результат через
+              <code>parseFloat()</code> або <code>parseInt()</code>.
+            </li>
+            <li>
+              <b>Просіть конкретну властивість, а не скорочення:</b> замість
+              загального <code>computedStyle.margin</code> чи
+              <code>border</code> завжди вказуйте точну сторону:
+              <code>marginTop</code>, <code>paddingLeft</code>,
+              <code>borderTopWidth</code> (деякі браузери не збирають скорочені
+              властивості в один рядок).
+            </li>
+            <li>
+              <b>Не намагайтеся записувати туди значення:</b> код
+              <code>getComputedStyle(el).color = "red"</code> викличе помилку,
+              бо цей об'єкт призначений лише для підглядання.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showComputedStyleDemo()">
+          Дізнатися реальні CSS-стилі цієї сторінки
+        </button>
+        <div class="conversion-result" id="computed-style-result"></div>
+      </section>
+      <!-- Секція 6: HTMLCollection -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>6. HTMLCollection — «живий» список HTML-елементів</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>HTMLCollection</code></strong> — це спеціальний
+          об'єкт-колекція (псевдомасив), який містить набір знайдених
+          HTML-елементів. Його повертають методи
+          <code>getElementsByTagName()</code>,
+          <code>getElementsByClassName()</code>, а також властивість
+          <code>parent.children</code> (усі дочірні теги всередині батьківського
+          елемента).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у HTMLCollection?</strong>
+          <p>
+            На відміну від звичайного масиву, <code>HTMLCollection</code> не
+            копіює елементи в окремий список, а створює
+            <strong>живий зв'язок із DOM-деревом</strong>:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Автоматичне оновлення в реальному часі):</b> щоразу,
+              коли ви звертаєтеся до <code>paragraphs.length</code> або
+              <code>paragraphs</code>, браузер миттєво звіряється з поточним
+              станом DOM-дерева. Якщо ви додали або видалили тег
+              <code>&lt;p&gt;</code> на сторінці, колекція оновлюється сама по
+              собі.
+            </li>
+            <li>
+              <b>Крок 2 (Інший прототип — без методів масиву):</b> у ланцюжку
+              прототипів цієї колекції стоїть
+              <code>HTMLCollection.prototype</code>, а не
+              <code>Array.prototype</code>. Саме тому методи
+              <code>.forEach()</code>, <code>.map()</code> та
+              <code>.filter()</code> у ній відсутні.
+            </li>
+            <li>
+              <b
+                >Крок 3 (Доступ не лише за індексом, а й за <code>id</code> /
+                <code>name</code>):</b
+              >
+              крім звернення за номером <code>collection</code>, у
+              <code>HTMLCollection</code> є метод
+              <code>collection.namedItem("myId")</code>, який дістає елемент із
+              колекції за його атрибутом <code>id</code> або <code>name</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Порівняльна таблиця HTMLCollection vs NodeList vs Array -->
+        <h3>
+          6.1. Порівняння: HTMLCollection проти NodeList та звичайного Array
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Характеристика</th>
+              <th><code>HTMLCollection</code></th>
+              <th><code>NodeList</code></th>
+              <th>Звичайний <code>Array</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Хто повертає?</strong></td>
+              <td>
+                <code>getElementsByTagName</code>,
+                <code>getElementsByClassName</code>, <code>el.children</code>
+              </td>
+              <td><code>querySelectorAll</code>, <code>el.childNodes</code></td>
+              <td>
+                <code>[...collection]</code> або
+                <code>Array.from(collection)</code>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Чи «жива» колекція?</strong></td>
+              <td><b>Так</b> (оновлюється сама при зміні DOM)</td>
+              <td>
+                <b>Ні</b> (у <code>querySelectorAll</code> це статичний зліпок)
+              </td>
+              <td><b>Ні</b> (незалежний масив)</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Метод <code>.forEach()</code></strong>
+              </td>
+              <td>❌ Немає (буде помилка)</td>
+              <td>✅ Є</td>
+              <td>✅ Є</td>
+            </tr>
+            <tr>
+              <td>
+                <strong
+                  >Методи <code>.map()</code>, <code>.filter()</code></strong
+                >
+              </td>
+              <td>❌ Немає</td>
+              <td>❌ Немає</td>
+              <td>✅ Є всі методи масивів</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду зі слайду та правильний перебір -->
+        <h3>6.2. Приклади коду: робота з елементами HTMLCollection</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: отримання, зміна першого абзацу та перебір
+          </div>
+          <pre><code>// 1. Отримуємо колекцію всіх &lt;p&gt; елементів у документі:
+const paragraphs = document.getElementsByTagName("p");
+
+// 2. Дізнаємося кількість елементів у колекції:
+const paragraphCount = paragraphs.length;
+console.log(paragraphCount); // наприклад, 4
+
+// 3. Звертаємося до конкретного елемента за індексом (нумерація з 0):
+const firstParagraph = paragraphs;
+
+// 4. Змінюємо текст і додаємо CSS-клас:
+firstParagraph.textContent = "Це новий текст для першого абзацу";
+firstParagraph.classList.add("highlight");
+
+// 5. ЯК ПРАВИЛЬНО ПЕРЕБРАТИ HTMLCollection:
+// ❌ paragraphs.forEach(...) — ПОМИЛКА! У HTMLCollection немає forEach!
+
+// ✅ Спосіб А: цикл for...of (працює напряму!)
+for (const p of paragraphs) {
+  console.log(p.textContent);
+}
+
+// ✅ Спосіб Б: перетворити на справжній масив через [...spread]
+const realArray = [...paragraphs];
+realArray.forEach((p) =&gt; console.log(p.tagName));</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три головні висновки про HTMLCollection:</strong>
+          <ul>
+            <li>
+              <b>Це псевдомасив, а не масив:</b> він має індекси
+              <code>paragraphs</code> та <code>paragraphs.length</code>, але для
+              <code>.map()</code> чи <code>.filter()</code> його треба спершу
+              розпакувати у квадратні дужки: <code>[...paragraphs]</code>.
+            </li>
+            <li>
+              <b>Оновлюється автоматично:</b> оскільки колекція «жива», змінна
+              <code>paragraphs</code> завжди показує актуальну кількість тегів
+              на сторінці, навіть якщо ви додали їх пізніше через JS.
+            </li>
+            <li>
+              <b
+                ><code>parent.children</code> теж повертає
+                <code>HTMLCollection</code>:</b
+              >
+              це найзручніший спосіб отримати лише прямі дочірні HTML-теги
+              всередині будь-якого контейнера (без пробілів та текстових
+              вузлів).
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showHtmlCollectionDemo()">
+          Перевірити HTMLCollection на цій сторінці
+        </button>
+        <div class="conversion-result" id="html-collection-result"></div>
+      </section>
+      <!-- Секція 7: Практика пошуку та метод element.closest() -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>7. Практика пошуку елементів та метод element.closest()</h2>
+          </div>
+        </div>
+
+        <p>
+          У реальній роботі елементи часто шукають за допомогою складних
+          CSS-селекторів (наприклад, <code>:nth-child(2)</code>), а коли
+          потрібно знайти батьківський контейнер для кнопки чи картки —
+          використовують метод
+          <strong><code>element.closest(selector)</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час виклику
+            element.closest()?</strong
+          >
+          <p>
+            На відміну від <code>querySelector()</code>, який спускається вниз
+            по гілках дочірніх елементів, <code>closest()</code> рухається у
+            зворотному напрямку — вгору до кореня документа:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Перевірка самого себе!):</b> перш за все рушій
+              перевіряє, чи підходить під CSS-селектор
+              <b>сам поточний елемент</b> (через внутрішній механізм
+              <code>element.matches(selector)</code>). Якщо так — пошук миттєво
+              зупиняється і повертається сам елемент.
+            </li>
+            <li>
+              <b>Крок 2 (Підйом по <code>parentElement</code>):</b> якщо сам
+              елемент не підійшов, рушій переходить до його прямого батька
+              (<code>element.parentElement</code>), потім до дідуся і так далі
+              вгору до <code>&lt;html&gt;</code>.
+            </li>
+            <li>
+              <b>Крок 3 (Фініш):</b> повертається <b>перший знайдений</b> збіг
+              на шляху вгору. Якщо до самого верху дерева нічого не знайдено —
+              повертається <code>null</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Практичне завдання зі списком технологій -->
+        <h3>7.1. Практика: змінюємо 2-й елемент списку та колір заголовка</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 1: пошук .list li:nth-child(2) та зміна стилю
+          </div>
+          <pre><code>&lt;!-- HTML розмітка --&gt;
+&lt;div&gt;Технології:&lt;/div&gt;
+&lt;ul class="list"&gt;
+  &lt;li&gt;HTML&lt;/li&gt;
+  &lt;li&gt;CSS&lt;/li&gt;
+  &lt;li&gt;JS&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;script&gt;
+  // 1. Знаходимо другий &lt;li&gt; всередині списку .list (нумерація в CSS з 1!):
+  const list2ndElement = document.querySelector(".list li:nth-child(2)");
+
+  // 2. Знаходимо &lt;div&gt;:
+  const div = document.querySelector("div");
+
+  // 3. Змінюємо текст на "React" та фарбуємо текст div у червоний:
+  list2ndElement.textContent = "React";
+  div.style.color = "red";
+&lt;/script&gt;</code></pre>
+        </div>
+        <!-- Живий інтерактивний приклад для Підрозділу 7.1 -->
+        <div class="conversion-result" id="tech-practice-box">
+          <div id="tech-title">Технології:</div>
+          <ul class="list" id="tech-list">
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JS</li>
+          </ul>
+        </div>
+
+        <button onclick="runTechListPractice()">
+          Змінити 2-й елемент на React та пофарбувати заголовок
+        </button>
+
+        <!-- Підрозділ 2: Три випадки роботи element.closest('.aaa') -->
+        <h3>
+          7.2. Як працює element.closest('.aaa'): 3 важливі випадки зі слайду
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 2: пошук найближчого предка (включаючи сам елемент!)
+          </div>
+          <pre><code>// ВИПАДОК 1: знайде найближчого батька з класом "aaa" (ігноруючи сусідні гілки)
+// &lt;div class="aaa"&gt;
+//   &lt;div class="aaa"&gt;&lt;div&gt;1&lt;/div&gt;&lt;/div&gt;  &lt;-- сусід, сюди не дивиться!
+//   &lt;div class="aaa"&gt;                 &lt;-- ЗНАЙДЕ ЦЕЙ (найближчий батько)
+//     &lt;div class="bbb"&gt;3&lt;/div&gt;
+//   &lt;/div&gt;
+// &lt;/div&gt;
+
+
+// ВИПАДОК 2: якщо прямий батько має клас "aa" (а не "aaa"), підніметься вище до дідуся!
+// &lt;div class="aaa"&gt;                   &lt;-- ЗНАЙДЕ ЦЕЙ (зовнішній контейнер)
+//   &lt;div class="aa"&gt;                  &lt;-- не підходить ("aa" != "aaa")
+//     &lt;div class="bbb"&gt;3&lt;/div&gt;
+//   &lt;/div&gt;
+// &lt;/div&gt;
+
+
+// ВИПАДОК 3 (ПАСТКА!): у самого елемента є ОБИДВА класи "aaa bbb"
+// &lt;div class="aaa"&gt;
+//   &lt;div class="aa"&gt;
+//     &lt;div class="aaa bbb"&gt;3&lt;/div&gt;    &lt;-- ЗНАЙДЕ САМОГО СЕБЕ (closest перевіряє себе першим!)
+//   &lt;/div&gt;
+// &lt;/div&gt;
+
+const element = document.querySelector(".bbb");
+const closestAaa = element.closest(".aaa");
+console.log(closestAaa);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Запам'ятайте дві речі з цієї практики:</strong>
+          <ul>
+            <li>
+              <b>У <code>:nth-child(2)</code> рахунок іде з 1, а не з 0:</b> у
+              CSS-селекторах перший елемент списку має номер <code>1</code>,
+              другий — <code>2</code> (на відміну від індексів масиву
+              <code>items[0]</code>, <code>items[1]</code>).
+            </li>
+            <li>
+              <b><code>closest()</code> завжди починає із самого себе:</b> якщо
+              елемент сам відповідає селектору (наприклад,
+              <code>&lt;div class="aaa bbb"&gt;</code>),
+              <code>closest(".aaa")</code> поверне саме його, навіть не
+              дивлячись на батьків.
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="showClosestAndPracticeDemo()">
+          Перевірити практику та closest()
+        </button>
+        <div class="conversion-result" id="closest-practice-result"></div>
+      </section>
+      <!-- Секція 8: Робота з атрибутами HTML-елементів -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>8. Атрибути HTML — перевірка, читання, запис та видалення</h2>
+          </div>
+        </div>
+
+        <p>
+          Будь-який HTML-тег може мати атрибути (<code>href</code>,
+          <code>src</code>, <code>alt</code>, <code>disabled</code>,
+          <code>data-*</code>). Щоб керувати ними в JavaScript, використовують
+          <strong>4 стандартні методи</strong>, які працюють абсолютно з усіма
+          атрибутами — навіть із нестандартними (вигаданими вами).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час роботи з атрибутами?</strong
+          >
+          <p>
+            У DOM-дереві атрибути тегу зберігаються в окремому словнику
+            <code>NamedNodeMap</code> (<code>elem.attributes</code>) і працюють
+            за чіткими правилами:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Нечутливість до регістру):</b> у HTML імена атрибутів
+              нечутливі до великих і малих літер. Коли ви викликаєте
+              <code>elem.getAttribute("HREF")</code> або
+              <code>elem.setAttribute("Data-Id", "1")</code>, рушій автоматично
+              переводить назву атрибута в нижній регістр (<code>"href"</code>,
+              <code>"data-id"</code>).
+            </li>
+            <li>
+              <b>Крок 2 (Завжди рядки):</b> метод
+              <code>setAttribute(name, value)</code> автоматично перетворює
+              будь-яке передане значення на текст (<code>String(value)</code>).
+              Навіть якщо ви передасте число <code>123</code> або булеве
+              <code>true</code>, у HTML запишеться рядок <code>"123"</code> або
+              <code>"true"</code>.
+            </li>
+            <li>
+              <b
+                >Крок 3 (Різниця між <code>getAttribute("href")</code> та
+                <code>link.href</code>):</b
+              >
+              пряма властивість <code>link.href</code> повертає повну розгорнуту
+              URL-адресу сторінки (наприклад, <code>"http://site.com"</code>), а
+              <code>link.getAttribute("href")</code> повертає
+              <b>рівно той рядок, який написаний в HTML</b> (<code>"#"</code>).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця 4 методів роботи з атрибутами -->
+        <h3>8.1. Усі 4 методи керування атрибутами</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Що робить</th>
+              <th>Що повертає</th>
+              <th>Приклад використання</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>elem.hasAttribute(name)</code></td>
+              <td>Перевіряє, чи існує вказаний атрибут у тегу</td>
+              <td><code>true</code> або <code>false</code></td>
+              <td><code>link.hasAttribute("target")</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.getAttribute(name)</code></td>
+              <td>Читає точне значення атрибута з HTML-розмітки</td>
+              <td>
+                Рядок зі значенням або <code>null</code> (якщо атрибута немає)
+              </td>
+              <td><code>link.getAttribute("href") // "#"</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.setAttribute(name, val)</code></td>
+              <td>Додає новий атрибут або перезаписує існуючий</td>
+              <td><code>undefined</code></td>
+              <td><code>link.setAttribute("target", "_blank")</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.removeAttribute(name)</code></td>
+              <td>Повністю видаляє атрибут із HTML-тегу</td>
+              <td><code>undefined</code></td>
+              <td><code>btn.removeAttribute("disabled")</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклад коду зі слайду -->
+        <h3>8.2. Приклад коду: робота з посиланням &lt;a href="#"&gt;</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: читання, перевірка, зміна та видалення атрибутів
+          </div>
+          <pre><code>&lt;!-- HTML розмітка зі слайду --&gt;
+&lt;a href="#"&gt;Link&lt;/a&gt;
+
+&lt;script&gt;
+  // Знаходимо перше посилання на сторінці:
+  const link = document.getElementsByTagName("a");
+
+  // 1. Отримуємо точне значення атрибута href:
+  console.log(link.getAttribute("href")); // "#"
+
+  // 2. Перевіряємо, чи є атрибут target:
+  console.log(link.hasAttribute("target")); // false
+
+  // 3. Встановлюємо нове посилання та додаємо атрибут target="_blank":
+  link.setAttribute("href", "https://mozilla.org");
+  link.setAttribute("target", "_blank");
+
+  // 4. Видаляємо атрибут target:
+  link.removeAttribute("target");
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Корисні підказки при роботі з атрибутами:</strong>
+          <ul>
+            <li>
+              <b>Працюють із будь-якими атрибутами:</b> через
+              <code>setAttribute</code> і <code>getAttribute</code> можна
+              створювати й читати власні нестандартні атрибути (наприклад,
+              <code>elem.setAttribute("data-user-id", "42")</code>), які не
+              доступні напряму через крапку.
+            </li>
+            <li>
+              <b
+                >Порожні атрибути-прапорці (<code>disabled</code>,
+                <code>hidden</code>):</b
+              >
+              щоб вимкнути кнопку, пишуть
+              <code>btn.setAttribute("disabled", "")</code>, а щоб знову
+              увімкнути — <code>btn.removeAttribute("disabled")</code> (просто
+              написати <code>"false"</code> у <code>setAttribute</code> не
+              спрацює, бо будь-який непорожній рядок у HTML робить кнопку
+              неактивною!).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Живий приклад для перевірки -->
+        <div class="conversion-result" id="attr-demo-box">
+          Тестове посилання: <a id="demo-link" href="#">Link</a>
+        </div>
+
+        <button onclick="showAttributesDemo()">
+          Перевірити всі 4 методи атрибутів
+        </button>
+        <div class="conversion-result" id="attributes-result"></div>
+      </section>
+      <!-- Секція 9: Керування CSS-класами (classList) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>9. Керування CSS-класами — об'єкт elem.classList</h2>
+          </div>
+        </div>
+
+        <p>
+          Замість того щоб вручну змінювати рядок <code>elem.className</code>, у
+          сучасному JavaScript використовують спеціальний об'єкт
+          <strong><code>elem.classList</code></strong> (типу
+          <code>DOMTokenList</code>). Він надає зручні методи для додавання,
+          видалення, перевірки та перемикання CSS-класів без ризику випадково
+          стерти інші класи елемента.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у elem.classList
+            (DOMTokenList)?</strong
+          >
+          <p>
+            <code>classList</code> — це жива обгортка над атрибутом
+            <code>class="..."</code>, яка синхронізує список токенів (окремих
+            слів) із DOM-деревом:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Автоматичний захист від дублікатів):</b> коли ви
+              викликаєте <code>elem.classList.add("active")</code>, браузер
+              спершу перевіряє внутрішній набір токенів. Якщо клас
+              <code>"active"</code> там уже є — він просто ігнорує команду, не
+              створюючи дублікатів у HTML.
+            </li>
+            <li>
+              <b>Крок 2 (Розумне склеювання пробілів):</b> при додаванні або
+              видаленні класу рушій сам перезбирає атрибут
+              <code>class="..."</code> у HTML, автоматично прибираючи зайві
+              пробіли по краях.
+            </li>
+            <li>
+              <b>Крок 3 (Підтримка ітератора <code>Symbol.iterator</code>):</b>
+              об'єкт <code>DOMTokenList</code> є ітерованим (як масив), тому
+              його можна напряму перебирати циклом <code>for...of</code> або
+              викликати для нього <code>.forEach()</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця 4 головних методів classList -->
+        <h3>9.1. Усі 4 головні методи elem.classList</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Що робить</th>
+              <th>Що повертає</th>
+              <th>Приклад використання</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>elem.classList.contains("class")</code></td>
+              <td>Перевіряє, чи є вказаний клас у елемента</td>
+              <td><code>true</code> або <code>false</code></td>
+              <td><code>if (box.classList.contains("open")) { ... }</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.classList.add("class")</code></td>
+              <td>Додає один або кілька класів (через кому)</td>
+              <td><code>undefined</code></td>
+              <td><code>box.classList.add("active", "visible")</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.classList.remove("class")</code></td>
+              <td>Видаляє один або кілька класів (через кому)</td>
+              <td><code>undefined</code></td>
+              <td><code>box.classList.remove("hidden")</code></td>
+            </tr>
+            <tr>
+              <td><code>elem.classList.toggle("class")</code></td>
+              <td>
+                Працює як перемикач: якщо класу немає — додає, якщо є — видаляє
+              </td>
+              <td>
+                <code>true</code> (якщо додав) або <code>false</code> (якщо
+                видалив)
+              </td>
+              <td>
+                <code>menu.classList.toggle("is-open")</code> (ідеально для
+                бургер-меню!)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклад коду зі слайду -->
+        <h3>
+          9.2. Приклад коду: перебір класів через for...of та перемикання
+          toggle()
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: робота з DOMTokenList (зі слайду)
+          </div>
+          <pre><code>&lt;!-- HTML розмітка зі слайду --&gt;
+&lt;body class="main page"&gt;
+  &lt;a href="#"&gt;Link&lt;/a&gt;
+
+  &lt;script&gt;
+    // 1. Виводимо об'єкт classList (DOMTokenList):
+    console.log(document.body.classList); // DOMTokenList(2) ['main', 'page', value: 'main page']
+
+    // 2. Перебираємо всі класи елемента циклом for...of:
+    for (let name of document.body.classList) {
+      console.log(name); // виведе по черзі: "main", потім "page"
+    }
+
+    // 3. Додаємо, перевіряємо та перемикаємо класи:
+    document.body.classList.add("dark-theme");
+    console.log(document.body.classList.contains("dark-theme")); // true
+    document.body.classList.toggle("dark-theme"); // видалить, бо він щойно був доданий
+  &lt;/script&gt;
+&lt;/body&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Три корисні фішки classList:</strong>
+          <ul>
+            <li>
+              <b>Назви класів пишуться БЕЗ крапки:</b> пишіть
+              <code>elem.classList.add("active")</code>, а не
+              <code>".active"</code> (крапка ставиться тільки в CSS та в
+              <code>querySelector</code>).
+            </li>
+            <li>
+              <b>Можна передавати кілька класів через кому:</b>
+              <code>elem.classList.add("card", "shadow", "rounded")</code>
+              додасть одразу всі три класи за один виклик.
+            </li>
+            <li>
+              <b>Є зручний метод заміни <code>replace()</code>:</b> команда
+              <code>elem.classList.replace("old-class", "new-class")</code>
+              замінює один клас на інший в один крок.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Живий приклад для перевірки -->
+        <div class="conversion-result main page" id="classlist-demo-box">
+          Тестовий блок із початковими класами:
+          <code>class="conversion-result main page"</code>
+        </div>
+
+        <button onclick="showClassListDemo()">
+          Перемкнути клас highlight (toggle) та перебрати класи
+        </button>
+        <div class="conversion-result" id="classlist-result"></div>
+      </section>
+      <!-- Секція 10: Створення, додавання, заміна та видалення елементів DOM -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>10. Створення, додавання, заміна та видалення елементів DOM</h2>
+          </div>
+        </div>
+
+        <p>
+          JavaScript дозволяє не лише змінювати вже існуючі теги, а й
+          <strong>створювати нові вузли з нуля</strong>, вставляти їх у потрібне
+          місце списку, замінювати старі елементи на нові та видаляти зайві.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час маніпуляцій з вузлами?</strong
+          >
+          <p>
+            Усі операції зі структурою DOM-дерева проходять у пам'яті браузера
+            та викликають перебудову сторінки:
+          </p>
+          <ul>
+            <li>
+              <b
+                >Крок 1 (Створення у пам'яті через
+                <code>createElement</code>):</b
+              >
+              браузер виділяє пам'ять під новий об'єкт <code>HTMLElement</code>,
+              але <b>не додає його в DOM-дерево</b> і не малює на екрані. Тому
+              ви можете спокійно налаштувати йому текст, класи та стилі без
+              зайвих перемальовок сторінки.
+            </li>
+            <li>
+              <b
+                >Крок 2 (Вставка в дерево через <code>appendChild</code> /
+                <code>insertBefore</code>):</b
+              >
+              щойно ви прикріплюєте елемент до батька, браузер оновлює зв'язки
+              <code>parentElement</code> і <code>children</code> та робить
+              перерахунок макета (Reflow), щоб показати елемент на екрані.
+            </li>
+            <li>
+              <b>Крок 3 (Унікальність вузла в дереві):</b> один і той самий
+              створений DOM-вузол може існувати
+              <b>лише в одному місці</b> сторінки. Якщо взяти вже існуючий
+              елемент зі списку і передати його в <code>appendChild</code>, він
+              не скопіюється, а просто переїде в кінець!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця всіх 5 методів зі слайду -->
+        <h3>10.1. Усі 5 методів керування вузлами DOM</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Що робить</th>
+              <th>Важливий нюанс</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>document.createElement(tag)</code></td>
+              <td>Створює новий HTML-елемент у пам'яті</td>
+              <td>
+                Поки не викличете метод вставки, на сторінці його не видно.
+              </td>
+            </tr>
+            <tr>
+              <td><code>parent.appendChild(el)</code></td>
+              <td>
+                Додає елемент <code>el</code> у <b>самий кінець</b> батька
+                <code>parent</code>
+              </td>
+              <td>Повертає доданий елемент.</td>
+            </tr>
+            <tr>
+              <td><code>parent.insertBefore(el, nextSibling)</code></td>
+              <td>
+                Вставляє елемент <code>el</code> <b>ПЕРЕД</b> вказаним сусідом
+                <code>nextSibling</code>
+              </td>
+              <td>
+                Якщо передати <code>null</code> другим аргументом — спрацює як
+                <code>appendChild</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>parent.replaceChild(newChild, oldChild)</code></td>
+              <td>
+                Замінює існуючий дочірній елемент <code>oldChild</code> на
+                <code>newChild</code>
+              </td>
+              <td>
+                Зверніть увагу на порядок: спочатку <b>НОВИЙ</b>, потім
+                <b>СТАРИЙ</b>!
+              </td>
+            </tr>
+            <tr>
+              <td><code>parent.removeChild(el)</code></td>
+              <td>
+                Видаляє дочірній елемент <code>el</code> із батька
+                <code>parent</code>
+              </td>
+              <td>
+                Викликається у <b>прямого батька</b> (наприклад,
+                <code>list.removeChild(li)</code>).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклад коду зі слайду -->
+        <h3>10.2. Приклад коду зі слайду: видалення першого елемента списку</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: list.removeChild(list.firstElementChild)
+          </div>
+          <pre><code>&lt;!-- HTML розмітка зі слайду --&gt;
+&lt;ol id="list"&gt;
+  &lt;li&gt;0&lt;/li&gt;
+  &lt;li&gt;1&lt;/li&gt;
+  &lt;li&gt;2&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;script&gt;
+  const list = document.getElementById("list");
+
+  // 1. Видалення першого елемента зі слайду:
+  let firstLi = list.firstElementChild;
+  list.removeChild(firstLi); // Видалить &lt;li&gt;0&lt;/li&gt;, залишаться 1 і 2
+
+  // 2. Створення та додавання в кінець:
+  let newLi = document.createElement("li");
+  newLi.textContent = "Новий елемент (appendChild)";
+  list.appendChild(newLi);
+
+  // 3. Вставка ПЕРЕД першим поточним елементом:
+  let topLi = document.createElement("li");
+  topLi.textContent = "Вставлено на початок (insertBefore)";
+  list.insertBefore(topLi, list.firstElementChild);
+
+  // 4. Заміна останнього елемента на інший:
+  let replacedLi = document.createElement("li");
+  replacedLi.textContent = "Замінений елемент (replaceChild)";
+  list.replaceChild(replacedLi, list.lastElementChild);
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Інтерактивна пісочниця з окремою кнопкою для КОЖНОГО методу -->
+        <h3>
+          10.3. Інтерактивна пісочниця: натисніть кожну кнопку та подивіться на
+          список
+        </h3>
+        <div class="conversion-result" id="dom-nodes-playground">
+          <strong
+            >Живий список <code>&lt;ol id="demo-nodes-list"&gt;</code>:</strong
+          >
+          <ol id="demo-nodes-list" style="margin-top: 8px; padding-left: 22px">
+            <li>Елемент 0</li>
+            <li>Елемент 1</li>
+            <li>Елемент 2</li>
+          </ol>
+        </div>
+
+        <div
+          style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px"
+        >
+          <button onclick="demoCreateAndAppend()">
+            1. createElement + appendChild (в кінець)
+          </button>
+          <button onclick="demoInsertBefore()">
+            2. insertBefore (перед першим)
+          </button>
+          <button onclick="demoReplaceChild()">
+            3. replaceChild (замінити останній)
+          </button>
+          <button onclick="demoRemoveChild()">
+            4. removeChild (видалити перший)
+          </button>
+          <button onclick="demoResetNodesList()" style="background-color: #555">
+            ↺ Скинути список
+          </button>
+        </div>
+
+        <div class="conversion-result" id="dom-nodes-log">
+          Натискайте будь-яку з кнопок вище, щоб побачити дію кожного методу!
+        </div>
+      </section>
+      <!-- Секція 11: Події (Events), addEventListener / removeEventListener та Практика 1 -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>11. Події (Events) — реакція на дії користувача</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Подія (Event)</strong> — це сигнал від браузера про те, що на
+          сторінці щось відбулося (користувач натиснув кнопку, ввів текст,
+          прокрутив сторінку або завантажився документ). Щоб відреагувати на
+          подію, на елемент призначають <strong>обробник</strong> (функцію).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом при роботі з подіями?</strong>
+          <p>
+            Браузер постійно слухає дії користувача через цикл подій (Event
+            Loop) і керує списком підписників для кожного елемента:
+          </p>
+          <ul>
+            <li>
+              <b
+                >Крок 1 (Реєстрація слухача через
+                <code>addEventListener</code>):</b
+              >
+              браузер записує вашу функцію у внутрішній список слухачів цього
+              елемента. На відміну від атрибута <code>onclick="..."</code>,
+              через <code>addEventListener</code> на одну кнопку можна повісити
+              хоч 10 різних функцій — вони виконаються по черзі й не
+              перезапишуть одна одну.
+            </li>
+            <li>
+              <b
+                >Крок 2 (Чому для <code>removeEventListener</code> потрібна
+                іменована функція):</b
+              >
+              щоб видалити слухача, браузер порівнює посилання на функцію в
+              пам'яті. Якщо ви передали анонімну функцію
+              <code>() =&gt; {}</code>, видалити її потім неможливо, бо це два
+              різні об'єкти в пам'яті.
+            </li>
+            <li>
+              <b>Крок 3 (<code>this</code> усередині обробника):</b> якщо
+              обробник написаний як звичайна функція <code>function()</code>,
+              браузер автоматично підставляє у <code>this</code> сам елемент, на
+              якому висить слухач (<code>event.currentTarget</code>). У
+              стрілкової функції свого <code>this</code> немає!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця основних категорій подій зі слайду -->
+        <h3>11.1. Основні види подій у браузері</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Категорія</th>
+              <th>Подія</th>
+              <th>Коли відбувається</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="5"><strong>Події миші</strong></td>
+              <td><code>click</code> / <code>dblclick</code></td>
+              <td>
+                Одинарний або подвійний клік лівою кнопкою миші по елементу
+              </td>
+            </tr>
+            <tr>
+              <td><code>contextmenu</code></td>
+              <td>
+                Клік правою кнопкою миші (перед відкриттям контекстного меню)
+              </td>
+            </tr>
+            <tr>
+              <td><code>mousedown</code> / <code>mouseup</code></td>
+              <td>Кнопку миші натиснули або відпустили над елементом</td>
+            </tr>
+            <tr>
+              <td><code>mouseover</code> / <code>mouseout</code></td>
+              <td>
+                Курсор навівся на елемент (або його дитину) / пішов з нього
+              </td>
+            </tr>
+            <tr>
+              <td><code>mousemove</code></td>
+              <td>Будь-який рух миші над елементом</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Клавіатура</strong></td>
+              <td><code>keydown</code></td>
+              <td>Користувач натиснув клавішу на клавіатурі</td>
+            </tr>
+            <tr>
+              <td><code>keyup</code></td>
+              <td>Користувач відпустив натиснуту клавішу</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Форми та поля</strong></td>
+              <td><code>submit</code></td>
+              <td>Відвідувач відправив форму <code>&lt;form&gt;</code></td>
+            </tr>
+            <tr>
+              <td><code>focus</code> / <code>blur</code></td>
+              <td>
+                Поле <code>&lt;input&gt;</code> отримало фокус (клікнули в
+                нього) або втратило
+              </td>
+            </tr>
+            <tr>
+              <td><code>input</code> / <code>change</code></td>
+              <td>
+                Користувач вводить текст (одразу) або підтвердив зміну значення
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Завантаження</strong></td>
+              <td><code>DOMContentLoaded</code></td>
+              <td>
+                HTML повністю прочитаний і DOM-дерево побудоване (картинки ще
+                можуть вантажитися)
+              </td>
+            </tr>
+            <tr>
+              <td><code>load</code> (<code>window.onload</code>)</td>
+              <td>
+                Завантажилася абсолютно вся сторінка разом зі стилями,
+                картинками та шрифтами
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: addEventListener, removeEventListener та this -->
+        <h3>11.2. Призначення, видалення обробників та «this» у подіях</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: рахуємо кроликів, зупиняємо слухач та дивимось на this
+          </div>
+          <pre><code>&lt;button id="counter"&gt;Рахувати кроликів&lt;/button&gt;
+&lt;button id="remove-counter"&gt;Припинити рахувати кроликів&lt;/button&gt;
+
+&lt;script&gt;
+  const element = document.getElementById("counter");
+  const removeElement = document.getElementById("remove-counter");
+
+  // Функція має бути іменованою, щоб її можна було потім видалити!
+  function countRabbits() {
+    console.log(this); // &lt;button id="counter"&gt;...&lt;/button&gt; (сам елемент кнопки!)
+    for (let i = 1; i &lt;= 3; i++) {
+      console.log(`Кролик номер ${i}`);
+    }
+  }
+
+  // 1. Вішаємо обробник події click (передаємо функцію БЕЗ дужок!):
+  element.addEventListener("click", countRabbits);
+
+  // 2. Видаляємо обробник при натисканні на другу кнопку:
+  removeElement.addEventListener("click", function () {
+    console.log("Стоп! Слухач видалено.");
+    element.removeEventListener("click", countRabbits);
+  });
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <!-- Інтерактивна пісочниця №1: Кролики + зчитування тексту з input -->
+        <h3>
+          11.3. Практика зі слайдів: Кролики (add/remove) та вивід тексту з
+          input
+        </h3>
+        <div class="conversion-result" id="rabbits-playground">
+          <div style="margin-bottom: 10px">
+            <button id="demo-counter-btn">1. Рахувати кроликів</button>
+            <button
+              id="demo-remove-counter-btn"
+              style="background-color: #8c3b3b"
+            >
+              2. Припинити рахувати (removeEventListener)
+            </button>
+            <button
+              id="demo-restore-counter-btn"
+              style="background-color: #555"
+            >
+              ↺ Повернути слухач
+            </button>
+          </div>
+          <div id="rabbits-log" style="margin-bottom: 14px; font-weight: bold">
+            Натисніть «Рахувати кроликів»...
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0" />
+
+          <div>
+            <strong
+              >Практика зі слайду (вивести текст із поля вводу по
+              кліку):</strong
+            ><br />
+            <input
+              type="text"
+              id="demo-text-input"
+              placeholder="Введіть будь-який текст..."
+              style="
+                padding: 6px 10px;
+                margin-top: 6px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+              "
+            />
+            <button id="demo-show-text-btn">Show text</button>
+            <div
+              id="input-text-log"
+              style="margin-top: 8px; color: #1d4ed8"
+            ></div>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 12: Об'єкт події (event), target vs this, preventDefault та Dropdown -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              12. Об'єкт події (event), target vs this, preventDefault() та
+              завантаження
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Коли відбувається подія, браузер автоматично створює спеціальний
+          <strong>об'єкт події <code>event</code></strong> і передає його першим
+          аргументом у функцію-обробник. У ньому записані всі деталі: на який
+          саме тег натиснули, координати курсора, натиснута клавіша тощо.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час кліку та завантаження
+            сторінки?</strong
+          >
+          <p>
+            Розуміння трьох механізмів нижче врятує вас від 90% багів у роботі з
+            інтерфейсом:
+          </p>
+          <ul>
+            <li>
+              <b
+                >1. <code>event.target</code> проти
+                <code>this</code> (<code>event.currentTarget</code>):</b
+              >
+              якщо ви повісили клік на великий блок <code>&lt;form&gt;</code>, а
+              користувач клікнув по маленькому <code>&lt;p&gt;</code> всередині
+              нього, то <code>event.target</code> буде вказувати на найглибший
+              елемент кліку (<code>&lt;p&gt;</code>), а <code>this</code> (або
+              <code>event.currentTarget</code>) — на елемент, де висить обробник
+              (<code>&lt;form&gt;</code>).
+            </li>
+            <li>
+              <b>2. Як працює <code>event.preventDefault()</code>:</b> багато
+              тегів мають вбудовану реакцію браузера (посилання
+              <code>&lt;a&gt;</code> переходить за адресою, кнопка у формі
+              <code>&lt;form&gt;</code> перезавантажує сторінку). Виклик
+              <code>event.preventDefault()</code> ставить прапорець
+              <code>defaultPrevented = true</code> і каже браузеру:
+              <i>«Скасуй свою стандартну дію, я сам усе оброблю в JS!»</i>.
+            </li>
+            <li>
+              <b
+                >3. Чому <code>DOMContentLoaded</code> бачить розмір картинки
+                <code>0 на 0</code>:</b
+              >
+              подія <code>DOMContentLoaded</code> спрацьовує одразу після
+              читання HTML-тегів, не чекаючи скачування важких картинок із
+              мережі. А подія <code>window.onload</code> чекає повного
+              завантаження всіх ресурсів, тому там
+              <code>img.offsetWidth</code> уже показує реальні розміри
+              (наприклад, <code>500 на 635</code>).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця ключових властивостей і методів -->
+        <h3>
+          12.1. Головні інструменти об'єкта події та завантаження сторінки
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Інструмент</th>
+              <th>Що означає / робить</th>
+              <th>Приклад</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>event.target</code></td>
+              <td>
+                <b>Найглибший вихідний елемент</b>, на який реально клікнув
+                користувач (незмінний при спливанні)
+              </td>
+              <td>
+                Клікнули по <code>&lt;p&gt;</code> всередині
+                <code>&lt;form&gt;</code> → <code>target = P</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>this</code> / <code>event.currentTarget</code></td>
+              <td>
+                <b>Поточний елемент</b>, на якому висить обробник події і де
+                зараз виконується код
+              </td>
+              <td>
+                Обробник висить на <code>&lt;form&gt;</code> →
+                <code>this = FORM</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>event.preventDefault()</code></td>
+              <td>
+                Скасовує стандартну дію браузера (перехід за
+                <code>&lt;a&gt;</code>, перезавантаження при
+                <code>submit</code>)
+              </td>
+              <td>
+                <code
+                  >link.addEventListener("click", (e) =&gt;
+                  e.preventDefault())</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>DOMContentLoaded</code></td>
+              <td>
+                DOM-дерево готове, можна шукати елементи та вішати обробники
+                (картинки ще вантажаться)
+              </td>
+              <td>
+                <code
+                  >document.addEventListener("DOMContentLoaded", ready)</code
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>window.load</code> (<code>onload</code>)</td>
+              <td>
+                Завантажилася вся сторінка разом зі стилями, картинками та
+                зовнішніми ресурсами
+              </td>
+              <td><code>window.addEventListener("load", ready)</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду зі слайдів -->
+        <h3>
+          12.2. Приклади коду: target vs this, preventDefault() та
+          DOMContentLoaded vs load
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: розрізняємо target і this та скасовуємо перехід за
+            посиланням
+          </div>
+          <pre><code>// 1. РОЗРІЗНЯЄМО event.target ТА this (Приклад із формою зі слайду):
+const form = document.querySelector("form");
+form.onclick = function (event) {
+  // event.target — куди реально тицьнули мишкою (P, DIV або FORM)
+  // this — на кому висить обробник (завжди FORM)
+  console.log(`target = ${event.target.tagName}, this = ${this.tagName}`);
+};
+
+
+// 2. СКАСУВАННЯ ДІЇ БРАУЗЕРА (event.preventDefault):
+const link = document.querySelector(".link");
+link.addEventListener("click", function (event) {
+  event.preventDefault(); // Браузер НЕ перейде за посиланням і НЕ прокрутить сторінку вгору!
+  console.log("Переходу не буде");
+});
+
+
+// 3. ПОРІВНЯННЯ ПОДІЙ ЗАВАНТАЖЕННЯ:
+// Спрацює рано (картинка ще не завантажилась → розмір 0 на 0):
+document.addEventListener("DOMContentLoaded", () =&gt; {
+  console.log("DOM готовий! Картинки ще можуть вантажитися.");
+});
+
+// Спрацює пізніше (коли завантажилися всі картинки та стилі → реальний розмір 500 на 635):
+window.addEventListener("load", () =&gt; {
+  console.log("Уся сторінка та всі картинки повністю завантажені!");
+});</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Інтерактивна пісочниця (target vs this + preventDefault + Dropdown практика) -->
+        <h3>
+          12.3. Жива практика зі слайдів: Target vs This, скасування посилання
+          та Dropdown
+        </h3>
+        <div class="conversion-result">
+          <!-- Тест 1: Target vs This -->
+          <div style="margin-bottom: 14px">
+            <strong
+              >Тест А: Клікніть по будь-якому вкладеному блоку (FORM → DIV →
+              P):</strong
+            >
+            <div
+              id="demo-nested-form"
+              style="
+                border: 2px solid #2563eb;
+                padding: 10px;
+                margin-top: 6px;
+                background: #eff6ff;
+                cursor: pointer;
+              "
+            >
+              FORM (натисни мене)
+              <div
+                style="
+                  border: 2px solid #16a34a;
+                  padding: 10px;
+                  margin: 6px;
+                  background: #f0fdf4;
+                "
+              >
+                DIV (або натисни мене)
+                <p
+                  style="
+                    border: 2px solid #dc2626;
+                    padding: 8px;
+                    margin: 6px 0 0 0;
+                    background: #fef2f2;
+                  "
+                >
+                  P (або натисни найглибший тег)
+                </p>
+              </div>
+            </div>
+            <div
+              id="target-vs-this-log"
+              style="margin-top: 6px; font-weight: bold"
+            ></div>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0" />
+
+          <!-- Тест 2: preventDefault -->
+          <div style="margin-bottom: 14px">
+            <strong
+              >Тест Б: Скасування переходу за посиланням
+              (<code>event.preventDefault()</code>):</strong
+            ><br />
+            <a
+              href="https://google.com"
+              id="demo-prevent-link"
+              style="display: inline-block; margin-top: 6px"
+              >Натисни на це посилання (веде на Google, але переходу не
+              буде!)</a
+            >
+            <div
+              id="prevent-link-log"
+              style="margin-top: 6px; color: #15803d"
+            ></div>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0" />
+
+          <!-- Тест 3: Практика Dropdown зі слайду -->
+          <div>
+            <strong
+              >Тест В (Практика зі слайду): Dropdown-список + додавання
+              червоного посилання при кожному відкритті:</strong
+            ><br />
+            <button id="demo-dropdown-btn" style="margin-top: 8px">
+              Приховати / Відкрити список
+            </button>
+            <ul
+              id="demo-dropdown-list"
+              style="
+                display: none;
+                margin-top: 8px;
+                padding-left: 22px;
+                border-left: 3px solid #8c3b3b;
+              "
+            >
+              <li>
+                <a href="#" onclick="event.preventDefault()">Початковий Link</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 13: Спливання (Bubbling) та Делегування подій (Event Delegation) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              13. Спливання (Bubbling) та Делегування подій (Event Delegation)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Делегування подій</strong> — це один із найпотужніших патернів
+          у JavaScript. Замість того щоб вішати десятки чи сотні однакових
+          обробників на кожну кнопку, картку чи клітинку таблиці, ми ставимо
+          <strong>лише один обробник на їхнього спільного батька</strong> і
+          визначаємо місце кліку через <code>event.target</code>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом: як працює спливання
+            (Bubbling)?</strong
+          >
+          <p>
+            Делегування працює завдяки вбудованому механізму поширення подій у
+            DOM — <strong>спливанню (Bubbling)</strong>:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Фаза занурення — Capturing):</b> коли ви клікаєте по
+              клітинці <code>&lt;td&gt;</code>, подія спочатку летить зверху
+              вниз від <code>window</code> → <code>document</code> →
+              <code>&lt;table&gt;</code> → <code>&lt;tr&gt;</code> до самої
+              клітинки.
+            </li>
+            <li>
+              <b>Крок 2 (Цільова фаза — Target):</b> подія досягає клітинки
+              <code>&lt;td&gt;</code>, і рушій записує посилання на неї у
+              властивість <code>event.target</code>.
+            </li>
+            <li>
+              <b>Крок 3 (Фаза спливання — Bubbling):</b> як бульбашка у воді,
+              подія починає підніматися назад вгору по всіх батьках (<code
+                >&lt;td&gt;</code
+              >
+              → <code>&lt;tr&gt;</code> → <code>&lt;table&gt;</code> →
+              <code>&lt;body&gt;</code>). Коли вона доходить до
+              <code>&lt;table&gt;</code>, спрацьовує наш єдиний обробник!
+              (Зупинити спливання вгору можна командою
+              <code>event.stopPropagation()</code>).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця порівняння підходів -->
+        <h3>13.1. Чому делегування набагато краще за купу окремих слухачів?</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Окремий слухач на кожен елемент</th>
+              <th>Делегування (1 слухач на батька)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Витрати пам'яті</strong></td>
+              <td>Великі (1000 кнопок = 1000 функцій у пам'яті)</td>
+              <td><b>Мінімальні</b> (всього 1 функція на весь контейнер)</td>
+            </tr>
+            <tr>
+              <td><strong>Нові динамічні елементи</strong></td>
+              <td>
+                ❌ Не працюють, доки вручну не повісиш слухач на кожен новий
+                елемент
+              </td>
+              <td>
+                ✅ <b>Працюють автоматично!</b> Нова клітинка чи рядок одразу
+                підхоплюються батьком
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Як знайти ціль кліку</strong></td>
+              <td>Через <code>this</code></td>
+              <td>
+                Через <code>event.target</code> або
+                <code>event.target.closest(...)</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклад коду зі слайду (таблиця 3x3) -->
+        <h3>13.2. Приклад коду зі слайду: фарбування клітинок таблиці 3×3</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: один слухач на &lt;table&gt; фарбує клітинки
+            &lt;td&gt;
+          </div>
+          <pre><code>&lt;!-- HTML розмітка зі слайду --&gt;
+&lt;table&gt;
+  &lt;tr&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;/tr&gt;
+  &lt;tr&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;/tr&gt;
+  &lt;tr&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;script&gt;
+  const table = document.querySelector("table");
+
+  // Вішаємо ЛИШЕ ОДИН обробник на всю таблицю!
+  table.addEventListener("click", function (event) {
+    const target = event.target;
+
+    // Обов'язково перевіряємо, чи клікнули саме по клітинці TD (а не по рамці таблиці):
+    if (target.tagName === "TD") {
+      target.classList.add("color"); // Додаємо червоний фон клітинці!
+    }
+  });
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Дві важливі поради для делегування на практиці:</strong>
+          <ul>
+            <li>
+              <b>Завжди перевіряйте <code>event.target</code>:</b> користувач
+              може клікнути між клітинками (по самій
+              <code>&lt;table&gt;</code>), тому умова
+              <code>if (target.tagName === "TD")</code> захищає від випадкового
+              зафарбовування всієї таблиці одразу.
+            </li>
+            <li>
+              <b
+                >Якщо всередині клітинки чи кнопки є іконка (<code
+                  >&lt;span&gt;</code
+                >
+                або <code>&lt;svg&gt;</code>):</b
+              >
+              клік по іконці зробить <code>event.target</code> рівним
+              <code>SPAN</code>. У таких випадках замість
+              <code>target.tagName === "TD"</code> використовують
+              <code
+                >const td = event.target.closest("td"); if (td) { ... }</code
+              >
+              — це гарантовано знайде потрібну клітинку!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Інтерактивна пісочниця: Жива таблиця 3x3 зі слайду -->
+        <h3>
+          13.3. Жива практика зі слайду: клікайте по клітинках таблиці 3×3
+        </h3>
+        <div class="conversion-result">
+          <table
+            id="demo-delegation-table"
+            style="
+              border-collapse: collapse;
+              margin-bottom: 10px;
+              cursor: pointer;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                1
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                2
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                3
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                4
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                5
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                6
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                7
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                8
+              </td>
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  border: 2px solid #dc2626;
+                  text-align: center;
+                "
+              >
+                9
+              </td>
+            </tr>
+          </table>
+
+          <button id="demo-reset-table-btn" style="background-color: #555">
+            ↺ Очистити таблицю
+          </button>
+          <div
+            id="delegation-table-log"
+            style="margin-top: 8px; font-weight: bold"
+          >
+            Натисніть на будь-яку клітинку вище (слухач висить тільки на
+            &lt;table&gt;)!
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      // 1. Дослідження DOM поточної сторінки
+      function showDomTreeExample() {
+        const pageTitle = document.title;
+        const bodyChildrenCount = document.body.children.length;
+        const mainHeading = document.querySelector("h1").textContent;
+
+        document.getElementById("dom-tree-result").textContent =
+          "1. Головний об'єкт document.title       → \"" +
+          pageTitle +
+          '"\n2. Текст першого вузла <h1>            → "' +
+          mainHeading +
+          '"\n3. Кількість дочірніх тегів у <body>   → ' +
+          bodyChildrenCount +
+          " (header, main, script, footer)";
+      }
+
+      // 2. Демонстрація можливостей JS у DOM
+      function showDomCapabilitiesDemo() {
+        const box = document.getElementById("dom-capabilities-result");
+        box.setAttribute("title", "Атрибут додано через JavaScript!");
+        box.style.borderLeft = "4px solid #8c3b3b";
+        box.style.backgroundColor = "#fdf6f6";
+
+        box.textContent =
+          "✅ Готово! JavaScript щойно:\n" +
+          "1. Змінив текст цього елемента (textContent)\n" +
+          "2. Додав HTML-атрибут title (наведіть курсор на блок, щоб побачити підказку!)\n" +
+          "3. Змінив CSS-стилі рамки та фону (element.style)";
+      }
+
+      // 3. Перевірка методів пошуку HTML-елементів
+      function showDomSearchExample() {
+        const byId = document.getElementById("dom-search-result");
+        const notFound = document.getElementById("non-existent-id");
+        const allSections = document.querySelectorAll(
+          "section.conversion-topic",
+        );
+        const allH2 = document.getElementsByTagName("h2");
+
+        document.getElementById("dom-search-result").textContent =
+          "1. getElementById('dom-search-result')         → знайдено тег <" +
+          byId.tagName.toLowerCase() +
+          ">\n2. getElementById('non-existent-id')          → " +
+          notFound +
+          " (якщо id немає, повертає null)\n3. querySelectorAll('section.conversion-topic') → знайдено секцій: " +
+          allSections.length +
+          "\n4. getElementsByTagName('h2')                 → знайдено заголовків H2: " +
+          allH2.length;
+      }
+
+      // 4. Демонстрація зміни innerHTML та element.style
+      function showDomStyleAndHtmlDemo() {
+        const elem = document.getElementById("dom-style-html-result");
+        elem.style.backgroundColor = "#eef2ff";
+        elem.style.color = "#1e3a8a";
+        elem.style.borderLeft = "4px solid #2563eb";
+        elem.style.padding = "14px";
+
+        elem.innerHTML =
+          "<strong>innerHTML спрацював!</strong> Текст став <em>курсивом</em>, а <code>element.style</code> пофарбував фон у світло-синій колір.";
+      }
+
+      // 5. Демонстрація отримання реальних CSS-стилів через getComputedStyle()
+      function showComputedStyleDemo() {
+        const bodyStyle = getComputedStyle(document.body);
+        const heading = document.querySelector("h2");
+        const headingStyle = getComputedStyle(heading);
+
+        document.getElementById("computed-style-result").textContent =
+          "1. Реальні стилі <body> (із style.css):\n" +
+          "   • backgroundColor → " +
+          bodyStyle.backgroundColor +
+          "\n   • fontFamily      → " +
+          bodyStyle.fontFamily +
+          "\n   • marginTop       → " +
+          bodyStyle.marginTop +
+          "\n\n2. Реальні стилі заголовка <h2>:\n" +
+          "   • color           → " +
+          headingStyle.color +
+          "\n   • fontSize        → " +
+          headingStyle.fontSize +
+          " (числом через parseFloat: " +
+          parseFloat(headingStyle.fontSize) +
+          ")";
+      }
+
+      // 6. Демонстрація роботи з HTMLCollection
+      function showHtmlCollectionDemo() {
+        const paragraphs = document.getElementsByTagName("p");
+        const mainChildren = document.querySelector("main").children;
+        const hasForEach = typeof paragraphs.forEach === "function";
+
+        document.getElementById("html-collection-result").textContent =
+          "1. document.getElementsByTagName('p'):\n" +
+          "   • Тип колекції: " +
+          paragraphs.constructor.name +
+          "\n   • Кількість знайдених <p> (paragraphs.length): " +
+          paragraphs.length +
+          "\n   • Перший елемент paragraphs[0]: <" +
+          paragraphs[0].tagName.toLowerCase() +
+          '> із текстом "' +
+          paragraphs[0].textContent.trim().slice(0, 40) +
+          '..."\n\n2. Чи є вбудований метод .forEach() у HTMLCollection? → ' +
+          hasForEach +
+          "\n3. Кількість дочірніх секцій у <main> (main.children.length): " +
+          mainChildren.length;
+      }
+      // 7. Практика зміни списку та демонстрація роботи element.closest()
+      function showClosestAndPracticeDemo() {
+        // 1. Створюємо віртуальну структуру з прикладу closest() (Випадок 3)
+        const wrapper = document.createElement("div");
+        wrapper.className = "aaa";
+        wrapper.innerHTML =
+          '<div class="aa"><div class="aaa bbb">Елемент 3</div></div>';
+
+        const bbbEl = wrapper.querySelector(".bbb");
+        const foundClosest = bbbEl.closest(".aaa");
+
+        // 2. Перевіряємо closest() на поточній кнопці (шукаємо її батьківську секцію)
+        const currentBtn = document.querySelector(
+          'button[onclick="showClosestAndPracticeDemo()"]',
+        );
+        const parentSection = currentBtn.closest("section.conversion-topic");
+
+        document.getElementById("closest-practice-result").textContent =
+          "1. Тест Випадку 3 (<div class='aaa bbb'>3</div>):\n" +
+          "   bbbEl.closest('.aaa') повернув → <div class=\"" +
+          foundClosest.className +
+          '"> (самого себе!)\n\n' +
+          "2. Тест на цій сторінці (шукаємо батьківську секцію для кнопки):\n" +
+          "   button.closest('section.conversion-topic') → знайшов секцію із заголовком:\n   \"" +
+          parentSection.querySelector("h2").textContent +
+          '"';
+      }
+      // Жива практика 7.1: зміна 2-го <li> на React та фарбування div у червоний
+      function runTechListPractice() {
+        const list2ndElement = document.querySelector(
+          "#tech-list li:nth-child(2)",
+        );
+        const div = document.querySelector("#tech-title");
+
+        list2ndElement.textContent = "React";
+        list2ndElement.style.fontWeight = "bold";
+        div.style.color = "red";
+      }
+      // 8. Демонстрація роботи з атрибутами (hasAttribute, getAttribute, setAttribute, removeAttribute)
+      function showAttributesDemo() {
+        const link = document.getElementById("demo-link");
+
+        const initialHref = link.getAttribute("href");
+        const hadTargetBefore = link.hasAttribute("target");
+
+        // Встановлюємо нові атрибути
+        link.setAttribute("href", "https://mozilla.org");
+        link.setAttribute("target", "_blank");
+        link.textContent = "MDN Web Docs (оновлено через setAttribute!)";
+
+        const updatedHref = link.getAttribute("href");
+        const hasTargetAfter = link.hasAttribute("target");
+
+        // Видаляємо атрибут target для демонстрації removeAttribute
+        link.removeAttribute("target");
+        const hasTargetAfterRemove = link.hasAttribute("target");
+
+        document.getElementById("attributes-result").textContent =
+          '1. Початковий getAttribute("href")    → "' +
+          initialHref +
+          '"\n2. До зміни hasAttribute("target")   → ' +
+          hadTargetBefore +
+          '\n3. Після setAttribute("href", ...):' +
+          '\n   • getAttribute("href")            → "' +
+          updatedHref +
+          '"\n   • hasAttribute("target")          → ' +
+          hasTargetAfter +
+          '\n4. Після removeAttribute("target"):' +
+          '\n   • hasAttribute("target")          → ' +
+          hasTargetAfterRemove;
+      }
+      // 9. Демонстрація роботи elem.classList (contains, add, remove, toggle та перебір for...of)
+      function showClassListDemo() {
+        const box = document.getElementById("classlist-demo-box");
+
+        // Перемикаємо клас "highlight" (якщо не було — додасть, якщо був — видалить)
+        const isAdded = box.classList.toggle("highlight");
+
+        // Змінюємо вигляд блоку залежно від наявності класу highlight
+        if (box.classList.contains("highlight")) {
+          box.style.backgroundColor = "#fef9c3";
+          box.style.borderLeft = "4px solid #eab308";
+        } else {
+          box.style.backgroundColor = "";
+          box.style.borderLeft = "";
+        }
+
+        // Перебираємо всі класи циклом for...of (як на слайді)
+        const classesArray = [];
+        for (let name of box.classList) {
+          classesArray.push(name);
+        }
+
+        document.getElementById("classlist-result").textContent =
+          "1. Спрацював box.classList.toggle('highlight') → повернув: " +
+          isAdded +
+          "\n2. Перевірка box.classList.contains('highlight') → " +
+          box.classList.contains("highlight") +
+          "\n3. Перебір усіх класів через for...of (DOMTokenList, length = " +
+          box.classList.length +
+          "):\n   • " +
+          classesArray.join("\n   • ");
+      }
+      // 10. Інтерактивні кнопки для методів створення, вставки, заміни та видалення вузлів
+      let nodeCounter = 3;
+
+      // Кнопка 1: createElement + appendChild
+      function demoCreateAndAppend() {
+        const list = document.getElementById("demo-nodes-list");
+        const newLi = document.createElement("li");
+        newLi.textContent = `Створений елемент #${nodeCounter++} (appendChild)`;
+        newLi.style.color = "#15803d";
+        list.appendChild(newLi);
+
+        document.getElementById("dom-nodes-log").textContent =
+          "✅ Виконано: document.createElement('li') + list.appendChild(newLi) → додано елемент у самий кінець списку!";
+      }
+
+      // Кнопка 2: insertBefore
+      function demoInsertBefore() {
+        const list = document.getElementById("demo-nodes-list");
+        const newLi = document.createElement("li");
+        newLi.textContent = `Вставлено ПЕРЕД першим #${nodeCounter++} (insertBefore)`;
+        newLi.style.color = "#1d4ed8";
+
+        // Вставляємо перед поточним firstElementChild (якщо список порожній — додасть в кінець)
+        list.insertBefore(newLi, list.firstElementChild);
+
+        document.getElementById("dom-nodes-log").textContent =
+          "✅ Виконано: list.insertBefore(newLi, list.firstElementChild) → вставлено новий елемент на самий початок (перед першим сусідом)!";
+      }
+
+      // Кнопка 3: replaceChild
+      function demoReplaceChild() {
+        const list = document.getElementById("demo-nodes-list");
+        if (!list.lastElementChild) {
+          document.getElementById("dom-nodes-log").textContent =
+            "⚠️ Список порожній! Спочатку додайте хоча б один елемент.";
+          return;
+        }
+
+        const replacementLi = document.createElement("li");
+        replacementLi.textContent = `Замінений елемент #${nodeCounter++} (replaceChild)`;
+        replacementLi.style.color = "#b45309";
+        replacementLi.style.fontWeight = "bold";
+
+        const oldText = list.lastElementChild.textContent;
+        list.replaceChild(replacementLi, list.lastElementChild);
+
+        document.getElementById("dom-nodes-log").textContent =
+          `✅ Виконано: list.replaceChild(newLi, lastLi) → замінено "${oldText}" на новий елемент!`;
+      }
+
+      // Кнопка 4: removeChild
+      function demoRemoveChild() {
+        const list = document.getElementById("demo-nodes-list");
+        const firstLi = list.firstElementChild;
+
+        if (!firstLi) {
+          document.getElementById("dom-nodes-log").textContent =
+            "⚠️ У списку більше немає елементів для видалення!";
+          return;
+        }
+
+        const removedText = firstLi.textContent;
+        list.removeChild(firstLi);
+
+        document.getElementById("dom-nodes-log").textContent =
+          `✅ Виконано: list.removeChild(list.firstElementChild) → видалено "${removedText}"!`;
+      }
+
+      // Кнопка 5: Скинути список до початкового стану
+      function demoResetNodesList() {
+        const list = document.getElementById("demo-nodes-list");
+        list.innerHTML =
+          "<li>Елемент 0</li><li>Елемент 1</li><li>Елемент 2</li>";
+        nodeCounter = 3;
+        document.getElementById("dom-nodes-log").textContent =
+          "↺ Список повернуто до початкового стану (Елемент 0, 1, 2).";
+      }
+      // =========================================================================
+      // 11 & 12. Живі приклади для подій (кролики, input, target vs this, preventDefault, Dropdown)
+      // =========================================================================
+
+      // 11.1. Кролики: addEventListener та removeEventListener
+      const counterBtn = document.getElementById("demo-counter-btn");
+      const removeCounterBtn = document.getElementById(
+        "demo-remove-counter-btn",
+      );
+      const restoreCounterBtn = document.getElementById(
+        "demo-restore-counter-btn",
+      );
+      const rabbitsLog = document.getElementById("rabbits-log");
+
+      function countRabbitsHandler() {
+        // Всередині звичайної функції this вказує на саму кнопку!
+        let output = `this = <${this.tagName.toLowerCase()} id="${this.id}"> → `;
+        let counts = [];
+        for (let i = 1; i <= 3; i++) {
+          counts.push(`Кролик №${i}`);
+        }
+        rabbitsLog.textContent = output + counts.join(", ");
+      }
+
+      counterBtn.addEventListener("click", countRabbitsHandler);
+
+      removeCounterBtn.addEventListener("click", function () {
+        counterBtn.removeEventListener("click", countRabbitsHandler);
+        rabbitsLog.textContent =
+          "🛑 Слухач видалено (removeEventListener)! Кнопка «Рахувати кроликів» більше не реагує.";
+      });
+
+      restoreCounterBtn.addEventListener("click", function () {
+        counterBtn.addEventListener("click", countRabbitsHandler);
+        rabbitsLog.textContent =
+          "✅ Слухач повернуто (addEventListener)! Натискайте «Рахувати кроликів» знову.";
+      });
+
+      // 11.2. Практика: вивід тексту з input по кліку на кнопку
+      document
+        .getElementById("demo-show-text-btn")
+        .addEventListener("click", () => {
+          const inputEl = document.getElementById("demo-text-input");
+          const logEl = document.getElementById("input-text-log");
+          logEl.textContent = inputEl.value
+            ? `Введений текст (input.value): "${inputEl.value}"`
+            : "Поле порожнє! Введіть щось у поле зліва.";
+        });
+
+      // 12.1. Різниця між event.target та this (currentTarget)
+      const nestedForm = document.getElementById("demo-nested-form");
+      nestedForm.addEventListener("click", function (event) {
+        const prevBg = event.target.style.backgroundColor;
+        event.target.style.backgroundColor = "#fef08a"; // Підсвічуємо жовтим target
+
+        document.getElementById("target-vs-this-log").textContent =
+          `event.target (куди клікнули) = <${event.target.tagName}> | this (де висить обробник) = <${this.tagName}>`;
+
+        setTimeout(() => {
+          event.target.style.backgroundColor = prevBg;
+        }, 700);
+      });
+
+      // 12.2. Скасування стандартної дії посилання через event.preventDefault()
+      document
+        .getElementById("demo-prevent-link")
+        .addEventListener("click", function (event) {
+          event.preventDefault();
+          document.getElementById("prevent-link-log").textContent =
+            "✅ Спрацював event.preventDefault()! Перехід на Google скасовано (defaultPrevented = " +
+            event.defaultPrevented +
+            ").";
+        });
+
+      // 12.3. Практика зі слайду: Dropdown-список + нове червоне посилання при кожному відкритті
+      let dropdownLinkCount = 1;
+      document
+        .getElementById("demo-dropdown-btn")
+        .addEventListener("click", function () {
+          const list = document.getElementById("demo-dropdown-list");
+          const isHidden = list.style.display === "none";
+
+          if (isHidden) {
+            // Відкриваємо список і додаємо в кінець нове посилання червоного кольору
+            list.style.display = "block";
+            const newLi = document.createElement("li");
+            const newLink = document.createElement("a");
+            newLink.href = "#";
+            newLink.textContent = `Нове посилання #${dropdownLinkCount++}`;
+            newLink.style.color = "red";
+            newLink.addEventListener("click", (e) => e.preventDefault());
+
+            newLi.appendChild(newLink);
+            list.appendChild(newLi);
+          } else {
+            // Приховуємо список
+            list.style.display = "none";
+          }
+        });
+      // 13. Делегування подій: клікабельна таблиця 3x3 зі слайду
+      const delegationTable = document.getElementById("demo-delegation-table");
+      delegationTable.addEventListener("click", function (event) {
+        const target = event.target;
+
+        // Перевіряємо, що клік відбувся саме по клітинці TD
+        if (target.tagName === "TD") {
+          target.style.backgroundColor = "#dc2626";
+          target.style.color = "white";
+          document.getElementById("delegation-table-log").textContent =
+            `✅ Клікнуто по клітинці №${target.textContent} (event.target.tagName === "${target.tagName}"). Обробник спрацював на батьківській <table>!`;
+        }
+      });
+
+      document
+        .getElementById("demo-reset-table-btn")
+        .addEventListener("click", function () {
+          const cells = delegationTable.querySelectorAll("td");
+          cells.forEach((td) => {
+            td.style.backgroundColor = "";
+            td.style.color = "";
+          });
+          document.getElementById("delegation-table-log").textContent =
+            "↺ Усі клітинки очищено!";
+        });
+    </script>
+  </body>
+</html>
