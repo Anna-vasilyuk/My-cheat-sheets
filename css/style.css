@@ -314,6 +314,23 @@ tr:hover td {
 /* ==========================================================================
    5. МОДУЛЬНА СІТКА ГОРТАННЯ КАРТКОК (ГОЛОВНЕ МЕНЮ)
    ========================================================================== */
+html {
+  scroll-behavior: smooth; /* Плавний перехід до потрібної секції */
+}
+
+.card-tags span[data-href] {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+
+.card-tags span[data-href]:hover {
+  transform: scale(1.06);
+  background: var(--burgundy);
+  color: var(--white);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(6, 1fr); /* 6 рівних колонок */
@@ -339,7 +356,7 @@ tr:hover td {
   margin-bottom: 10px;
 }
 
-/* Ряди кольорів головного меню */
+/* Ряди кольорів перших 12 карток */
 .card:nth-child(1),
 .card:nth-child(2),
 .card:nth-child(3) {
@@ -370,9 +387,9 @@ tr:hover td {
   border: 1px solid rgba(83, 45, 58, 0.08);
 }
 
-/* Закріпимо матеріал плашка №12 */
+/* Закріпимо матеріал — велика теракотова плашка №12 на всю ширину */
 .card:nth-child(12) {
-  grid-column: span 6; /* На всю ширину */
+  grid-column: span 6;
   background: var(--terracotta);
   color: var(--white);
   padding: 40px;
@@ -380,6 +397,31 @@ tr:hover td {
   border: none;
 }
 .card:nth-child(12) h3 {
+  color: var(--white);
+}
+
+/* Усі нові картки з 13-ї і далі автоматично чергуються по 3 в ряд (Синій → Жовтий → Оливковий) */
+.card:nth-child(9n + 13),
+.card:nth-child(9n + 14),
+.card:nth-child(9n + 15) {
+  background: var(--blue);
+  color: var(--burgundy);
+}
+.card:nth-child(9n + 16),
+.card:nth-child(9n + 17),
+.card:nth-child(9n + 18) {
+  background: var(--yellow);
+  color: var(--burgundy);
+}
+.card:nth-child(9n + 19),
+.card:nth-child(9n + 20),
+.card:nth-child(9n + 21) {
+  background: var(--olive);
+  color: var(--white);
+}
+.card:nth-child(9n + 19) h3,
+.card:nth-child(9n + 20) h3,
+.card:nth-child(9n + 21) h3 {
   color: var(--white);
 }
 

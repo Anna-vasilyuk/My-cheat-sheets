@@ -1,0 +1,2286 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asynchronous JavaScript — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Asynchronous JavaScript</h1>
+      <p>Event Loop, Callback, Promises, async/await та черга виконання</p>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Синхронність та асинхронність у JavaScript -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Синхронність та асинхронність у JavaScript</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>JavaScript є однопоточним</strong>: у кожний момент часу він
+          може виконувати лише одну команду в єдиному головному потоці (Main
+          Thread). Проте завдяки середовищу браузера ми можемо виконувати
+          тривалі операції (таймери, запити на сервер)
+          <strong>асинхронно</strong>, не заморожуючи інтерфейс сторінки.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у синхронному та асинхронному
+            режимах?</strong
+          >
+          <p>
+            Головна різниця полягає в тому, чи блокується єдиний потік виконання
+            коду на час очікування:
+          </p>
+          <ul>
+            <li>
+              <b>Синхронне виконання (Блокуюче):</b> команди виконуються суворо
+              по черзі одна за одною. Поки не завершиться поточна функція
+              (наприклад, повільний запит <code>getArticles()</code>), весь
+              потік стоїть колом — кнопки на сторінці не натискаються, анімації
+              завмирають.
+            </li>
+            <li>
+              <b>Асинхронне виконання (Неблокуюче):</b> рушій JS делегує
+              повільну задачу (таймер або мережевий запит) зовнішнім механізмам
+              браузера (Web APIs) і
+              <b>одразу йде виконувати наступний код</b>
+              (<code>otherWork()</code>). Коли результат буде готовий, браузер
+              поверне його в чергу виконання.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна схема зі слайду -->
+        <h3>1.1. Як це виглядає на схемі: Client ↔ Server та потік коду</h3>
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">❌ Синхронно (потік стоїть і чекає)</div>
+            <pre><code>Client (JS)                    Server
+   │                              │
+   ├─── 1. Запит getArticles() ──▶│
+   │                              │
+   │    ⏳ [PENDING / Очікування]  │ (Обробка...)
+   │    (Сайт завис, код чекає)   │
+   │                              │
+   │◀── 2. Відповідь ─────────────┤
+   │                              │
+   └─── 3. otherWork() ───────────┘</code></pre>
+          </div>
+
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              ✅ Асинхронно (робота триває паралельно)
+            </div>
+            <pre><code>Client (JS)                    Server
+   │                              │
+   ├─── 1. Запит getArticles() ──▶│
+   │       (повернув Promise)     │
+   ├─── 2. otherWork() ───────────┤ (Обробка...)
+   │       (працює одразу!)       │
+   │                              │
+   │◀── 3. Результат ─────────────┤
+   └─── 4. Обробка результату ────┘</code></pre>
+          </div>
+        </div>
+
+        <!-- Підрозділ 2: Порівняльна таблиця -->
+        <h3>1.2. Порівняння синхронного та асинхронного підходів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Синхронний режим</th>
+              <th>Асинхронний режим</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Порядок виконання</strong></td>
+              <td>
+                Суворо по черзі: наступна дія чекає завершення попередньої
+              </td>
+              <td>
+                Паралельне очікування: код іде далі, не чекаючи завершення
+                фонової задачі
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Стан інтерфейсу (UI)</strong></td>
+              <td>Може «зависнути» при важкій операції</td>
+              <td>Залишається живим і чуйним для користувача</td>
+            </tr>
+            <tr>
+              <td><strong>Типові приклади в JS</strong></td>
+              <td>
+                Звичайні змінні, цикли <code>for</code>,
+                <code>console.log()</code>, математика
+              </td>
+              <td>
+                <code>setTimeout</code>, <code>setInterval</code>,
+                <code>fetch</code>, <code>Promise</code>,
+                <code>async/await</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <!-- Секція 2: Таймери setTimeout, setInterval та Практика Clock -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>2. Таймери (setTimeout, setInterval) та Практика: Годинник</h2>
+          </div>
+        </div>
+
+        <p>
+          Найпростіший спосіб запланувати асинхронну дію в майбутньому —
+          використати вбудовані таймери браузера:
+          <strong><code>setTimeout</code></strong> (запустити один раз через
+          паузу) та <strong><code>setInterval</code></strong> (повторювати
+          регулярно через заданий інтервал часу).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом при виклику таймерів?</strong>
+          <p>
+            Функції <code>setTimeout</code> і <code>setInterval</code> не є
+            частиною самого ядра мови JavaScript — це інструменти браузера (Web
+            APIs):
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Видача номерка <code>timerId</code>):</b> коли ви
+              викликаєте <code>setInterval(fn, 1000)</code>, браузер запускає
+              лічильник у фоні й миттєво повертає числовий ідентифікатор таймера
+              (наприклад, <code>1</code>, <code>2</code>).
+            </li>
+            <li>
+              <b>Крок 2 (Передача аргументів у функцію):</b> усі аргументи,
+              передані після затримки (<code
+                >setTimeout(sayHi, 2000, "Привіт", "світ")</code
+              >), браузер автоматично підставить у параметри функції
+              <code>sayHi(phrase, who)</code>.
+            </li>
+            <li>
+              <b>Крок 3 (Зупинка таймера):</b> щоб зупинити запланований виклик
+              або нескінченний цикл, потрібно передати збережений
+              <code>timerId</code> у функцію
+              <code>clearTimeout(timerId)</code> або
+              <code>clearInterval(timerId)</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця таймерів -->
+        <h3>2.1. Методи керування таймерами</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Функція</th>
+              <th>Що робить</th>
+              <th>Як скасувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>setTimeout(fn, delay, ...args)</code></td>
+              <td>
+                Викликає функцію <code>fn</code> <b>один раз</b> через
+                <code>delay</code> мілісекунд (1000 мс = 1 сек)
+              </td>
+              <td><code>clearTimeout(timerId)</code></td>
+            </tr>
+            <tr>
+              <td><code>setInterval(fn, delay, ...args)</code></td>
+              <td>
+                Викликає функцію <code>fn</code> <b>регулярно</b> кожні
+                <code>delay</code> мілісекунд
+              </td>
+              <td><code>clearInterval(timerId)</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду зі слайдів -->
+        <h3>
+          2.2. Приклади коду: запуск таймерів із параметрами та зупинка по
+          кнопці
+        </h3>
+                <!-- Візуалізатор таймерів для чайників (setTimeout та setInterval) -->
+        <div class="conversion-result">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+            
+            <!-- КАРТКА А: Одноразовий будильник setTimeout -->
+            <div id="vis-timeout-card" style="border: 2px solid #cbd5e1; background: #f8fafc; padding: 14px; border-radius: 8px; transition: all 0.3s;">
+              <div style="font-size: 1.1rem; font-weight: bold; color: #1e3a8a;">⏰ 1. Одноразовий будильник (<code>setTimeout</code>)</div>
+              <div style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0;">Спрацює <b>1 раз</b> через 2 секунди (якщо не скасувати).</div>
+
+              <!-- Візуальна шкала очікування -->
+              <div style="background: #e2e8f0; height: 10px; border-radius: 6px; overflow: hidden; margin-bottom: 10px;">
+                <div id="vis-timeout-bar" style="width: 0%; height: 100%; background: #eab308; transition: width 0.1s linear;"></div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                <button id="demo-timeout-start" style="background-color: #2563eb;">⏳ Завести на 2 сек</button>
+                <button id="demo-timeout-cancel" style="background-color: #dc2626;">🛑 Скасувати (clearTimeout)</button>
+              </div>
+
+              <div id="vis-timeout-status" style="font-weight: bold; font-size: 0.92em; color: #334155;">
+                Стан: Будильник вимкнено
+              </div>
+            </div>
+
+            <!-- КАРТКА Б: Повторюваний метроном setInterval -->
+            <div id="vis-interval-card" style="border: 2px solid #cbd5e1; background: #f8fafc; padding: 14px; border-radius: 8px; transition: all 0.3s;">
+              <div style="font-size: 1.1rem; font-weight: bold; color: #166534;">🔁 2. Повторюваний пульс (<code>setInterval</code>)</div>
+              <div style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0;">Спрацьовує <b>знову і знову</b> кожну 1 секунду, доки не натиснеш Stop.</div>
+
+              <!-- Візуальний індикатор ударів -->
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span id="vis-interval-dot" style="font-size: 1.3rem;">⚪</span>
+                <span id="vis-interval-counter" style="font-family: monospace; font-weight: bold;">Ударів: 0</span>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                <button id="demo-interval-start" style="background-color: #15803d;">▶ Start (кожну 1с)</button>
+                <button id="demo-interval-stop" style="background-color: #dc2626;">⏹ Stop (clearInterval)</button>
+              </div>
+
+              <div id="vis-interval-status" style="font-weight: bold; font-size: 0.92em; color: #334155;">
+                Стан: Метроном на паузі
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+          <div class="code-title">
+            Приклад 1: setTimeout, setInterval та clearInterval
+          </div>
+          <pre><code>function sayHi(phrase, who) {
+  console.log(`${who}: ${phrase}`);
+}
+
+// 1. Одноразовий запуск через 2 секунди з передачею аргументів:
+const timerId = setTimeout(sayHi, 2000, "Привіт", "світ"); // через 2 сек: "світ: Привіт"
+console.log(timerId); // 1 (унікальний ID таймера)
+
+// Якщо передумали до закінчення 2 секунд — скасовуємо:
+// clearTimeout(timerId);
+
+
+// 2. Повторюваний інтервал та його зупинка по кнопці:
+let intervalId;
+document.querySelector("#start").addEventListener("click", () =&gt; {
+  intervalId = setInterval(function () {
+    console.log("Привіт світ!");
+  }, 1000);
+});
+
+document.querySelector("#stop").addEventListener("click", () =&gt; {
+  clearInterval(intervalId); // Зупиняє повторення
+});</code></pre>
+        </div>
+
+        <!-- Підрозділ 3: Практика зі слайду — Конструктор електронного годинника Clock -->
+        <h3>
+          2.3. Практика зі слайду: Конструктор електронного годинника Clock
+          (hh:mm:ss)
+        </h3>
+        <p>
+          У цій задачі поєднано одразу 3 теми:
+          <strong>функцію-конструктор</strong> (<code>new Clock('clock')</code
+          >), методи <strong>DOM та рядків</strong> (<code
+            >padStart(2, '0')</code
+          >
+          із ES8 для додавання нуля перед однозначними числами) та асинхронний
+          таймер
+          <strong><code>setInterval</code> / <code>clearInterval</code></strong
+          >.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 2: код конструктора Clock (зі слайду)
+          </div>
+          <pre><code>function Clock(targetElementId) {
+  const element = document.getElementById(targetElementId);
+  let isRunning = false;
+  let intervalId;
+
+  function updateClock() {
+    if (isRunning) {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, "0");
+      const minutes = now.getMinutes().toString().padStart(2, "0");
+      const seconds = now.getSeconds().toString().padStart(2, "0");
+      element.textContent = `${hours}:${minutes}:${seconds}`;
+    }
+  }
+
+  this.start = function () {
+    if (!isRunning) {
+      isRunning = true;
+      updateClock(); // Оновлюємо миттєво при натисканні Start
+      intervalId = setInterval(updateClock, 1000);
+    }
+  };
+
+  this.stop = function () {
+    if (isRunning) {
+      isRunning = false;
+      clearInterval(intervalId);
+    }
+  };
+}
+
+const myClock = new Clock("clock");
+document.getElementById("start").addEventListener("click", myClock.start);
+document.getElementById("stop").addEventListener("click", myClock.stop);</code></pre>
+        </div>
+
+        <!-- Живий інтерактивний годинник прямо на сторінці -->
+        <div class="conversion-result" style="text-align: center">
+          <div
+            id="live-clock-display"
+            style="
+              font-size: 2rem;
+              font-weight: bold;
+              font-family: monospace;
+              letter-spacing: 2px;
+              margin-bottom: 12px;
+              color: #1e3a8a;
+            "
+          >
+            00:00:00
+          </div>
+          <button id="clock-start-btn" style="background-color: #15803d">
+            ▶ Start
+          </button>
+          <button id="clock-stop-btn" style="background-color: #dc2626">
+            ⏹ Stop
+          </button>
+        </div>
+      </section>
+      <!-- Секція 3: Event Loop (Цикл подій) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>3. Event Loop (Цикл подій) — як JS керує чергою задач</h2>
+          </div>
+        </div>
+
+        <p>
+          Щоб однопоточний JavaScript не зависав під час таймерів чи запитів до
+          сервера, браузер використовує архітектуру із 4 компонентів:
+          <strong>Heap</strong>, <strong>Call Stack</strong>,
+          <strong>Web APIs</strong> та <strong>Callback Queue</strong>, якими
+          керує нескінченний цикл <strong>Event Loop</strong>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час роботи Event Loop?</strong
+          >
+          <p>
+            Коли виконується код зі змішаними синхронними та асинхронними
+            командами, рушій проходить 4 обов'язкові етапи:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Синхронний стек <code>Call Stack</code>):</b> усі
+              звичайні команди (<code>console.log</code>, виклики функцій)
+              потрапляють у стек викликів за принципом LIFO (останнім зайшов —
+              першим вийшов) і виконуються миттєво.
+            </li>
+            <li>
+              <b>Крок 2 (Передача в <code>Web APIs</code>):</b> щойно стек
+              бачить асинхронну команду (<code>setTimeout</code>,
+              <code>setInterval</code>, <code>fetch</code>, обробник кліку), він
+              не чекає її завершення, а передає у фоновий модуль браузера
+              <code>Web APIs</code> і знімає її зі стека.
+            </li>
+            <li>
+              <b>Крок 3 (Потрапляння в чергу <code>Callback Queue</code>):</b>
+              коли таймер у <code>Web APIs</code> завершує відлік (навіть якщо
+              затримка <code>0 мс</code>!), його функція-колбек не вривається в
+              стек силоміць, а стає в кінець черги <code>Callback Queue</code>.
+            </li>
+            <li>
+              <b>Крок 4 (Головне правило <code>Event Loop</code>):</b> цикл
+              подій постійно перевіряє:
+              <i>«Чи порожній зараз <code>Call Stack</code>?»</i>. Тільки коли
+              весь синхронний код до останнього рядка завершився і стек став
+              порожнім, <code>Event Loop</code> бере перший колбек із черги і
+              переносить його в <code>Call Stack</code> для виконання.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна схема архітектури Event Loop зі слайду -->
+        <h3>3.1. Схема роботи Event Loop у браузері (Діаграма зі слайду)</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Взаємодія рушія JS (Heap + Call Stack) та оточення браузера (Web
+            APIs + Queue)
+          </div>
+          <pre><code>  ┌─────────────────────────────┐         ┌─────────────────────────────────┐
+  │       Рушій JavaScript      │         │       Web APIs (Браузер)        │
+  │  ┌───────────┐ ┌─────────┐  │         │  • DOM (document / onClick)     │
+  │  │   Heap    │ │  Call   │──┼────────▶│  • setTimeout / setInterval     │
+  │  │  (Купа    │ │  Stack  │  │         │  • fetch / XMLHttpRequest       │
+  │  │ пам'яті)  │ │ (Стек)  │  │         └────────────────┬────────────────┘
+  │  └───────────┘ └────▲────┘  │                          │ (коли таймер
+  └─────────────────────┼───────┘                          │  або запит готові)
+                        │                                  ▼
+                 ┌──────┴───────┐                 ┌─────────────────────────┐
+                 │  Event Loop  │◀────────────────│     Callback Queue      │
+                 │ (Цикл подій) │  (переносить,   │ (Черга зворотного      │
+                 └──────────────┘   коли Stack    │  виклику)               │
+                                    порожній!)    └─────────────────────────┘</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця компонентів -->
+        <h3>3.2. За що відповідає кожен компонент?</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Компонент</th>
+              <th>Що це таке</th>
+              <th>Роль у виконанні коду</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Heap</code> (Купа)</td>
+              <td>Велика неструктурована область оперативної пам'яті</td>
+              <td>Тут зберігаються всі створені об'єкти, масиви та функції</td>
+            </tr>
+            <tr>
+              <td><code>Call Stack</code> (Стек викликів)</td>
+              <td>Стопка поточних завдань (LIFO)</td>
+              <td>
+                Виконує синхронний код рядок за рядком (лише 1 задача в один
+                момент)
+              </td>
+            </tr>
+            <tr>
+              <td><code>Web APIs</code></td>
+              <td>Інструменти, вбудовані в браузер (поза ядром JS)</td>
+              <td>
+                Відраховують таймери, слухають кліки, завантажують дані з мережі
+              </td>
+            </tr>
+            <tr>
+              <td><code>Callback Queue</code></td>
+              <td>Черга готових до запуску функцій (FIFO)</td>
+              <td>
+                Зберігає колбеки від <code>Web APIs</code>, які чекають
+                звільнення стека
+              </td>
+            </tr>
+            <tr>
+              <td><code>Event Loop</code></td>
+              <td>Нескінченний цикл-координатор</td>
+              <td>
+                Чекає, поки <code>Call Stack</code> спорожніє, і перекидає в
+                нього задачі з черги
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 3: Три приклади зі слайдів -->
+        <h3>
+          3.3. Три класичні приклади зі слайдів: у якому порядку виведеться
+          консоль?
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклади 1, 2 та 3 зі слайдів (синхронний код проти setTimeout)
+          </div>
+          <pre><code>// ПРИКЛАД 1: Суто синхронний код (усе йде по черзі через Call Stack)
+console.log("Start");
+console.log(1);
+console.log(2);
+console.log(3);
+console.log("End");
+// Результат: Start → 1 → 2 → 3 → End
+
+
+// ПРИКЛАД 2: Синхронний код + setTimeout(..., 2000)
+console.log("Start");
+
+setTimeout(function () {
+  console.log("setTimeout");
+}, 2000);
+
+console.log("End");
+// Результат: Start → End → (через 2 сек) setTimeout
+
+
+// ПРИКЛАД 3: Вкладена функція test() із затримкою 5000 мс (навіть при 0 мс порядок той самий!)
+console.log("Start 0 LVL");
+
+function test() {
+  console.log("Start");
+  setTimeout(function () {
+    console.log("setTimeout");
+  }, 5000);
+  console.log("End");
+}
+
+test();
+console.log("End 0 LVL");
+// Результат: Start 0 LVL → Start → End → End 0 LVL → (останнім!) setTimeout</code></pre>
+        </div>
+
+        <!-- Інтерактивний візуалізатор Event Loop з окремою кнопкою на КОЖЕН приклад -->
+        <h3>
+          3.4. Живий симулятор Event Loop: натисніть кожну кнопку та дивіться,
+          що за чим іде
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 14px;
+            "
+          >
+            <button id="el-btn-1">1. Запустити Приклад 1 (Синхронний)</button>
+            <button id="el-btn-2" style="background-color: #2563eb">
+              2. Запустити Приклад 2 (setTimeout 2с)
+            </button>
+            <button id="el-btn-3" style="background-color: #15803d">
+              3. Запустити Приклад 3 (Функція test + 2с)
+            </button>
+          </div>
+
+          <!-- Табло 3 зон Event Loop у реальному часі -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div
+              style="
+                border: 2px solid #dc2626;
+                background: #fef2f2;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #991b1b"
+                >1. Call Stack (Стек зараз):</strong
+              >
+              <div
+                id="el-vis-stack"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  min-height: 44px;
+                  white-space: pre-line;
+                "
+              >
+                (порожній)
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #d97706;
+                background: #fffbeb;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #92400e"
+                >2. Web APIs &amp; Queue (Черга):</strong
+              >
+              <div
+                id="el-vis-queue"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  min-height: 44px;
+                  white-space: pre-line;
+                "
+              >
+                (порожньо)
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #16a34a;
+                background: #f0fdf4;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #166534"
+                >3. Console (Вивід по порядку):</strong
+              >
+              <div
+                id="el-vis-console"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  min-height: 44px;
+                  white-space: pre-line;
+                "
+              >
+                Натисніть будь-яку кнопку вище...
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="el-vis-explain"
+            style="font-weight: bold; color: #1e3a8a"
+          ></div>
+        </div>
+        <!-- Підрозділ 3.4: Покроковий візуалізатор Event Loop для чайників -->
+        <h3>3.4. Візуалізатор для чайників: керуй кроками сам!</h3>
+        <p>
+          Обери один із трьох прикладів, а потім тисни
+          <strong>«Наступний крок ⏭»</strong> у зручному для себе темпі —
+          жовтий маркер покаже активний рядок коду, а три віконця нижче пояснять
+          усе людською мовою.
+        </p>
+
+        <div class="conversion-result">
+          <!-- Кнопки вибору прикладу -->
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="el-pick-1">Приклад 1: Без таймерів</button>
+            <button id="el-pick-2" style="background-color: #2563eb">
+              Приклад 2: Із setTimeout
+            </button>
+            <button id="el-pick-3" style="background-color: #15803d">
+              Приклад 3: Функція test()
+            </button>
+          </div>
+
+          <!-- Поле коду з підсвіткою активного рядка -->
+          <div
+            id="el-code-viewer"
+            style="
+              background: #1e293b;
+              color: #f8fafc;
+              padding: 12px;
+              border-radius: 6px;
+              font-family: monospace;
+              line-height: 1.6;
+              margin-bottom: 12px;
+            "
+          ></div>
+
+          <!-- Кнопка ручного кроку -->
+          <div style="margin-bottom: 14px">
+            <button
+              id="el-next-step-btn"
+              style="
+                background-color: #d97706;
+                font-size: 1rem;
+                padding: 10px 18px;
+              "
+            >
+              ▶ Зробити 1 крок вперед
+            </button>
+            <span
+              id="el-step-counter"
+              style="margin-left: 10px; font-weight: bold"
+              >Крок 0</span
+            >
+          </div>
+
+          <!-- 3 зрозумілі зони "Кухні баристи" -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div
+              style="
+                border: 2px solid #dc2626;
+                background: #fef2f2;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #991b1b"
+                >1. Стіл баристи (Call Stack)</strong
+              >
+              <div style="font-size: 0.85em; color: #7f1d1d">
+                Що JS робить прямо зараз:
+              </div>
+              <div
+                id="el-box-stack"
+                style="margin-top: 6px; font-weight: bold; min-height: 40px"
+              >
+                Стіл порожній
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #d97706;
+                background: #fffbeb;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #92400e"
+                >2. Помічник і Черга (Web APIs)</strong
+              >
+              <div style="font-size: 0.85em; color: #78350f">
+                Хто чекає таймер або в черзі:
+              </div>
+              <div
+                id="el-box-queue"
+                style="margin-top: 6px; font-weight: bold; min-height: 40px"
+              >
+                Нікого немає
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #16a34a;
+                background: #f0fdf4;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <strong style="color: #166534"
+                >3. Екран консолі (Результат)</strong
+              >
+              <div style="font-size: 0.85em; color: #14532d">
+                Що з'явилося на екрані:
+              </div>
+              <div
+                id="el-box-console"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-weight: bold;
+                  min-height: 40px;
+                  white-space: pre-line;
+                "
+              >
+                (поки порожньо)
+              </div>
+            </div>
+          </div>
+
+          <!-- Людське пояснення поточного кроку -->
+          <div
+            id="el-human-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: 500;
+              color: #1e3a8a;
+            "
+          >
+            Обери приклад вище і натисни «Зробити 1 крок вперед»!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: Callback та Callback Hell -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>4. Callback (зворотний виклик) та Callback Hell</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Callback (колбек)</strong> — це функція, яку передають в іншу
+          функцію як звичайний аргумент, щоб викликати її пізніше, після
+          завершення певної дії. Коли таких вкладених колбеків стає занадто
+          багато, виникає проблема
+          <strong>Callback Hell («Ад колбеків»)</strong>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом при передачі функції-колбека?</strong
+          >
+          <p>
+            У JavaScript функції є «громадянами першого класу» (звичайними
+            об'єктами), тому їх можна класти у змінні та передавати як
+            параметри:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Передача посилання без дужок):</b> коли ви пишете
+              <code>processUserInput(greeting)</code>, ви передаєте саму функцію
+              як рецепт, <b>не запускаючи її одразу</b> (круглі дужки
+              <code>()</code> не ставляться).
+            </li>
+            <li>
+              <b>Крок 2 (Виклик усередині головної функції):</b> усередині
+              <code>processUserInput(callback)</code> параметр
+              <code>callback</code> отримує посилання на <code>greeting</code>.
+              Коли користувач ввів ім'я, рядок
+              <code>callback(name)</code> запускає передану функцію.
+            </li>
+            <li>
+              <b>Крок 3 (Чому з'являється «піраміда смерті»):</b> якщо 4
+              асинхронні операції залежать одна від одної, кожну наступну
+              доводиться писати всередині колбека попередньої — код зсувається
+              вправо і стає важким для читання та обробки помилок.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Приклад коду зі слайду -->
+        <h3>4.1. Приклади коду: функції greeting / goodbye та «Ад колбеків»</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: передача callback та структура Callback Hell (зі
+            слайдів)
+          </div>
+          <pre><code>// 1. CALLBACK НА ПРАКТИЦІ: одна функція прийому даних + різні реакції
+function greeting(name) {
+  alert("Hello " + name);
+}
+
+function goodbye(name) {
+  alert("Bye " + name);
+}
+
+function processUserInput(callback) {
+  let name = prompt("Please enter your name.");
+  callback(name); // Викликаємо ту функцію, яку нам передали!
+}
+
+processUserInput(greeting); // або: processUserInput((params) =&gt; greeting(params));
+processUserInput(goodbye);  // або: processUserInput((params) =&gt; goodbye(params));
+
+
+// 2. CALLBACK HELL ("Ад колбеків" — піраміда вкладеності):
+getData((data) =&gt; {
+  processData(data, (processedData) =&gt; {
+    updateUI(processedData, () =&gt; {
+      logAction("UI updated", () =&gt; {
+        // Кожен наступний крок засунутий усередину попереднього...
+      });
+    });
+  });
+});</code></pre>
+        </div>
+
+        <!-- Інтерактивна пісочниця для Callback -->
+        <div class="conversion-result">
+          <strong
+            >Жива перевірка Callback (введіть ім'я та оберіть
+            функцію-колбек):</strong
+          ><br />
+          <input
+            type="text"
+            id="cb-user-name"
+            placeholder="Введіть ваше ім'я..."
+            style="
+              padding: 6px 10px;
+              margin-top: 8px;
+              border: 1px solid #ccc;
+              border-radius: 4px;
+            "
+          />
+          <button id="cb-btn-greet" style="background-color: #15803d">
+            Викликати з greeting()
+          </button>
+          <button id="cb-btn-bye" style="background-color: #2563eb">
+            Викликати з goodbye()
+          </button>
+          <div
+            id="callback-demo-log"
+            style="margin-top: 8px; font-weight: bold; color: #1e3a8a"
+          ></div>
+        </div>
+        <!-- Підрозділ 4.2: Візуалізатор Callback та Callback Hell для чайників -->
+        <h3>
+          4.2. Візуалізатор для чайників: як працює Callback та «Ад колбеків»
+        </h3>
+        <div class="conversion-result">
+          <!-- ЧАСТИНА А: Як працює звичайний Callback -->
+          <strong
+            >Тест А: Посилка з інструкцією
+            (<code>processUserInput(callback)</code>)</strong
+          >
+          <div style="margin: 8px 0 12px 0">
+            <input
+              type="text"
+              id="vis-cb-name"
+              placeholder="Введи ім'я (напр. Антон)..."
+              style="
+                padding: 8px 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+              "
+            />
+            <button id="vis-cb-greet" style="background-color: #15803d">
+              👋 Передати greeting()
+            </button>
+            <button id="vis-cb-bye" style="background-color: #2563eb">
+              🚪 Передати goodbye()
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="cb-step-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <strong>1️⃣ Збір даних</strong>
+              <div style="font-size: 0.88em; margin-top: 4px">
+                <code>processUserInput()</code> отримала твоє ім'я.
+              </div>
+            </div>
+            <div
+              id="cb-step-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <strong>2️⃣ Виклик колбека</strong>
+              <div style="font-size: 0.88em; margin-top: 4px">
+                Запускає передану функцію <code>callback(name)</code>!
+              </div>
+            </div>
+            <div
+              id="cb-step-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <strong>3️⃣ Результат на екрані</strong>
+              <div
+                id="cb-step-3-text"
+                style="font-size: 0.95em; font-weight: bold; margin-top: 4px"
+              >
+                Очікування...
+              </div>
+            </div>
+          </div>
+
+          <hr
+            style="border: 0; border-top: 1px solid #cbd5e1; margin: 16px 0"
+          />
+
+          <!-- ЧАСТИНА Б: Візуалізація Callback Hell ("Піраміда смерті") -->
+          <strong
+            >Тест Б: «Ад колбеків» (Callback Hell) — дивись, як код росте
+            сходинками вправо:</strong
+          ><br />
+          <button
+            id="vis-hell-btn"
+            style="margin: 8px 0 12px 0; background-color: #8c3b3b"
+          >
+            🔥 Запустити ланцюжок Callback Hell (4 рівні)
+          </button>
+
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 6px;
+              font-family: monospace;
+            "
+          >
+            <div
+              id="hell-lvl-1"
+              style="
+                margin-left: 0px;
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 8px 12px;
+                border-radius: 6px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              1️⃣ <strong>getData((data) =&gt; {</strong>
+              <span>— Отримуємо сирі дані з сервера...</span>
+            </div>
+            <div
+              id="hell-lvl-2"
+              style="
+                margin-left: 24px;
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 8px 12px;
+                border-radius: 6px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              2️⃣ <strong>processData(data, (processed) =&gt; {</strong>
+              <span>— Обробляємо їх...</span>
+            </div>
+            <div
+              id="hell-lvl-3"
+              style="
+                margin-left: 48px;
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 8px 12px;
+                border-radius: 6px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              3️⃣ <strong>updateUI(processed, () =&gt; {</strong>
+              <span>— Малюємо на сторінці...</span>
+            </div>
+            <div
+              id="hell-lvl-4"
+              style="
+                margin-left: 72px;
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 8px 12px;
+                border-radius: 6px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              4️⃣ <strong>logAction("UI updated")</strong>
+              <span
+                >— Записуємо в лог (піраміда закривається
+                <code>});});});</code>)</span
+              >
+            </div>
+          </div>
+
+          <div
+            id="vis-cb-explain"
+            style="
+              margin-top: 12px;
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Спробуй обидва тести вище, щоб побачити різницю!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Promise (Обіцянки) та функція-виконавець executor -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>5. Promise (Обіцянки) — 3 стани та функція executor</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>Promise</code></strong> (обіцянка) — це спеціальний
+          об'єкт у JavaScript, який зручно організовує асинхронний код і рятує
+          від «Аду колбеків». Він містить власний внутрішній стан: спочатку
+          <strong><code>pending</code></strong> (очікування), а потім переходить
+          в один із двох фінальних станів —
+          <strong><code>fulfilled</code></strong> (успіх) або
+          <strong><code>rejected</code></strong> (помилка).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом при створенні new Promise(...)?</strong
+          >
+          <p>
+            Багато новачків думають, що код усередині <code>new Promise</code>
+            відкладається на потім, але насправді все працює так:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Миттєвий синхронний запуск <code>executor</code>):</b>
+              функція <code>function(resolve, reject)</code>, передана в
+              <code>new Promise(...)</code>, називається
+              <b>виконавцем (executor)</b>. Рушій запускає її
+              <b>одразу ж і синхронно</b> в момент створення промісу!
+            </li>
+            <li>
+              <b>Крок 2 (Початковий стан <code>pending</code>):</b> поки
+              всередині виконавця не викликано ні <code>resolve</code>, ні
+              <code>reject</code>, об'єкт має стан
+              <code>state: "pending"</code> та результат
+              <code>result: undefined</code>.
+            </li>
+            <li>
+              <b>Крок 3 (Незворотна зміна стану):</b> щойно викликається
+              <code>resolve(value)</code>, проміс назавжди переходить у стан
+              <code>fulfilled</code> із результатом <code>value</code>. Якщо
+              викликається <code>reject(error)</code> — назавжди переходить у
+              <code>rejected</code> із помилкою. Усі повторні виклики
+              <code>resolve</code> чи <code>reject</code> усередині цього
+              промісу просто ігноруються!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна діаграма 3 станів Promise зі слайду -->
+        <h3>5.1. Життєвий цикл Promise: 3 стани (Діаграма зі слайду)</h3>
+        <div class="code-example">
+          <div class="code-title">Діаграма переходів станів Promise</div>
+          <pre><code>                                      ┌───────────────────────────────┐
+                                      │    state: "fulfilled"         │
+                         resolve(val) │    result: value              │
+                        ┌────────────▶│    (Виконано успішно!)        │
+                        │             └───────────────────────────────┘
+  ┌─────────────────────┴─┐
+  │  new Promise(...)     │
+  │  state: "pending"     │
+  │  result: undefined    │
+  │  (Очікування...)      │
+  └─────────────────────┬─┘
+                        │             ┌───────────────────────────────┐
+                        │ reject(err) │    state: "rejected"          │
+                        └────────────▶│    result: error              │
+                                      │    (Виконано з помилкою!)      │
+                                      └───────────────────────────────┘</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця станів та методів -->
+        <h3>5.2. Стани Promise та базові обробники результату</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Стан / Колбек</th>
+              <th>Що означає</th>
+              <th>Як отримати результат у коді</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>pending</code></td>
+              <td>Початковий стан: операція ще триває (очікування)</td>
+              <td>
+                <code>console.log(promise) // Promise {&lt;pending&gt;}</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>fulfilled</code> (<code>resolve(value)</code>)</td>
+              <td>
+                Операція завершилася успішно з результатом <code>value</code>
+              </td>
+              <td>
+                Перший аргумент <code>promise.then(result =&gt; ...)</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>rejected</code> (<code>reject(error)</code>)</td>
+              <td>Операція впала з помилкою <code>error</code></td>
+              <td>
+                Другий аргумент
+                <code>promise.then(null, err =&gt; ...)</code> або
+                <code>.catch(err =&gt; ...)</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 3: Приклади коду зі слайдів -->
+        <h3>
+          5.3. Приклади коду: створення Promise, resolve('Done') та reject(new
+          Error('ups!!'))
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: успішне виконання та помилка через 2 секунди (зі
+            слайдів)
+          </div>
+          <pre><code>// 1. Виконавець (executor) запускається ОДРАЗУ при створенні:
+let instantPromise = new Promise(function (resolve, reject) {
+  console.log("test"); // Виведеться миттєво!
+});
+console.log(instantPromise); // Promise {&lt;pending&gt;} (бо ні resolve, ні reject не викликали)
+
+
+// 2. УСПІШНИЙ PROMISE (resolve через 2 секунди):
+let successPromise = new Promise(function (resolve, reject) {
+  setTimeout(() =&gt; {
+    resolve("Done"); // Переводимо проміс у стан fulfilled
+  }, 2000);
+});
+
+successPromise.then(
+  (result) =&gt; console.log(result) // Через 2 сек виведе: "Done"
+);
+
+
+// 3. PROMISE ІЗ ПОМИЛКОЮ (reject через 2 секунди):
+let errorPromise = new Promise(function (resolve, reject) {
+  setTimeout(() =&gt; {
+    reject(new Error("ups!!")); // Переводимо проміс у стан rejected
+  }, 2000);
+});
+
+errorPromise.then(
+  (result) =&gt; console.log(result),    // Не спрацює, бо була помилка
+  (error) =&gt; console.error(error)     // Через 2 сек виведе: Error: ups!!
+);</code></pre>
+        </div>
+
+        <!-- Інтерактивна пісочниця: Живий тест Promise (resolve та reject) -->
+        <h3>
+          5.4. Жива перевірка Promise: запустіть успішний сценарій або сценарій
+          із помилкою
+        </h3>
+        <div class="conversion-result">
+          <button id="promise-btn-resolve" style="background-color: #15803d">
+            ✅ Запустити Promise з resolve("Done") (2 сек)
+          </button>
+          <button id="promise-btn-reject" style="background-color: #dc2626">
+            ❌ Запустити Promise з reject(Error("ups!!")) (2 сек)
+          </button>
+          <div
+            id="promise-demo-log"
+            style="
+              margin-top: 10px;
+              font-weight: bold;
+              white-space: pre-line;
+              color: #1e3a8a;
+            "
+          >
+            Натисніть кнопку вище, щоб побачити перехід стану pending →
+            fulfilled / rejected!
+          </div>
+        </div>
+        <!-- Підрозділ 5.4: Візуалізатор Promise для чайників ("Замовлення в кафе") -->
+        <h3>
+          5.4. Візуалізатор для чайників: як працює Promise у реальному часі
+        </h3>
+        <p>
+          Уяви, що ти замовив каву в кафе. Натисни одну з кнопок нижче і
+          спостерігай, як твій «чек» (<code>Promise</code>) змінює свій колір і
+          стан через 2 секунди:
+        </p>
+
+        <div class="conversion-result">
+          <!-- Кнопки запуску -->
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin-bottom: 14px;
+            "
+          >
+            <button
+              id="vis-promise-ok"
+              style="
+                background-color: #15803d;
+                font-size: 1rem;
+                padding: 10px 16px;
+              "
+            >
+              ☕ Замовити каву (Успіх → resolve)
+            </button>
+            <button
+              id="vis-promise-fail"
+              style="
+                background-color: #dc2626;
+                font-size: 1rem;
+                padding: 10px 16px;
+              "
+            >
+              🚫 Замовити каву (Немає молока → reject)
+            </button>
+          </div>
+
+          <!-- 3 візуальні картки станів Promise -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 10px;
+              margin-bottom: 14px;
+            "
+          >
+            <!-- Картка 1: PENDING -->
+            <div
+              id="card-state-pending"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 1.4rem">🟡 <strong>PENDING</strong></div>
+              <div style="font-weight: bold; margin-top: 4px">
+                Стан: Очікування
+              </div>
+              <div style="font-size: 0.9em; margin-top: 4px">
+                Тобі видали чек. Бариста готує каву (2 сек)...
+              </div>
+            </div>
+
+            <!-- Картка 2: FULFILLED -->
+            <div
+              id="card-state-fulfilled"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 1.4rem">🟢 <strong>FULFILLED</strong></div>
+              <div style="font-weight: bold; margin-top: 4px">
+                Стан: Виконано (resolve)
+              </div>
+              <div style="font-size: 0.9em; margin-top: 4px">
+                Кава готова! Спрацював перший блок <code>.then()</code>.
+              </div>
+            </div>
+
+            <!-- Картка 3: REJECTED -->
+            <div
+              id="card-state-rejected"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.5;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 1.4rem">🔴 <strong>REJECTED</strong></div>
+              <div style="font-weight: bold; margin-top: 4px">
+                Стан: Помилка (reject)
+              </div>
+              <div style="font-size: 0.9em; margin-top: 4px">
+                Сталася помилка! Спрацював блок обробки помилки.
+              </div>
+            </div>
+          </div>
+
+          <!-- Пояснення людською мовою -->
+          <div
+            id="vis-promise-message"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Натисни кнопку вище, щоб зробити замовлення і побачити магію
+            Promise!
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      // Візуальний годинник Clock зі слайду
+      function Clock(targetElementId, badgeElementId) {
+        const element = document.getElementById(targetElementId);
+        const badge = document.getElementById(badgeElementId);
+        let isRunning = false;
+        let intervalId;
+
+        function updateClock() {
+          if (isRunning) {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, "0");
+            const minutes = now.getMinutes().toString().padStart(2, "0");
+            const seconds = now.getSeconds().toString().padStart(2, "0");
+            element.textContent = `${hours}:${minutes}:${seconds}`;
+          }
+        }
+
+        this.start = function () {
+          if (!isRunning) {
+            isRunning = true;
+            updateClock();
+            intervalId = setInterval(updateClock, 1000);
+
+            element.style.borderColor = "#16a34a";
+            element.style.backgroundColor = "#f0fdf4";
+            badge.style.backgroundColor = "#dcfce7";
+            badge.style.color = "#166534";
+            badge.textContent = "🟢 Годинник іде (isRunning = true)";
+          }
+        };
+
+        this.stop = function () {
+          if (isRunning) {
+            isRunning = false;
+            clearInterval(intervalId);
+
+            element.style.borderColor = "#dc2626";
+            element.style.backgroundColor = "#fef2f2";
+            badge.style.backgroundColor = "#fee2e2";
+            badge.style.color = "#991b1b";
+            badge.textContent = "🔴 Годинник зупинено (isRunning = false)";
+          }
+        };
+      }
+
+      const myClock = new Clock("live-clock-display", "clock-status-badge");
+      document
+        .getElementById("clock-start-btn")
+        .addEventListener("click", myClock.start);
+      document
+        .getElementById("clock-stop-btn")
+        .addEventListener("click", myClock.stop);
+
+      // =========================================================================
+      // 2. Візуалізатор таймерів для чайників (setTimeout та setInterval)
+      // =========================================================================
+      const timeoutCard = document.getElementById("vis-timeout-card");
+      const timeoutBar = document.getElementById("vis-timeout-bar");
+      const timeoutStatus = document.getElementById("vis-timeout-status");
+      let singleTimerId = null;
+      let barAnimId = null;
+
+      // Кнопка 1: Запуск setTimeout (2 секунди з живою шкалою)
+      document
+        .getElementById("demo-timeout-start")
+        ?.addEventListener("click", () => {
+          clearTimeout(singleTimerId);
+          clearInterval(barAnimId);
+
+          timeoutCard.style.borderColor = "#eab308";
+          timeoutCard.style.backgroundColor = "#fef9c3";
+          timeoutBar.style.backgroundColor = "#eab308";
+          timeoutBar.style.width = "0%";
+
+          let progress = 0;
+          barAnimId = setInterval(() => {
+            progress += 5;
+            timeoutBar.style.width = Math.min(progress, 100) + "%";
+          }, 100);
+
+          singleTimerId = setTimeout(() => {
+            clearInterval(barAnimId);
+            timeoutBar.style.width = "100%";
+            timeoutBar.style.backgroundColor = "#16a34a";
+            timeoutCard.style.borderColor = "#16a34a";
+            timeoutCard.style.backgroundColor = "#dcfce7";
+            timeoutStatus.style.color = "#166534";
+            timeoutStatus.textContent =
+              '🟢 ДЗИНЬ! Через 2 сек виконалось: "світ: Привіт"';
+            singleTimerId = null;
+          }, 2000);
+
+          timeoutStatus.style.color = "#854d0e";
+          timeoutStatus.textContent = `🟡 Тікає (timerId = ${singleTimerId})... Встигни натиснути «Скасувати»!`;
+        });
+
+      // Кнопка 2: Скасування через clearTimeout
+      document
+        .getElementById("demo-timeout-cancel")
+        ?.addEventListener("click", () => {
+          if (singleTimerId !== null) {
+            clearTimeout(singleTimerId);
+            clearInterval(barAnimId);
+            timeoutCard.style.borderColor = "#dc2626";
+            timeoutCard.style.backgroundColor = "#fee2e2";
+            timeoutBar.style.backgroundColor = "#dc2626";
+            timeoutStatus.style.color = "#991b1b";
+            timeoutStatus.textContent = `🛑 Скасовано (clearTimeout(${singleTimerId}))! Будильник не продзвенить.`;
+            singleTimerId = null;
+          } else {
+            timeoutStatus.textContent =
+              "⚠️ Немає активного таймера — спочатку натисни «Завести на 2 сек».";
+          }
+        });
+
+      // Кнопка 3 та 4: Повторюваний setInterval та зупинка clearInterval
+      const intervalCard = document.getElementById("vis-interval-card");
+      const intervalDot = document.getElementById("vis-interval-dot");
+      const intervalCounter = document.getElementById("vis-interval-counter");
+      const intervalStatus = document.getElementById("vis-interval-status");
+      let repeatIntervalId = null;
+      let repeatCount = 0;
+
+      document
+        .getElementById("demo-interval-start")
+        ?.addEventListener("click", () => {
+          if (repeatIntervalId !== null) return;
+          repeatCount = 0;
+
+          intervalCard.style.borderColor = "#16a34a";
+          intervalCard.style.backgroundColor = "#dcfce7";
+          intervalDot.textContent = "🟢";
+          intervalCounter.textContent = "Ударів: 0";
+          intervalStatus.style.color = "#166534";
+
+          repeatIntervalId = setInterval(() => {
+            repeatCount++;
+            intervalDot.textContent = repeatCount % 2 === 1 ? "💚" : "🟢";
+            intervalCounter.textContent = `Ударів: ${repeatCount} → "Привіт світ!"`;
+            intervalStatus.textContent = `🔄 Працює кожну 1с (intervalId = ${repeatIntervalId})`;
+          }, 1000);
+
+          intervalStatus.textContent = `🔄 Запущено (intervalId = ${repeatIntervalId})... Чекаємо 1-й удар!`;
+        });
+
+      document
+        .getElementById("demo-interval-stop")
+        ?.addEventListener("click", () => {
+          if (repeatIntervalId !== null) {
+            clearInterval(repeatIntervalId);
+            intervalCard.style.borderColor = "#dc2626";
+            intervalCard.style.backgroundColor = "#fee2e2";
+            intervalDot.textContent = "🔴";
+            intervalStatus.style.color = "#991b1b";
+            intervalStatus.textContent = `⏹ Зупинено через clearInterval(${repeatIntervalId}) на ударі #${repeatCount}!`;
+            repeatIntervalId = null;
+          } else {
+            intervalStatus.textContent = "⚠️ Метроном зараз не запущений.";
+          }
+        });
+
+      // 3. Покроковий симулятор Event Loop для кожного з 3 прикладів зі слайдів
+      const elStackBox = document.getElementById("el-vis-stack");
+      const elQueueBox = document.getElementById("el-vis-queue");
+      const elConsoleBox = document.getElementById("el-vis-console");
+      const elExplainBox = document.getElementById("el-vis-explain");
+      let activeSimTimers = [];
+
+      function resetEventLoopSimulator() {
+        activeSimTimers.forEach((id) => clearTimeout(id));
+        activeSimTimers = [];
+        elStackBox.textContent = "(порожній)";
+        elQueueBox.textContent = "(порожньо)";
+        elConsoleBox.textContent = "";
+        elExplainBox.textContent = "";
+      }
+
+      // КНОПКА 1: Суто синхронний код (Start -> 1 -> 2 -> 3 -> End)
+      document.getElementById("el-btn-1").addEventListener("click", () => {
+        resetEventLoopSimulator();
+        const steps = [
+          {
+            t: 0,
+            stack: "console.log('Start')",
+            queue: "(порожньо)",
+            log: "1) Start",
+            note: "Крок 1: 'Start' зайшов у Call Stack і одразу вивівся.",
+          },
+          {
+            t: 500,
+            stack: "console.log(1)",
+            queue: "(порожньо)",
+            log: "2) 1",
+            note: "Крок 2: '1' зайшов у Call Stack і вивівся.",
+          },
+          {
+            t: 1000,
+            stack: "console.log(2)",
+            queue: "(порожньо)",
+            log: "3) 2",
+            note: "Крок 3: '2' зайшов у Call Stack і вивівся.",
+          },
+          {
+            t: 1500,
+            stack: "console.log(3)",
+            queue: "(порожньо)",
+            log: "4) 3",
+            note: "Крок 4: '3' зайшов у Call Stack і вивівся.",
+          },
+          {
+            t: 2000,
+            stack: "console.log('End')",
+            queue: "(порожньо)",
+            log: "5) End",
+            note: "Крок 5: 'End' вивівся.",
+          },
+          {
+            t: 2500,
+            stack: "(порожній)",
+            queue: "(порожньо)",
+            log: null,
+            note: "✅ Готово! Весь код був синхронним, Web APIs та черга взагалі не знадобилися.",
+          },
+        ];
+
+        steps.forEach((s) => {
+          const id = setTimeout(() => {
+            elStackBox.textContent = s.stack;
+            elQueueBox.textContent = s.queue;
+            if (s.log) elConsoleBox.textContent += s.log + "\n";
+            elExplainBox.textContent = s.note;
+          }, s.t);
+          activeSimTimers.push(id);
+        });
+      });
+
+      // КНОПКА 2: Синхронний код + setTimeout(..., 2000)
+      document.getElementById("el-btn-2").addEventListener("click", () => {
+        resetEventLoopSimulator();
+        const steps = [
+          {
+            t: 0,
+            stack: "console.log('Start')",
+            queue: "(порожньо)",
+            log: "1) Start",
+            note: "Крок 1: Синхронний 'Start' виконується одразу в Call Stack.",
+          },
+          {
+            t: 700,
+            stack: "setTimeout(cb, 2000)",
+            queue: "⏳ Web APIs: таймер 2с...",
+            log: null,
+            note: "Крок 2: setTimeout віддав колбек у Web APIs і пішов зі стека (не блокує код!).",
+          },
+          {
+            t: 1400,
+            stack: "console.log('End')",
+            queue: "⏳ Web APIs: таймер ще цокає...",
+            log: "2) End",
+            note: "Крок 3: Синхронний 'End' вивівся РАНІШЕ за таймер!",
+          },
+          {
+            t: 2000,
+            stack: "(порожній — чекаємо)",
+            queue: "📥 Callback Queue: [cb]",
+            log: null,
+            note: "Крок 4: Таймер доцокав! Колбек перейшов у Callback Queue, а Event Loop бачить порожній стек.",
+          },
+          {
+            t: 2600,
+            stack: "cb() → console.log('setTimeout')",
+            queue: "(порожньо)",
+            log: "3) setTimeout",
+            note: "Крок 5: Event Loop переніс колбек у Call Stack і виконав його!",
+          },
+          {
+            t: 3200,
+            stack: "(порожній)",
+            queue: "(порожньо)",
+            log: null,
+            note: "✅ Готово! Порядок: Start → End → setTimeout.",
+          },
+        ];
+
+        steps.forEach((s) => {
+          const id = setTimeout(() => {
+            elStackBox.textContent = s.stack;
+            elQueueBox.textContent = s.queue;
+            if (s.log) elConsoleBox.textContent += s.log + "\n";
+            elExplainBox.textContent = s.note;
+          }, s.t);
+          activeSimTimers.push(id);
+        });
+      });
+
+      // КНОПКА 3: Вкладена функція test() із setTimeout
+      document.getElementById("el-btn-3").addEventListener("click", () => {
+        resetEventLoopSimulator();
+        const steps = [
+          {
+            t: 0,
+            stack: "console.log('Start 0 LVL')",
+            queue: "(порожньо)",
+            log: "1) Start 0 LVL",
+            note: "Крок 1: Зовнішній синхронний 'Start 0 LVL' виконався.",
+          },
+          {
+            t: 700,
+            stack: "test()\n └─ console.log('Start')",
+            queue: "(порожньо)",
+            log: "2) Start",
+            note: "Крок 2: Зайшли у функцію test(), виконався 'Start'.",
+          },
+          {
+            t: 1400,
+            stack: "test()\n └─ setTimeout(cb, 2000)",
+            queue: "⏳ Web APIs: таймер 2с...",
+            log: null,
+            note: "Крок 3: Таймер усередині test() полетів у Web APIs.",
+          },
+          {
+            t: 2100,
+            stack: "test()\n └─ console.log('End')",
+            queue: "⏳ Web APIs: таймер цокає...",
+            log: "3) End",
+            note: "Крок 4: Завершується функція test() — вивівся 'End'.",
+          },
+          {
+            t: 2800,
+            stack: "console.log('End 0 LVL')",
+            queue: "📥 Callback Queue: [cb]",
+            log: "4) End 0 LVL",
+            note: "Крок 5: Вийшли з test(), виконався зовнішній 'End 0 LVL'. Таймер уже в черзі!",
+          },
+          {
+            t: 3500,
+            stack: "cb() → console.log('setTimeout')",
+            queue: "(порожньо)",
+            log: "5) setTimeout",
+            note: "Крок 6: Тепер Call Stack порожній — Event Loop запустив колбек із черги!",
+          },
+          {
+            t: 4100,
+            stack: "(порожній)",
+            queue: "(порожньо)",
+            log: null,
+            note: "✅ Готово! Порядок: Start 0 LVL → Start → End → End 0 LVL → setTimeout.",
+          },
+        ];
+
+        steps.forEach((s) => {
+          const id = setTimeout(() => {
+            elStackBox.textContent = s.stack;
+            elQueueBox.textContent = s.queue;
+            if (s.log) elConsoleBox.textContent += s.log + "\n";
+            elExplainBox.textContent = s.note;
+          }, s.t);
+          activeSimTimers.push(id);
+        });
+      });
+      // 3. Покроковий візуалізатор Event Loop для чайників (ручне керування кроками)
+      const elScenarios = {
+        1: {
+          lines: [
+            "1. console.log('Start');",
+            "2. console.log(1);",
+            "3. console.log(2);",
+            "4. console.log('End');",
+          ],
+          steps: [
+            {
+              activeLine: 0,
+              stack: "Виконує рядок 1: console.log('Start')",
+              queue: "Порожньо",
+              log: "Start",
+              text: "Бариста (JS) бере перший рядок і одразу друкує 'Start'.",
+            },
+            {
+              activeLine: 1,
+              stack: "Виконує рядок 2: console.log(1)",
+              queue: "Порожньо",
+              log: "1",
+              text: "Рядок 1 завершено. Бариста бере наступний рядок і друкує '1'.",
+            },
+            {
+              activeLine: 2,
+              stack: "Виконує рядок 3: console.log(2)",
+              queue: "Порожньо",
+              log: "2",
+              text: "Рядок 2 завершено. Бариста друкує '2'.",
+            },
+            {
+              activeLine: 3,
+              stack: "Виконує рядок 4: console.log('End')",
+              queue: "Порожньо",
+              log: "End",
+              text: "Бариста друкує останній рядок 'End'.",
+            },
+            {
+              activeLine: -1,
+              stack: "Стіл порожній (роботу закінчено)",
+              queue: "Порожньо",
+              log: null,
+              text: "🎉 Усе! Код був повністю синхронним — усе виконалося строго зверху вниз.",
+            },
+          ],
+        },
+        2: {
+          lines: [
+            "1. console.log('Start');",
+            "2. setTimeout(() => console.log('setTimeout'), 2000);",
+            "3. console.log('End');",
+          ],
+          steps: [
+            {
+              activeLine: 0,
+              stack: "Виконує рядок 1: console.log('Start')",
+              queue: "Порожньо",
+              log: "Start",
+              text: "Звичайна команда — JS миттєво друкує 'Start'.",
+            },
+            {
+              activeLine: 1,
+              stack: "Читає рядок 2: setTimeout(...)",
+              queue: "⏳ Помічник (Web API) засік 2 сек",
+              log: null,
+              text: "JS бачить таймер! Він НЕ чекає 2 секунди, а віддає таймер помічнику (Web API) і одразу йде далі.",
+            },
+            {
+              activeLine: 2,
+              stack: "Виконує рядок 3: console.log('End')",
+              queue: "⏳ Таймер ще цокає у помічника...",
+              log: "End",
+              text: "Поки таймер цокає в стороні, JS уже дійшов до 3-го рядка і надрукував 'End'!",
+            },
+            {
+              activeLine: -1,
+              stack: "Стіл порожній (JS вільний!)",
+              queue: "📥 Таймер готовий! Стоїть у Черзі",
+              log: null,
+              text: "2 секунди минули! Помічник поклав функцію в Чергу. Диспетчер (Event Loop) бачить, що стіл JS вільний, і несе її на стіл.",
+            },
+            {
+              activeLine: 1,
+              stack: "Виконує функцію з таймера!",
+              queue: "Порожньо",
+              log: "setTimeout",
+              text: "🎉 Тільки тепер виконався код усередині setTimeout! Тому 'setTimeout' вивівся ПІСЛЯ 'End'.",
+            },
+          ],
+        },
+        3: {
+          lines: [
+            "1. console.log('Start 0 LVL');",
+            "2. function test() {",
+            "3.   console.log('Start');",
+            "4.   setTimeout(() => console.log('setTimeout'), 5000);",
+            "5.   console.log('End');",
+            "6. }",
+            "7. test();",
+            "8. console.log('End 0 LVL');",
+          ],
+          steps: [
+            {
+              activeLine: 0,
+              stack: "Рядок 1: console.log('Start 0 LVL')",
+              queue: "Порожньо",
+              log: "Start 0 LVL",
+              text: "Починаємо з першого рядка: друкуємо 'Start 0 LVL'.",
+            },
+            {
+              activeLine: 6,
+              stack: "Рядок 7: зайшли всередину test()",
+              queue: "Порожньо",
+              log: null,
+              text: "Рядки 2-6 — це просто опис функції. На рядку 7 ми її викликаємо і заходимо всередину!",
+            },
+            {
+              activeLine: 2,
+              stack: "test() → console.log('Start')",
+              queue: "Порожньо",
+              log: "Start",
+              text: "Усередині test() друкуємо 'Start'.",
+            },
+            {
+              activeLine: 3,
+              stack: "test() → setTimeout(..., 5000)",
+              queue: "⏳ Помічник (Web API) засік 5 сек",
+              log: null,
+              text: "Знову таймер! Віддаємо його помічнику в сторону і НЕ чекаємо 5 секунд.",
+            },
+            {
+              activeLine: 4,
+              stack: "test() → console.log('End')",
+              queue: "⏳ Таймер ще цокає...",
+              log: "End",
+              text: "Друкуємо 'End' і виходимо з функції test().",
+            },
+            {
+              activeLine: 7,
+              stack: "Рядок 8: console.log('End 0 LVL')",
+              queue: "⏳ Таймер ще цокає...",
+              log: "End 0 LVL",
+              text: "Повернулися на головний рівень і надрукували 'End 0 LVL'. Весь основний код закінчився!",
+            },
+            {
+              activeLine: 3,
+              stack: "Виконує функцію з таймера!",
+              queue: "Порожньо",
+              log: "setTimeout",
+              text: "🎉 Коли 5 секунд минули і стіл JS став повністю порожнім, Event Loop запустив таймер. Фінал!",
+            },
+          ],
+        },
+      };
+
+      let currentScenarioId = 2;
+      let currentStepIndex = 0;
+
+      function renderCodeLines(scenarioId, highlightIndex) {
+        const viewer = document.getElementById("el-code-viewer");
+        const lines = elScenarios[scenarioId].lines;
+        viewer.innerHTML = lines
+          .map((line, idx) => {
+            const isCurrent = idx === highlightIndex;
+            const bg = isCurrent
+              ? "background: #facc15; color: #0f172a; font-weight: bold; padding: 2px 6px; border-radius: 4px;"
+              : "padding: 2px 6px;";
+            const arrow = isCurrent ? "👉 " : "   ";
+            return `<div style="${bg}">${arrow}${line.replace(/</g, "&lt;")}</div>`;
+          })
+          .join("");
+      }
+
+      function selectScenario(id) {
+        currentScenarioId = id;
+        currentStepIndex = 0;
+        renderCodeLines(id, -1);
+        document.getElementById("el-step-counter").textContent =
+          `Крок 0 із ${elScenarios[id].steps.length}`;
+        document.getElementById("el-box-stack").textContent =
+          "Стіл порожній (готовий до старту)";
+        document.getElementById("el-box-queue").textContent = "Нікого немає";
+        document.getElementById("el-box-console").textContent =
+          "(поки порожньо)";
+        document.getElementById("el-human-explain").textContent =
+          `Обрано Приклад ${id}. Тисни кнопку «▶ Зробити 1 крок вперед»!`;
+      }
+
+      document
+        .getElementById("el-pick-1")
+        .addEventListener("click", () => selectScenario(1));
+      document
+        .getElementById("el-pick-2")
+        .addEventListener("click", () => selectScenario(2));
+      document
+        .getElementById("el-pick-3")
+        .addEventListener("click", () => selectScenario(3));
+
+      document
+        .getElementById("el-next-step-btn")
+        .addEventListener("click", () => {
+          const scenario = elScenarios[currentScenarioId];
+          if (currentStepIndex >= scenario.steps.length) {
+            selectScenario(currentScenarioId); // якщо дійшли до кінця — починаємо спочатку
+            return;
+          }
+
+          const step = scenario.steps[currentStepIndex];
+          renderCodeLines(currentScenarioId, step.activeLine);
+
+          document.getElementById("el-box-stack").textContent = step.stack;
+          document.getElementById("el-box-queue").textContent = step.queue;
+          document.getElementById("el-human-explain").textContent = step.text;
+
+          const consoleBox = document.getElementById("el-box-console");
+          if (currentStepIndex === 0) consoleBox.textContent = "";
+          if (step.log) {
+            consoleBox.textContent += `> ${step.log}\n`;
+          }
+
+          currentStepIndex++;
+          document.getElementById("el-step-counter").textContent =
+            currentStepIndex >= scenario.steps.length
+              ? `Завершено! (Натисни ще раз, щоб повторити)`
+              : `Крок ${currentStepIndex} із ${scenario.steps.length}`;
+        });
+
+      // Ініціалізуємо Приклад 2 при відкритті сторінки
+      selectScenario(2);
+      // =========================================================================
+      // 4 & 5. Живі приклади для Callback та Promise (resolve / reject)
+      // =========================================================================
+
+      // 4. Callback: greeting та goodbye
+      function greetingDemo(name) {
+        return "Hello, " + name + "!";
+      }
+
+      function goodbyeDemo(name) {
+        return "Bye, " + name + "!";
+      }
+
+      function processUserInputDemo(callback) {
+        const input = document.getElementById("cb-user-name");
+        const name = input.value.trim() || "Гість";
+        const result = callback(name);
+        document.getElementById("callback-demo-log").textContent =
+          `✅ Спрацював переданий callback (${callback.name}): "${result}"`;
+      }
+
+      document.getElementById("cb-btn-greet").addEventListener("click", () => {
+        processUserInputDemo(greetingDemo);
+      });
+
+      document.getElementById("cb-btn-bye").addEventListener("click", () => {
+        processUserInputDemo(goodbyeDemo);
+      });
+
+      // 5. Promise: демонстрація станів pending -> fulfilled / rejected
+      const promiseLog = document.getElementById("promise-demo-log");
+
+      document
+        .getElementById("promise-btn-resolve")
+        .addEventListener("click", () => {
+          promiseLog.style.color = "#b45309";
+          promiseLog.textContent =
+            "⏳ Стан зараз: Promise {<pending>} (очікуємо 2 секунди...)";
+
+          const promise = new Promise(function (resolve, reject) {
+            setTimeout(() => {
+              resolve("Done");
+            }, 2000);
+          });
+
+          promise.then(
+            (result) => {
+              promiseLog.style.color = "#15803d";
+              promiseLog.textContent = `✅ Стан змінився на: Promise {<fulfilled>: "${result}"}\nРезультат у .then(): ${result}`;
+            },
+            (error) => {
+              promiseLog.style.color = "#dc2626";
+              promiseLog.textContent = `❌ Помилка: ${error.message}`;
+            },
+          );
+        });
+
+      document
+        .getElementById("promise-btn-reject")
+        .addEventListener("click", () => {
+          promiseLog.style.color = "#b45309";
+          promiseLog.textContent =
+            "⏳ Стан зараз: Promise {<pending>} (очікуємо 2 секунди...)";
+
+          const promise = new Promise(function (resolve, reject) {
+            setTimeout(() => {
+              reject(new Error("ups!!"));
+            }, 2000);
+          });
+
+          promise.then(
+            (result) => {
+              promiseLog.style.color = "#15803d";
+              promiseLog.textContent = `✅ Результат: ${result}`;
+            },
+            (error) => {
+              promiseLog.style.color = "#dc2626";
+              promiseLog.textContent = `❌ Стан змінився на: Promise {<rejected>: ${error}}\nСпрацював обробник помилки: ${error}`;
+            },
+          );
+        });
+      // 5. Візуалізатор станів Promise для чайників ("Замовлення кави")
+      const cardPending = document.getElementById("card-state-pending");
+      const cardFulfilled = document.getElementById("card-state-fulfilled");
+      const cardRejected = document.getElementById("card-state-rejected");
+      const visPromiseMsg = document.getElementById("vis-promise-message");
+
+      function highlightPromiseCard(activeState) {
+        // Скидаємо всі картки в сірий неактивний стан
+        [cardPending, cardFulfilled, cardRejected].forEach((card) => {
+          card.style.opacity = "0.45";
+          card.style.borderColor = "#cbd5e1";
+          card.style.backgroundColor = "#f8fafc";
+          card.style.transform = "scale(1)";
+        });
+
+        // Підсвічуємо активну картку
+        if (activeState === "pending") {
+          cardPending.style.opacity = "1";
+          cardPending.style.borderColor = "#eab308";
+          cardPending.style.backgroundColor = "#fef9c3";
+          cardPending.style.transform = "scale(1.03)";
+        } else if (activeState === "fulfilled") {
+          cardFulfilled.style.opacity = "1";
+          cardFulfilled.style.borderColor = "#16a34a";
+          cardFulfilled.style.backgroundColor = "#dcfce7";
+          cardFulfilled.style.transform = "scale(1.03)";
+        } else if (activeState === "rejected") {
+          cardRejected.style.opacity = "1";
+          cardRejected.style.borderColor = "#dc2626";
+          cardRejected.style.backgroundColor = "#fee2e2";
+          cardRejected.style.transform = "scale(1.03)";
+        }
+      }
+
+      // Кнопка 1: Успішний Promise (resolve)
+      document
+        .getElementById("vis-promise-ok")
+        .addEventListener("click", () => {
+          highlightPromiseCard("pending");
+          visPromiseMsg.style.borderLeftColor = "#eab308";
+          visPromiseMsg.style.color = "#854d0e";
+          visPromiseMsg.textContent =
+            "🟡 Крок 1: Ти отримав чек (Promise {<pending>}). Чекаємо 2 секунди, поки готується кава...";
+
+          const coffeePromise = new Promise((resolve, reject) => {
+            setTimeout(() => {
+              resolve("Твій капучино готовий! ☕");
+            }, 2000);
+          });
+
+          coffeePromise.then((result) => {
+            highlightPromiseCard("fulfilled");
+            visPromiseMsg.style.borderLeftColor = "#16a34a";
+            visPromiseMsg.style.color = "#166534";
+            visPromiseMsg.textContent = `🟢 Крок 2: Викликано resolve()! Спрацював .then() і приніс результат: "${result}"`;
+          });
+        });
+
+      // Кнопка 2: Promise з помилкою (reject)
+      document
+        .getElementById("vis-promise-fail")
+        .addEventListener("click", () => {
+          highlightPromiseCard("pending");
+          visPromiseMsg.style.borderLeftColor = "#eab308";
+          visPromiseMsg.style.color = "#854d0e";
+          visPromiseMsg.textContent =
+            "🟡 Крок 1: Ти отримав чек (Promise {<pending>}). Чекаємо 2 секунди...";
+
+          const brokenCoffeePromise = new Promise((resolve, reject) => {
+            setTimeout(() => {
+              reject(new Error("Закінчилося молоко! 🚫"));
+            }, 2000);
+          });
+
+          brokenCoffeePromise.then(
+            (result) => {
+              // Цей блок не спрацює
+            },
+            (error) => {
+              highlightPromiseCard("rejected");
+              visPromiseMsg.style.borderLeftColor = "#dc2626";
+              visPromiseMsg.style.color = "#991b1b";
+              visPromiseMsg.textContent = `🔴 Крок 2: Викликано reject()! Спрацював обробник помилки: "${error.message}"`;
+            },
+          );
+        });
+      // 4. Візуалізатор Callback та Callback Hell для чайників
+      const cbStep1 = document.getElementById("cb-step-1");
+      const cbStep2 = document.getElementById("cb-step-2");
+      const cbStep3 = document.getElementById("cb-step-3");
+      const cbStep3Text = document.getElementById("cb-step-3-text");
+      const visCbExplain = document.getElementById("vis-cb-explain");
+
+      function runCallbackVisual(type) {
+        const name =
+          document.getElementById("vis-cb-name").value.trim() || "Антон";
+        const cards = [cbStep1, cbStep2, cbStep3];
+
+        // Скидаємо картки
+        cards.forEach((c) => {
+          c.style.opacity = "0.45";
+          c.style.borderColor = "#cbd5e1";
+          c.style.backgroundColor = "#f8fafc";
+        });
+        cbStep3Text.textContent = "Очікування...";
+
+        // Крок 1: Отримали ім'я
+        cbStep1.style.opacity = "1";
+        cbStep1.style.borderColor = "#eab308";
+        cbStep1.style.backgroundColor = "#fef9c3";
+        visCbExplain.textContent = `Крок 1: Функція processUserInput отримала ім'я "${name}"...`;
+
+        // Крок 2: Викликаємо переданий callback
+        setTimeout(() => {
+          cbStep2.style.opacity = "1";
+          cbStep2.style.borderColor = "#2563eb";
+          cbStep2.style.backgroundColor = "#dbeafe";
+          visCbExplain.textContent = `Крок 2: Тепер вона викликає переданий всередину callback: ${type}("${name}")!`;
+        }, 700);
+
+        // Крок 3: Виводимо результат
+        setTimeout(() => {
+          const message =
+            type === "greeting" ? `Hello, ${name}! 👋` : `Bye, ${name}! 🚪`;
+          cbStep3.style.opacity = "1";
+          cbStep3.style.borderColor = "#16a34a";
+          cbStep3.style.backgroundColor = "#dcfce7";
+          cbStep3Text.textContent = message;
+          visCbExplain.textContent = `✅ Готово! Одна й та сама функція processUserInput виконала різну дію завдяки колбеку ${type}().`;
+        }, 1400);
+      }
+
+      document
+        .getElementById("vis-cb-greet")
+        .addEventListener("click", () => runCallbackVisual("greeting"));
+      document
+        .getElementById("vis-cb-bye")
+        .addEventListener("click", () => runCallbackVisual("goodbye"));
+
+      // Візуалізація сходинок Callback Hell
+      document.getElementById("vis-hell-btn").addEventListener("click", () => {
+        const levels = [
+          document.getElementById("hell-lvl-1"),
+          document.getElementById("hell-lvl-2"),
+          document.getElementById("hell-lvl-3"),
+          document.getElementById("hell-lvl-4"),
+        ];
+        const notes = [
+          "Крок 1: Запитали дані. Наступний крок мусимо писати ВСЕРЕДИНІ цього колбека...",
+          "Крок 2: Обробляємо дані. Код зсунувся вправо на 2-й рівень вкладеності...",
+          "Крок 3: Оновлюємо інтерфейс. Вже 3-й рівень вкладеності — стає важко читати!",
+          "🔥 Фінал: 4 рівні вкладеності! Саме цю «піраміду» називають Callback Hell — і саме від неї рятує Promise!",
+        ];
+
+        levels.forEach((lvl) => {
+          lvl.style.opacity = "0.45";
+          lvl.style.borderColor = "#cbd5e1";
+          lvl.style.backgroundColor = "#f8fafc";
+        });
+
+        levels.forEach((lvl, idx) => {
+          setTimeout(() => {
+            lvl.style.opacity = "1";
+            lvl.style.borderColor = idx === 3 ? "#dc2626" : "#d97706";
+            lvl.style.backgroundColor = idx === 3 ? "#fee2e2" : "#fef3c7";
+            visCbExplain.textContent = notes[idx];
+          }, idx * 750);
+        });
+      });
+    </script>
+  </body>
+</html>

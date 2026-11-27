@@ -2443,6 +2443,548 @@ window.addEventListener("load", () =&gt; {
             &lt;table&gt;)!
           </div>
         </div>
+        <!-- Підрозділ: Фаза занурення (capture: true) vs Спливання (bubbling) -->
+        <h3>
+          13.2.1. Задача зі слайду: порядок спрацювання при { capture: true }
+        </h3>
+        <p>
+          За замовчуванням <code>addEventListener</code> ловить подію на фазі
+          <strong>спливання (знизу вгору)</strong>. Якщо ж передати третім
+          аргументом <code>{ capture: true }</code> (або просто
+          <code>true</code>), обробник спрацює на
+          <strong>фазі занурення (зверху вниз)</strong> — ще до того, як клік
+          дійде до найглибшого елемента!
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: клік по extrachild при capture: true
+          </div>
+          <pre><code>&lt;div id="parent"&gt;
+  parent
+  &lt;div id="child"&gt;
+    child
+    &lt;div id="extrachild"&gt;extrachild&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const parent = document.getElementById("parent");
+  const child = document.getElementById("child");
+  const extrachild = document.getElementById("extrachild");
+
+  // Увімкнули { capture: true } — слухачі спрацьовують зверху вниз (на зануренні):
+  parent.addEventListener("click", () =&gt; console.log("1. Parent clicked"), { capture: true });
+  child.addEventListener("click", () =&gt; console.log("2. Child clicked"), { capture: true });
+  extrachild.addEventListener("click", () =&gt; console.log("3. Extrachild clicked"), { capture: true });
+
+  // При кліку на extrachild у консолі буде:
+  // "1. Parent clicked"
+  // "2. Child clicked"
+  // "3. Extrachild clicked"
+  // (А без capture: true було б навпаки: Extrachild → Child → Parent!)
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <!-- Інтерактивна пісочниця для задачі зі слайду -->
+        <div class="conversion-result">
+          <strong
+            >Живий тест задачі зі слайду (натисніть на внутрішній зелений блок
+            <code>extrachild</code>):</strong
+          >
+          <div
+            id="cap-parent"
+            style="
+              border: 3px solid #dc2626;
+              padding: 10px;
+              margin-top: 8px;
+              background: #fef2f2;
+              cursor: pointer;
+            "
+          >
+            parent (червона рамка)
+            <div
+              id="cap-child"
+              style="
+                border: 3px solid #2563eb;
+                padding: 10px;
+                margin-top: 6px;
+                background: #eff6ff;
+              "
+            >
+              child (синя рамка)
+              <div
+                id="cap-extrachild"
+                style="
+                  border: 3px solid #16a34a;
+                  padding: 10px;
+                  margin-top: 6px;
+                  background: #f0fdf4;
+                "
+              >
+                extrachild (зелена рамка — клікни сюди!)
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 8px">
+            <label style="cursor: pointer; font-weight: bold">
+              <input type="checkbox" id="capture-mode-toggle" checked />
+              Увімкнути <code>{ capture: true }</code> (занурення зверху вниз)
+            </label>
+          </div>
+          <div
+            id="capture-order-log"
+            style="margin-top: 8px; font-weight: bold; color: #1e3a8a"
+          ></div>
+        </div>
+      </section>
+      <!-- Секція 14: Фази події та припинення спливання / занурення -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              14. Фази події (Capturing, Target, Bubbling) та методи зупинки
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Будь-яка подія в DOM проходить через
+          <strong>3 послідовні фази</strong>: спочатку спускається зверху вниз
+          до цільового елемента, потім досягає мети, а після цього спливає назад
+          знизу вгору. Будь-який проміжний елемент може перехопити або зупинити
+          цей процес.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у маршруті події
+            (event.eventPhase)?</strong
+          >
+          <p>
+            Для кожної події браузер будує точний маршрут (шлях від
+            <code>window</code> до <code>event.target</code>) і проганяє його
+            через 3 стани, які можна перевірити у властивості
+            <code>event.eventPhase</code>:
+          </p>
+          <ul>
+            <li>
+              <b>Фаза 1 — Занурення (<code>eventPhase === 1</code>):</b> рушій
+              іде зверху вниз по маршруту і запускає лише ті слухачі, у яких
+              передано <code>{ capture: true }</code>.
+            </li>
+            <li>
+              <b>Фаза 2 — Ціль (<code>eventPhase === 2</code>):</b> подія
+              досягла <code>event.target</code> — тут запускаються всі слухачі,
+              повішені безпосередньо на сам цільовий елемент (у порядку їх
+              реєстрації).
+            </li>
+            <li>
+              <b>Фаза 3 — Спливання (<code>eventPhase === 3</code>):</b> рушій
+              повертається знизу вгору по тому самому маршруту і запускає
+              звичайні слухачі батьків.
+            </li>
+            <li>
+              <b>Внутрішні стоп-прапорці:</b> виклик
+              <code>stopPropagation()</code> вмикає внутрішній прапорець
+              <code>propagationStopped = true</code> (блокує перехід до
+              наступних елементів дерева), а
+              <code>stopImmediatePropagation()</code> додатково вмикає
+              <code>immediatePropagationStopped = true</code> (обриває цикл
+              слухачів навіть на поточному елементі).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна діаграма 3 фаз зі слайду -->
+        <h3>14.1. Діаграма 3 фаз руху події у DOM (зі слайду)</h3>
+        <div class="code-example">
+          <div class="code-title">Маршрут кліку по клітинці &lt;td&gt;</div>
+          <pre><code>  ┌─────────────────────────────────────────────────────────────────────┐
+  │                             Window                                  │
+  └───────────────┬───────────────────────────────────▲─────────────────┘
+                  │                                   │
+                  ▼                                   │
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                            Document                                 │
+  └───────────────┬───────────────────────────────────▲─────────────────┘
+                  │  Фаза 1: Занурення                │  Фаза 3: Спливання
+                  ▼  (Capture Phase)                  │  (Bubbling Phase)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                        &lt;table&gt; → &lt;tr&gt;                               │
+  └───────────────┬───────────────────────────────────▲─────────────────┘
+                  │                                   │
+                  ▼                                   │
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │              &lt;td&gt;  ◀── Фаза 2: Ціль (Target Phase)                  │
+  └─────────────────────────────────────────────────────────────────────┘</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Порівняльна таблиця stopPropagation vs stopImmediatePropagation vs preventDefault -->
+        <h3>14.2. Порівняння методів зупинки події (не плутайте їх!)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Зупиняє рух до батьків / дітей?</th>
+              <th>Зупиняє інші слухачі на ТОМУ Ж елементі?</th>
+              <th>
+                Скасовує дію браузера (перехід за <code>&lt;a&gt;</code>)?
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>event.stopPropagation()</code></td>
+              <td>✅ <b>Так</b> (блокує подальше спливання або занурення)</td>
+              <td>
+                ❌ <b>Ні</b> (інші слухачі на цьому ж тегу все одно виконаються)
+              </td>
+              <td>❌ Ні</td>
+            </tr>
+            <tr>
+              <td><code>event.stopImmediatePropagation()</code></td>
+              <td>✅ <b>Так</b> (блокує подальше спливання або занурення)</td>
+              <td>
+                ✅ <b>Так!</b> (миттєво блокує всі наступні слухачі навіть на
+                цьому ж елементі)
+              </td>
+              <td>❌ Ні</td>
+            </tr>
+            <tr>
+              <td><code>event.preventDefault()</code></td>
+              <td>❌ Ні (подія продовжує спливати вгору)</td>
+              <td>❌ Ні</td>
+              <td>
+                ✅ <b>Так</b> (скасовує перехід за посиланням або відправку
+                форми)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 3: Приклади коду зі слайдів -->
+        <h3>14.3. Приклади коду: спливання form → div → p та зупинка події</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: спливання та stopPropagation vs
+            stopImmediatePropagation
+          </div>
+          <pre><code>// 1. СПЛИВАННЯ (BUBBLING): клік по &lt;p&gt; викличе по черзі: p → div → form
+// &lt;form onclick="alert('form')"&gt;FORM
+//   &lt;div onclick="alert('div')"&gt;DIV
+//     &lt;p onclick="alert('p')"&gt;P&lt;/p&gt;
+//   &lt;/div&gt;
+// &lt;/form&gt;
+
+
+// 2. ЗУПИНКА СПЛИВАННЯ ДО БАТЬКІВ (event.stopPropagation):
+extrachild.addEventListener("click", (event) =&gt; {
+  event.stopPropagation(); // Подія НЕ підніметься до child та parent!
+  console.log("Extrachild clicked");
+});
+
+
+// 3. ПОВНИЙ СТОП-КРАН (event.stopImmediatePropagation):
+childBtn.addEventListener("click", function (event) {
+  event.stopImmediatePropagation(); // Зупиняє і батьків, і 2-й слухач на цій же кнопці!
+  console.log("1-й слухач кнопки спрацював");
+});
+
+childBtn.addEventListener("click", function () {
+  console.log("2-й слухач кнопки (НІКОЛИ не запуститься через stopImmediatePropagation!)");
+});</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Важливе застереження про stopPropagation():</strong>
+          <ul>
+            <li>
+              <b>Не зупиняйте спливання без крайньої потреби:</b> якщо ви
+              поставите <code>event.stopPropagation()</code> на кнопку, то
+              зовнішні скрипти аналітики або делегування подій на рівні
+              <code>document</code> (наприклад, закриття випадаючого меню при
+              кліку повз нього) просто не дізнаються про цей клік.
+            </li>
+            <li>
+              <b>Деякі події не спливають за замовчуванням:</b> наприклад, подія
+              <code>focus</code> не спливає (для спливання використовують
+              <code>focusin</code>). Перевірити, чи спливає подія, завжди можна
+              через властивість <code>event.bubbles</code> (<code>true</code> /
+              <code>false</code>).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Інтерактивна пісочниця з кнопками для перевірки всіх 3 сценаріїв -->
+        <h3>
+          14.4. Жива пісочниця: перевірте спливання, stopPropagation та
+          stopImmediatePropagation
+        </h3>
+        <div class="conversion-result">
+          <div
+            id="phase-parent-box"
+            style="
+              border: 2px solid #2563eb;
+              padding: 12px;
+              background: #eff6ff;
+              border-radius: 6px;
+            "
+          >
+            <strong
+              >Батьківський блок <code>&lt;div id="parent"&gt;</code></strong
+            >
+            (має слухач кліку)<br /><br />
+            <button id="btn-normal-bubble">
+              1. Звичайний клік (спливає до батька)
+            </button>
+            <button id="btn-stop-prop" style="background-color: #b45309">
+              2. Із stopPropagation()
+            </button>
+            <button id="btn-stop-immediate" style="background-color: #8c3b3b">
+              3. Із stopImmediatePropagation()
+            </button>
+          </div>
+
+          <div
+            id="phases-demo-log"
+            style="margin-top: 10px; font-weight: bold; white-space: pre-line"
+          >
+            Натисніть будь-яку з трьох кнопок усередині синього блоку, щоб
+            побачити різницю!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 15: Browser Object Model (BOM) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>15. Browser Object Model (BOM) — керування самим браузером</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>BOM (Browser Object Model)</strong> — це набір додаткових
+          об'єктів, які надає браузер для роботи з усім, що знаходиться
+          <strong>поза межами HTML-документа</strong>: адресним рядком, історією
+          переходів, інформацією про систему, екран монітора та мережевими
+          запитами. Вершиною всього є глобальний об'єкт
+          <strong><code>window</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у середовищі window (BOM +
+            DOM)?</strong
+          >
+          <p>
+            У браузері об'єкт <code>window</code> виконує одразу дві ролі:
+            глобального об'єкта JavaScript та контейнера для всіх API браузера:
+          </p>
+          <ul>
+            <li>
+              <b>Подвійна роль <code>window</code>:</b> усе, що оголошено через
+              старий <code>var</code> на верхньому рівні, автоматично
+              прикріплюється як властивість до <code>window</code> (а сучасні
+              <code>let</code> та <code>const</code> — ні). Також через
+              <code>window</code> перевіряють підтримку нових функцій браузером
+              (<code>if (!window.Promise)</code>) для підключення поліфілів.
+            </li>
+            <li>
+              <b>Чому <code>window.screen.height = 500</code> не працює:</b>
+              властивості об'єкта <code>screen</code> (ширина та висота
+              монітора) є <b>тільки для читання (read-only)</b> — ви не можете
+              програмно змінити роздільну здатність фізичного екрана
+              користувача, тому в нестрогому режимі присвоєння ігнорується, а в
+              <code>"use strict"</code> видасть <code>TypeError</code>.
+            </li>
+            <li>
+              <b>Безпека в <code>window.history</code>:</b> із міркувань
+              приватності JavaScript може дізнатися лише кількість сторінок в
+              історії поточної вкладки (<code>history.length</code>) та
+              перемикати їх (<code>back()</code>, <code>go(-1)</code>), але
+              <b>не має доступу до списку URL-адрес</b>, які відвідував
+              користувач.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Візуальна схема архітектури window зі слайду -->
+        <h3>
+          15.1. Архітектура браузера: місце BOM та DOM усередині window
+          (Діаграма)
+        </h3>
+        <div class="code-example">
+          <div class="code-title">Структура об'єкта window (зі слайду)</div>
+          <pre><code>  ┌─────────────────────────────────────────────────────────────────────┐
+  │                        window (Глобальний об'єкт)                   │
+  ├─────────────────────┬───────────────────────┬───────────────────────┤
+  │         DOM         │          BOM          │      JavaScript       │
+  │  (Вміст сторінки)   │  (Оточення браузера)  │     (Ядро мови)       │
+  ├─────────────────────┼───────────────────────┼───────────────────────┤
+  │ • document          │ • navigator           │ • Object              │
+  │   ├── &lt;html&gt;        │ • screen              │ • Array               │
+  │   ├── &lt;body&gt;        │ • location            │ • Function            │
+  │   └── &lt;div&gt; / &lt;p&gt;   │ • history             │ • Promise / Map / Set │
+  │                     │ • frames              │                       │
+  │                     │ • XMLHttpRequest      │                       │
+  └─────────────────────┴───────────────────────┴───────────────────────┘</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Порівняльна таблиця головних об'єктів BOM -->
+        <h3>15.2. Головні об'єкти BOM та їхні можливості</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Об'єкт BOM</th>
+              <th>За що відповідає</th>
+              <th>Корисні властивості та методи</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>window</code></td>
+              <td>Головне вікно браузера та глобальний об'єкт</td>
+              <td>
+                <code>window.innerWidth</code>, <code>window.Promise</code>,
+                <code>alert()</code>, <code>confirm()</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>navigator</code></td>
+              <td>Інформація про браузер, операційну систему та мережу</td>
+              <td>
+                <code>navigator.userAgent</code>,
+                <code>navigator.platform</code>,
+                <code>navigator.language</code>, <code>navigator.onLine</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>location</code></td>
+              <td>Поточна URL-адреса сторінки та перенаправлення</td>
+              <td>
+                <code>location.href</code> (повний URL),
+                <code>location.hostname</code>, <code>location.pathname</code>,
+                <code>location.reload()</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>history</code></td>
+              <td>Навігація по історії переходів у поточній вкладці</td>
+              <td>
+                <code>history.back()</code>, <code>history.forward()</code>,
+                <code>history.go(-1)</code>,
+                <code>history.go(0)</code> (оновлення),
+                <code>history.length</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>screen</code></td>
+              <td>Параметри екрана (монітора) користувача</td>
+              <td>
+                <code>screen.width</code>, <code>screen.height</code>,
+                <code>screen.availWidth</code>, <code>screen.availHeight</code>,
+                <code>screen.colorDepth</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 3: Приклади коду зі слайдів -->
+        <h3>
+          15.3. Приклади коду: поліфіли, визначення браузера, location, history
+          та screen
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: практична робота з об'єктами BOM
+          </div>
+          <pre><code>// 1. WINDOW: перевірка підтримки сучасних функцій (поліфіл)
+if (!window.Promise) {
+  console.log("Ваш браузер занадто старий!");
+  // window.Promise = ... (додаємо власну реалізацію)
+}
+
+
+// 2. NAVIGATOR: визначення браузера та ОС користувача
+console.log(navigator.userAgent); // рядок з інфо про браузер і систему
+console.log(navigator.platform);  // наприклад, "Win32", "MacIntel" або "Linux x86_64"
+
+
+// 3. LOCATION: читання URL та перехід на інший сайт
+console.log(location.href); // поточна адреса сторінки
+// if (confirm("Перейти до Wikipedia?")) {
+//   location.href = "https://wikipedia.org"; // перенаправить браузер на Wikipedia
+// }
+
+
+// 4. HISTORY: керування кнопками Назад / Вперед / Оновити
+// window.history.back();   // На одну сторінку назад (те саме, що history.go(-1))
+// window.history.go(1);    // На одну сторінку вперед
+// window.history.go(0);    // Оновити поточну сторінку
+console.log("Сторінок в історії вкладки:", window.history.length);
+
+
+// 5. SCREEN: інформація про монітор (тільки для читання!)
+console.log(window.screen.width, window.screen.height); // наприклад, 1920 1080
+window.screen.height = 500; // Ігнорується! Розмір фізичного екрана змінити не можна
+console.log(window.screen.height); // все одно 1080!</code></pre>
+        </div>
+
+        <button onclick="showBomDiagnosticsDemo()">
+          Перевірити дані вашого браузера та екрана (BOM)
+        </button>
+        <div class="conversion-result" id="bom-diagnostics-result"></div>
+      </section>
+
+      <!-- =====================================================================
+           ФІНАЛЬНИЙ БЛОК: ЗАПАМ'ЯТАЙ (Підсумок усієї сторінки DOM, Events та BOM)
+           ===================================================================== -->
+      <section class="conversion-summary">
+        <h2>Запам'ятай</h2>
+
+        <div class="summary-list">
+          <p>
+            <strong>DOM (<code>document</code>)</strong> — об'єктна модель
+            вмісту сторінки, де кожен HTML-тег є вузлом-об'єктом, яким можна
+            керувати через JavaScript.
+          </p>
+          <p>
+            <strong>Пошук елементів</strong> — <code>getElementById</code> та
+            <code>querySelector</code> повертають один елемент (або
+            <code>null</code>), <code>querySelectorAll</code> повертає статичний
+            <code>NodeList</code>, а <code>closest()</code> шукає найближчого
+            предка вгору (починаючи із самого себе).
+          </p>
+          <p>
+            <strong>Стилі та класи</strong> — <code>elem.style</code> змінює
+            інлайн-стилі (у форматі <code>camelCase</code>),
+            <code>getComputedStyle(el)</code> читає фінальні CSS-стилі з файлів,
+            а <code>classList</code> (<code>add</code>, <code>remove</code>,
+            <code>toggle</code>, <code>contains</code>) безпечно керує класами.
+          </p>
+          <p>
+            <strong>Події та фази (Events)</strong> — подія спершу занурюється
+            зверху вниз (<code>capture: true</code>), досягає
+            <code>event.target</code>, а потім спливає знизу вгору до
+            <code>document</code> (<code>this</code> =
+            <code>event.currentTarget</code>).
+          </p>
+          <p>
+            <strong>Делегування подій</strong> — замість сотні окремих
+            обробників ставимо один слухач на спільного батька і визначаємо
+            місце кліку через <code>event.target</code>.
+          </p>
+          <p>
+            <strong>BOM (<code>window</code>)</strong> — об'єкти оточення
+            браузера (<code>navigator</code>, <code>location</code>,
+            <code>history</code>, <code>screen</code>) для роботи з усім, що
+            знаходиться поза межами HTML-документа.
+          </p>
+        </div>
       </section>
     </main>
     <script>
@@ -2857,6 +3399,160 @@ window.addEventListener("load", () =&gt; {
           document.getElementById("delegation-table-log").textContent =
             "↺ Усі клітинки очищено!";
         });
+      // 13.1. Інтерактивна задача зі слайду: capture: true проти bubbling
+      const capParent = document.getElementById("cap-parent");
+      const capChild = document.getElementById("cap-child");
+      const capExtra = document.getElementById("cap-extrachild");
+      const captureToggle = document.getElementById("capture-mode-toggle");
+      const captureLog = document.getElementById("capture-order-log");
+
+      let clickOrder = [];
+      let clearTimer = null;
+
+      function logStep(label) {
+        clickOrder.push(label);
+        clearTimeout(clearTimer);
+        clearTimer = setTimeout(() => {
+          captureLog.textContent =
+            "Порядок спрацювання: " + clickOrder.join("  →  ");
+          clickOrder = [];
+        }, 50);
+      }
+
+      function bindCaptureListeners() {
+        const useCapture = captureToggle.checked;
+        // Очищаємо старі слухачі перед перемиканням режиму
+        capParent.replaceWith(capParent.cloneNode(true));
+        const p = document.getElementById("cap-parent");
+        const c = document.getElementById("cap-child");
+        const e = document.getElementById("cap-extrachild");
+
+        p.addEventListener("click", () => logStep("1. Parent clicked"), {
+          capture: useCapture,
+        });
+        c.addEventListener("click", () => logStep("2. Child clicked"), {
+          capture: useCapture,
+        });
+        e.addEventListener("click", () => logStep("3. Extrachild clicked"), {
+          capture: useCapture,
+        });
+      }
+
+      bindCaptureListeners();
+      captureToggle.addEventListener("change", () => {
+        bindCaptureListeners();
+        captureLog.textContent = captureToggle.checked
+          ? "Режим: capture: true (зверху вниз: Parent → Child → Extrachild)"
+          : "Режим: bubbling / capture: false (знизу вгору: Extrachild → Child → Parent)";
+      });
+      // 14. Демонстрація фаз подій: звичайне спливання, stopPropagation та stopImmediatePropagation
+      const phaseParent = document.getElementById("phase-parent-box");
+      const phaseLog = document.getElementById("phases-demo-log");
+      let phaseMessages = [];
+      let phaseTimer = null;
+
+      function addPhaseMessage(msg) {
+        phaseMessages.push(msg);
+        clearTimeout(phaseTimer);
+        phaseTimer = setTimeout(() => {
+          phaseLog.textContent =
+            "Ланцюжок виконання:\n" + phaseMessages.join("\n");
+          phaseMessages = [];
+        }, 40);
+      }
+
+      // Слухач на батьківському блоці
+      phaseParent.addEventListener("click", function (event) {
+        if (event.target.tagName === "BUTTON") {
+          addPhaseMessage(
+            "3️⃣ Спливло до батька <div id='parent'> (Фаза спливання / Bubbling)",
+          );
+        }
+      });
+
+      // Кнопка 1: Звичайний клік (без зупинки)
+      const btnNormal = document.getElementById("btn-normal-bubble");
+      btnNormal.addEventListener("click", () =>
+        addPhaseMessage("1️⃣ Кнопка 1: перший слухач (Фаза цілі)"),
+      );
+      btnNormal.addEventListener("click", () =>
+        addPhaseMessage("2️⃣ Кнопка 1: другий слухач на цій же кнопці"),
+      );
+
+      // Кнопка 2: stopPropagation() — зупиняє батька, але НЕ другий слухач на цій же кнопці!
+      const btnStopProp = document.getElementById("btn-stop-prop");
+      btnStopProp.addEventListener("click", (event) => {
+        event.stopPropagation();
+        addPhaseMessage(
+          "1️⃣ Кнопка 2: перший слухач викликав event.stopPropagation()",
+        );
+      });
+      btnStopProp.addEventListener("click", () => {
+        addPhaseMessage(
+          "2️⃣ Кнопка 2: другий слухач на цій же кнопці ВСЕ ОДНО спрацював! (Але до батька подія не дійшла 🛑)",
+        );
+      });
+
+      // Кнопка 3: stopImmediatePropagation() — зупиняє І другий слухач на кнопці, І батька!
+      const btnStopImmediate = document.getElementById("btn-stop-immediate");
+      btnStopImmediate.addEventListener("click", (event) => {
+        event.stopImmediatePropagation();
+        addPhaseMessage(
+          "1️⃣ Кнопка 3: перший слухач викликав event.stopImmediatePropagation() → ПОВНА ЗУПИНКА! (Ні 2-й слухач, ні батько не спрацювали 🛑)",
+        );
+      });
+      btnStopImmediate.addEventListener("click", () => {
+        addPhaseMessage("Цей рядок ніколи не з'явиться!");
+      });
+      // 15. Діагностика поточного браузера, URL, історії та монітора через BOM
+      function showBomDiagnosticsDemo() {
+        // Детектор браузера зі слайду
+        function detectBrowser() {
+          const ua = navigator.userAgent;
+          if (/edg/i.test(ua)) return "Microsoft Edge";
+          if (/opr|opera/i.test(ua)) return "Opera";
+          if (/chrome|chromium|crios/i.test(ua)) return "Google Chrome";
+          if (/firefox|fxios/i.test(ua)) return "Mozilla Firefox";
+          if (/safari/i.test(ua)) return "Apple Safari";
+          return "Інший браузер";
+        }
+
+        // Перевірка, що screen.height не змінюється (read-only)
+        const originalHeight = window.screen.height;
+        window.screen.height = 500; // спроба змінити ігнорується!
+
+        document.getElementById("bom-diagnostics-result").textContent =
+          "1. NAVIGATOR (Ваш браузер та система):\n" +
+          "   • Визначений браузер: " +
+          detectBrowser() +
+          "\n   • Платформа (navigator.platform): " +
+          (navigator.platform || "не вказано") +
+          "\n   • Мова браузера (navigator.language): " +
+          navigator.language +
+          "\n   • Онлайн-статус (navigator.onLine): " +
+          navigator.onLine +
+          "\n\n2. LOCATION & HISTORY:\n" +
+          "   • Поточний шлях (location.pathname): " +
+          location.pathname +
+          "\n   • Сторінок в історії вкладки (history.length): " +
+          window.history.length +
+          "\n\n3. SCREEN (Екран монітора):\n" +
+          "   • Роздільна здатність: " +
+          window.screen.width +
+          " × " +
+          originalHeight +
+          " px (доступна область: " +
+          window.screen.availWidth +
+          " × " +
+          window.screen.availHeight +
+          " px)\n   • Після спроби window.screen.height = 500 → залишилось: " +
+          window.screen.height +
+          " px (захищено від запису!)";
+      }
     </script>
+
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
   </body>
 </html>

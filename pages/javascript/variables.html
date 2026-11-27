@@ -19,247 +19,740 @@
     <!-- Основний вміст -->
     <main>
       <!-- ТЕМА 1: Що таке змінна -->
+      <!-- ТЕМА 1: Що таке змінна -->
       <section>
         <h2>Що таке змінна?</h2>
 
         <p>
-          <strong>Змінна</strong> — це іменоване сховище для даних. Ми можемо
-          використовувати змінні для зберігання товарів, відвідувачів та іншої
-          інформації.
+          <strong>Змінна</strong> — це іменоване сховище («коробка» з наліпкою)
+          в оперативній пам'яті для даних. Ми можемо використовувати змінні для
+          зберігання товарів, відвідувачів та іншої інформації.
         </p>
 
-        <h3>Створення змінної</h3>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом, коли ви створюєте змінну?</strong
+          >
+          <p>
+            Для комп'ютера ім'я змінної (наприклад, <code>Surname</code>) — це
+            ярлик на комірці пам'яті:
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Оголошення <code>var name;</code>):</b> рушій V8
+              виділяє вільну комірку в пам'яті, клеїть на неї наліпку
+              <code>name</code> і кладе всередину стартове порожнє значення
+              <code>undefined</code>.
+            </li>
+            <li>
+              <b>Крок 2 (Присвоєння <code>Surname = "John";</code>):</b>
+              оператор <code>=</code> (означає «покласти всередину») записує
+              рядок <code>"John"</code> у цю комірку.
+            </li>
+            <li>
+              <b>Крок 3 (Читання значення):</b> коли в коді зустрічається
+              <code>console.log(Surname)</code>, рушій знаходить комірку за
+              ярликом і дістає звідти збережене значення.
+            </li>
+          </ul>
+        </div>
 
+        <h3>Створення змінної</h3>
         <p>
           Для створення змінних у JavaScript використовують три ключові слова:
-          <strong>var, let, const</strong>.
+          <strong><code>var</code>, <code>let</code>, <code>const</code></strong
+          >.
         </p>
 
         <h3>Оголошення змінної</h3>
-
-        <p>Наприклад, створимо змінну з ім'ям name:</p>
-
-        <pre><code>var name;</code></pre>
+        <p>Наприклад, створимо порожню змінну з ім'ям <code>name</code>:</p>
+        <pre><code>var name; // Поки що всередині лежить undefined</code></pre>
 
         <h3>Присвоєння значення</h3>
-
         <p>
           Щоб записати дані у змінну, використовують оператор присвоєння
-          <strong>=</strong>.
+          <strong><code>=</code></strong
+          >:
         </p>
-
         <pre><code>var Surname = "John";
 
 console.log(Surname); // Виведе "John"</code></pre>
 
-        <button onclick="runSurname()">Запустити код</button>
-        <p id="surname-result"></p>
+        <!-- Візуалізатор для чайників: Коробка в пам'яті -->
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-box-declare" style="background-color: #d97706">
+              1️⃣ Оголосити: var Surname;
+            </button>
+            <button id="vis-box-assign" style="background-color: #15803d">
+              2️⃣ Записати: Surname = "John";
+            </button>
+            <button id="vis-box-read" style="background-color: #2563eb">
+              3️⃣ Прочитати: console.log(Surname)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="mem-box-card"
+              style="
+                border: 2px dashed #94a3b8;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 0.85em; color: #64748b">
+                📦 Комірка в пам'яті (RAM):
+              </div>
+              <div
+                id="mem-box-label"
+                style="font-weight: bold; font-size: 1.05rem; margin-top: 4px"
+              >
+                Наліпка: (ще не створено)
+              </div>
+              <div
+                id="mem-box-value"
+                style="
+                  font-family: monospace;
+                  font-size: 1.1rem;
+                  margin-top: 4px;
+                  color: #475569;
+                "
+              >
+                Вміст: порожньо
+              </div>
+            </div>
+
+            <div
+              id="mem-box-explain"
+              style="
+                background: #eff6ff;
+                border-left: 4px solid #2563eb;
+                padding: 12px;
+                border-radius: 6px;
+                font-weight: 500;
+                color: #1e3a8a;
+                display: flex;
+                align-items: center;
+              "
+            >
+              Натискай кнопки 1 → 2 → 3 по черзі, щоб побачити, як народжується
+              змінна!
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Три картки зверху -->
+      <!-- ТЕМА 2: Три картки способів оголошення змінних -->
       <section class="variable-cards">
         <h2>Способи оголошення змінних</h2>
 
         <div class="cards">
+          <!-- Картка 1: var -->
           <div class="variable-card var-card">
             <h3>var</h3>
-            <p><strong>Старий спосіб</strong></p>
+            <p><strong>Старий спосіб (до ES6)</strong></p>
             <p>Значення можна змінювати та повторно оголошувати.</p>
             <pre><code>var name = "John";
 name = "Anna";</code></pre>
-            <button onclick="runVar()">Запустити код</button>
-            <p id="var-result"></p>
+            <button onclick="runVar()">Перевірити var</button>
+            <div
+              id="var-result"
+              style="
+                display: none;
+                margin-top: 12px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                border: 2px solid #eab308;
+                background: #fef9c3;
+                color: #854d0e;
+                font-size: 0.92em;
+                font-weight: 600;
+              "
+            ></div>
           </div>
 
+          <!-- Картка 2: let -->
           <div class="variable-card let-card">
             <h3>let</h3>
-            <p><strong>Сучасний спосіб</strong></p>
+            <p><strong>Сучасний спосіб (ES6)</strong></p>
             <p>
               Значення можна змінювати, але не можна повторно оголошувати в тій
               самій області видимості.
             </p>
             <pre><code>let age = 25;
 age = 30;</code></pre>
-            <button onclick="runLet()">Запустити код</button>
-            <p id="let-result"></p>
+            <button onclick="runLet()">Перевірити let</button>
+            <div
+              id="let-result"
+              style="
+                display: none;
+                margin-top: 12px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                border: 2px solid #2563eb;
+                background: #dbeafe;
+                color: #1e3a8a;
+                font-size: 0.92em;
+                font-weight: 600;
+              "
+            ></div>
           </div>
 
+          <!-- Картка 3: const -->
           <div class="variable-card const-card">
             <h3>const</h3>
-            <p><strong>Константа</strong></p>
+            <p><strong>Константа (ES6)</strong></p>
             <p>Значення не можна переприсвоїти. Його потрібно задати одразу.</p>
             <pre><code>const pi = 3.14;</code></pre>
-            <button onclick="runConst()">Запустити код</button>
-            <p id="const-result"></p>
+            <button onclick="runConst()">Перевірити const</button>
+            <div
+              id="const-result"
+              style="
+                display: none;
+                margin-top: 12px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                border: 2px solid #16a34a;
+                background: #dcfce7;
+                color: #166534;
+                font-size: 0.92em;
+                font-weight: 600;
+              "
+            ></div>
           </div>
         </div>
       </section>
 
       <!-- Детальне пояснення var -->
-      <section>
+      <!-- Детальне пояснення var -->
+      <section id="var">
         <h2>1. Тип змінної — var</h2>
 
         <p>
-          Ключове слово <strong>var</strong> було першим способом оголошення
-          змінних у JavaScript.
+          Ключове слово <strong><code>var</code></strong> було першим способом
+          оголошення змінних у JavaScript (до 2015 року). Змінні, оголошені за
+          допомогою <code>var</code>, мають глобальну або функціональну область
+          видимості й ігнорують межі звичайних блоків коду <code>{ ... }</code>.
         </p>
 
-        <p>
-          Змінні, оголошені за допомогою var, мають глобальну або функціональну
-          область видимості залежно від місця оголошення.
-        </p>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом із змінною var?</strong>
+          <p>
+            У старому <code>var</code> відсутній захист від дублікатів і блочної
+            ізоляції, через що виникають дві підступні ситуації:
+          </p>
+          <ul>
+            <li>
+              <b>Повторне оголошення (<code>var name = "Anna"</code>):</b> рушій
+              не створює нову коробку в пам'яті і не видає помилку — він просто
+              знаходить стару коробку <code>name</code> і тихо перезаписує її
+              вміст.
+            </li>
+            <li>
+              <b>Відсутність блочної області видимості:</b> для
+              <code>var</code> існують тільки межі функцій (<code
+                >function() { ... }</code
+              >). Фігурні дужки умов <code>if { ... }</code> або циклів
+              <code>for { ... }</code> для <code>var</code> прозорі.
+            </li>
+          </ul>
+        </div>
 
         <p>Приклад:</p>
-
         <pre><code>var name = "John";
-
-console.log(name); // John</code></pre>
+console.log(name); // "John"</code></pre>
 
         <p>
           Значення змінної можна змінювати, а також повторно оголошувати її з
-          тим самим ім'ям у тій самій області видимості.
+          тим самим ім'ям у тій самій області видимості:
         </p>
-
         <pre><code>var name = "John";
-var name = "Anna";
+var name = "Anna"; // Помилки немає — стара змінна просто затерлася!
 
-console.log(name); // Anna</code></pre>
+console.log(name); // "Anna"</code></pre>
 
-        <p>
-          Однак var має особливості області видимості, які можуть призводити до
-          небажаних результатів.
-        </p>
+        <!-- Візуалізатор для чайників: дві пастки var -->
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-var-redeclare" style="background-color: #d97706">
+              1️⃣ Перевірити повторне var name = "Anna"
+            </button>
+            <button id="vis-var-leak" style="background-color: #8c3b3b">
+              2️⃣ Перевірити витік var із блока if { }
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="var-detail-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 0.85em; color: #64748b">
+                📦 Стан пам'яті:
+              </div>
+              <div
+                id="var-detail-val"
+                style="
+                  font-family: monospace;
+                  font-size: 1.05rem;
+                  font-weight: bold;
+                  margin-top: 6px;
+                "
+              >
+                Натисни кнопку вище...
+              </div>
+            </div>
+
+            <div
+              id="var-detail-explain"
+              style="
+                background: #fffbeb;
+                border-left: 4px solid #d97706;
+                padding: 12px;
+                border-radius: 6px;
+                font-weight: 500;
+                color: #78350f;
+                display: flex;
+                align-items: center;
+              "
+            >
+              Тут ти побачиш, чому сучасні розробники відмовилися від var на
+              користь let та const.
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Детальне пояснення let -->
-      <section>
+      <!-- Детальне пояснення let -->
+      <section id="let">
         <h2>2. Тип змінної — let</h2>
 
         <p>
-          Ключове слово <strong>let</strong> було введене у стандарті ECMAScript
-          6 (ES6) у 2015 році.
+          Ключове слово <strong><code>let</code></strong> було введене у
+          стандарті <strong>ECMAScript 6 (ES6)</strong> у 2015 році. Змінні
+          <code>let</code> мають сувору
+          <strong>блочну область видимості</strong>: вони живуть і доступні лише
+          всередині тих фігурних дужок <code>{ ... }</code>, у яких були
+          оголошені.
         </p>
 
-        <p>
-          Змінні let мають блочну область видимості. Це означає, що вони
-          доступні лише всередині блоку коду, в якому були оголошені.
-        </p>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом, коли ви створюєте let?</strong>
+          <p>
+            Кожна пара фігурних дужок <code>{ ... }</code> створює для
+            <code>let</code> окрему ізольовану «кімнату» в пам'яті (Lexical
+            Environment):
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Зовнішня кімната):</b> рядок
+              <code>let age = 30;</code> створює коробку <code>age</code> в
+              головній області видимості.
+            </li>
+            <li>
+              <b>Крок 2 (Внутрішній бункер <code>if { ... }</code>):</b> коли
+              код заходить усередину <code>if</code>, рушій створює окрему
+              тимчасову кімнату зі своєю власною коробкою <code>age = 25</code>.
+              Вона «перекриває» зовнішню, але не змінює її.
+            </li>
+            <li>
+              <b>Крок 3 (Знищення після дужки <code>}</code>):</b> щойно блок
+              <code>if</code> закінчується, внутрішня кімната разом із коробкою
+              <code>age = 25</code> знищується з пам'яті, а зовні залишається
+              неторкана <code>age = 30</code>.
+            </li>
+          </ul>
+        </div>
 
         <p>Приклад:</p>
-
         <pre><code>let age = 30;
 
 if (true) {
-    let age = 25;
-    console.log(age); // 25
+  let age = 25;
+  console.log(age); // 25 (внутрішня коробка)
 }
 
-console.log(age); // 30</code></pre>
+console.log(age); // 30 (зовнішня коробка залишилася цілою!)</code></pre>
 
-        <button onclick="runLetScope()">Запустити код</button>
+        <!-- Візуалізатор для чайників: дві ізольовані кімнати пам'яті -->
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-let-step-1" style="background-color: #2563eb">
+              1️⃣ Створити зовні: let age = 30
+            </button>
+            <button id="vis-let-step-2" style="background-color: #15803d">
+              2️⃣ Зайти в if { let age = 25 }
+            </button>
+            <button id="vis-let-step-3" style="background-color: #d97706">
+              3️⃣ Вийти з if і перевірити зовні
+            </button>
+          </div>
 
-        <p id="let-scope-result"></p>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="let-outer-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🏠 Зовнішня кімната (Головний код)</strong>
+              <div
+                id="let-outer-val"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-size: 1.05rem;
+                "
+              >
+                (ще не створено)
+              </div>
+            </div>
 
-        <p>
-          Використання let допомагає уникати конфліктів імен змінних та робить
-          код зрозумілішим.
+            <div
+              id="let-inner-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong
+                >🔒 Внутрішній бункер <code>if (true) { ... }</code></strong
+              >
+              <div
+                id="let-inner-val"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-size: 1.05rem;
+                "
+              >
+                (ще не відкрито)
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="let-rooms-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: 500;
+              color: #1e3a8a;
+            "
+          >
+            Натискай кроки 1 → 2 → 3 по черзі, щоб побачити, як працюють дві
+            окремі коробки <code>age</code>!
+          </div>
+        </div>
+
+        <p style="margin-top: 16px">
+          Використання <code>let</code> допомагає уникати конфліктів імен
+          змінних та робить код зрозумілішим.
         </p>
       </section>
 
       <!-- Детальне пояснення const -->
-      <section>
+      <!-- Детальне пояснення const -->
+      <section id="const">
         <h2>3. Тип змінної — const</h2>
 
         <p>
-          Ключове слово <strong>const</strong> також було введене у стандарті
-          ES6.
+          Ключове слово <strong><code>const</code></strong> також було введене у
+          стандарті <strong>ES6 (2015)</strong>. Воно використовується для
+          оголошення констант — змінних, яким
+          <strong>не можна переприсвоїти</strong> інше значення. Змінна
+          <code>const</code> має блочну область видимості та обов'язково повинна
+          отримати значення одразу під час оголошення.
         </p>
 
-        <p>
-          Воно використовується для оголошення змінних, яким не можна
-          переприсвоїти інше значення.
-        </p>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом, коли ви створюєте const?</strong>
+          <p>
+            Багато новачків думають, що <code>const</code> робить «замороженими»
+            самі дані, але насправді рушій блокує лише саму комірку пам'яті:
+          </p>
+          <ul>
+            <li>
+              <b>Навісний замок на самій змінній:</b> рушій V8 намертво
+              прив'язує ярлик <code>pi</code> до виділеної комірки пам'яті. При
+              спробі виконати <code>pi = 5</code> рушій впирається у захист і
+              миттєво зупиняє скрипт помилкою
+              <code>TypeError: Assignment to constant variable</code>.
+            </li>
+            <li>
+              <b>Важливий нюанс із об'єктами та масивами:</b> якщо в
+              <code>const</code> покласти масив (<code
+                >const list = ["HTML"]</code
+              >), замок забороняє замінити сам масив на інший (<code
+                >list = []</code
+              >
+              викличе помилку), але
+              <b>додавати чи змінювати елементи всередині</b>
+              (<code>list.push("CSS")</code>) можна спокійно!
+            </li>
+          </ul>
+        </div>
 
-        <p>
-          Змінна const має блочну область видимості та обов'язково повинна
-          отримати значення під час оголошення.
-        </p>
-
-        <p>Приклад:</p>
-
+        <p>Приклад правильного використання:</p>
         <pre><code>const pi = 3.14;
-
 console.log(pi); // 3.14</code></pre>
 
         <p>
-          Якщо спробувати переприсвоїти значення const, JavaScript видасть
-          помилку.
+          Якщо спробувати переприсвоїти значення <code>const</code>, JavaScript
+          видасть помилку:
         </p>
-
         <pre><code>const pi = 3.14;
+pi = 5; // ❌ Uncaught TypeError: Assignment to constant variable.</code></pre>
 
-pi = 5; // TypeError</code></pre>
+        <!-- Візуалізатор для чайників: Навісний замок const -->
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-const-step-1" style="background-color: #15803d">
+              1️⃣ Створити: const pi = 3.14
+            </button>
+            <button id="vis-const-step-2" style="background-color: #dc2626">
+              2️⃣ Спробувати змінити: pi = 5
+            </button>
+            <button id="vis-const-step-3" style="background-color: #2563eb">
+              3️⃣ Бонус: змінити вміст масиву в const
+            </button>
+          </div>
 
-        <p>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="const-lock-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 0.85em; color: #64748b">
+                🔐 Стан константи в пам'яті:
+              </div>
+              <div
+                id="const-lock-val"
+                style="
+                  font-family: monospace;
+                  font-size: 1.05rem;
+                  font-weight: bold;
+                  margin-top: 6px;
+                "
+              >
+                Натисни кнопку вище...
+              </div>
+            </div>
+
+            <div
+              id="const-lock-explain"
+              style="
+                background: #eff6ff;
+                border-left: 4px solid #2563eb;
+                padding: 12px;
+                border-radius: 6px;
+                font-weight: 500;
+                color: #1e3a8a;
+                display: flex;
+                align-items: center;
+              "
+            >
+              Перевір наочно, як працює замок на константі const!
+            </div>
+          </div>
+        </div>
+
+        <p style="margin-top: 16px">
           Якщо програміст знає, що змінній не потрібно переприсвоювати значення,
-          варто використовувати const.
+          варто використовувати <code>const</code>.
         </p>
       </section>
 
       <!-- Порівняльна таблиця -->
+      <!-- Порівняльна таблиця та інтерактивний помічник вибору -->
       <section>
         <h2>Порівняння var, let та const</h2>
 
         <p>
-          Розглянемо основні відмінності між трьома способами оголошення
-          змінних.
+          Розглянемо основні відмінності між трьома способами оголошення змінних
+          у зведеній таблиці:
         </p>
 
         <table>
-          <tr>
-            <th>Особливість</th>
-            <th>var</th>
-            <th>let</th>
-            <th>const</th>
-          </tr>
-
-          <tr>
-            <td>Зміна значення</td>
-            <td>Так</td>
-            <td>Так</td>
-            <td>Ні</td>
-          </tr>
-
-          <tr>
-            <td>Повторне оголошення в тій самій області</td>
-            <td>Так</td>
-            <td>Ні</td>
-            <td>Ні</td>
-          </tr>
-
-          <tr>
-            <td>Обов'язкове початкове значення</td>
-            <td>Ні</td>
-            <td>Ні</td>
-            <td>Так</td>
-          </tr>
-
-          <tr>
-            <td>Блочна область видимості</td>
-            <td>Ні</td>
-            <td>Так</td>
-            <td>Так</td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Особливість</th>
+              <th><code>var</code></th>
+              <th><code>let</code></th>
+              <th><code>const</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Зміна значення (<code>=</code>)</td>
+              <td>✅ Так</td>
+              <td>✅ Так</td>
+              <td>❌ Ні (<code>TypeError</code>)</td>
+            </tr>
+            <tr>
+              <td>Повторне оголошення в тій самій області</td>
+              <td>✅ Так (небезпечно!)</td>
+              <td>❌ Ні (<code>SyntaxError</code>)</td>
+              <td>❌ Ні (<code>SyntaxError</code>)</td>
+            </tr>
+            <tr>
+              <td>Обов'язкове початкове значення</td>
+              <td>❌ Ні</td>
+              <td>❌ Ні</td>
+              <td>✅ Так</td>
+            </tr>
+            <tr>
+              <td>Блочна область видимості <code>{ ... }</code></td>
+              <td>❌ Ні (виходить за межі)</td>
+              <td>✅ Так</td>
+              <td>✅ Так</td>
+            </tr>
+            <tr>
+              <td>Доступ до рядка оголошення (Hoisting)</td>
+              <td>Повертає <code>undefined</code></td>
+              <td>Помилка <code>ReferenceError</code> (TDZ)</td>
+              <td>Помилка <code>ReferenceError</code> (TDZ)</td>
+            </tr>
+          </tbody>
         </table>
+
+        <!-- Візуалізатор-підказка для чайників: Що обрати? -->
+        <h3>Швидкий помічник: що обрати для своєї задачі?</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="pick-usecase-const" style="background-color: #15803d">
+              1️⃣ Зберегти URL сайту, податок або знайдений елемент DOM
+            </button>
+            <button id="pick-usecase-let" style="background-color: #2563eb">
+              2️⃣ Лічильник у циклі for або сума товарів у кошику
+            </button>
+            <button id="pick-usecase-var" style="background-color: #64748b">
+              3️⃣ Коли варто використовувати var?
+            </button>
+          </div>
+
+          <div
+            id="usecase-result-card"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 14px;
+              border-radius: 8px;
+              transition: all 0.3s;
+            "
+          >
+            <div
+              id="usecase-badge"
+              style="font-size: 1.1rem; font-weight: bold"
+            >
+              💡 Натисни на будь-яку задачу вище, щоб побачити рекомендацію!
+            </div>
+            <div
+              id="usecase-explain"
+              style="margin-top: 6px; font-size: 0.95em; color: #334155"
+            ></div>
+          </div>
+        </div>
       </section>
 
       <!-- Області видимості -->
-      <section>
-        <h2>Області видимості та Hoisting (Простими словами)</h2>
+      <!-- 7. Області видимості та Hoisting -->
+      <section id="scope-hoisting">
+        <h2>4. Області видимості та Hoisting (Простими словами)</h2>
 
-        <h3>Що таке область видимості?</h3>
+        <h3>Що таке область видимості (Scope)?</h3>
         <p>
-          Область видимості — це <strong>"прописка" або кордони</strong>,
+          Область видимості — це <strong>«прописка» або кордони</strong>,
           всередині яких змінна має право перебувати. За межами цих кордонів
           програми її просто не існує.
         </p>
@@ -270,265 +763,556 @@ pi = 5; // TypeError</code></pre>
           де їх було створено.
         </p>
 
-        <h3>Приклад із var (Проходить крізь стіни)</h3>
-        <pre><code>if (true) {
-    var first = "Я var"; // Змінна зайшла всередину блоку {}
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Приклад із var (Проходить крізь стіни)</div>
+            <pre><code>if (true) {
+  var first = "Я var"; // Зайшла всередину блоку {}
 }
 
-console.log(first); // Виведе: "Я var" (Спокійно вийшла назовні)</code></pre>
+console.log(first); // "Я var" (Спокійно вийшла назовні!)</code></pre>
+          </div>
 
-        <h3>Приклад із let (Зачинена в бункері)</h3>
-        <pre><code>if (true) {
-    let second = "Я let"; // Народилася всередині блоку {}
-} // &lt;--- Блок зачинився, змінна миттєво зникла з пам'яті!
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Приклад із let (Зачинена в бункері)</div>
+            <pre><code>if (true) {
+  let second = "Я let"; // Народилася всередині блоку {}
+} // &lt;--- Блок зачинився, змінна миттєво зникла!
 
-console.log(second); // Помилка: ReferenceError (Для програми її більше немає)</code></pre>
+console.log(second); // ❌ ReferenceError (Її більше немає)</code></pre>
+          </div>
+        </div>
 
-        <h3>Що таке Hoisting?</h3>
+        <h3>Що таке Hoisting (Підняття) та TDZ?</h3>
         <p>
-          Hoisting (підняття) — це особливість JavaScript, коли перед виконанням
-          коду інтерпретатор (як <strong>Режисер перед виставою</strong>)
-          спочатку пробігається по сценарію і заздалегідь виділяє кімнати для
-          всіх змінних. Але з <code>var</code> та <code>let</code> він
-          поводиться по-різному.
+          <strong>Hoisting (підняття)</strong> — це особливість JavaScript, коли
+          перед виконанням коду рушій (як
+          <strong>Режисер перед виставою</strong>) спочатку пробігається по
+          сценарію і заздалегідь виділяє кімнати для всіх змінних. Але з
+          <code>var</code> та <code>let</code> він поводиться по-різному.
         </p>
 
-        <p>Приклад із var (Доброзичливий привид):</p>
-        <pre><code>console.log(first); // Виведе: undefined (Кімната вже є, але костюм "Hello" ще не видали)
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом під час Hoisting (2 фази рушія
+            V8)?</strong
+          >
+          <ul>
+            <li>
+              <b>Фаза 1 — Підготовка (Creation Phase):</b> ще до виконання
+              першого рядка коду рушій знаходить усі змінні. Для
+              <code>var</code> він створює кімнату й
+              <b>одразу кладе туди <code>undefined</code></b
+              >. Для <code>let</code> та <code>const</code> кімната теж
+              реєструється, але на двері вішається замок — починається
+              <b>TDZ (Тимчасова мертва зона)</b>.
+            </li>
+            <li>
+              <b>Фаза 2 — Виконання (Execution Phase):</b> код іде зверху вниз.
+              Якщо звернутися до <code>var</code> до рядка присвоєння — рушій
+              видасть <code>undefined</code>. Якщо звернутися до
+              <code>let</code> у межах TDZ — охоронець зупинить програму
+              помилкою <code>ReferenceError</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Приклад із var (Доброзичливий привид)</div>
+            <pre><code>console.log(first); // undefined (Кімната є, костюма ще немає)
 
 var first = "Hello";</code></pre>
+          </div>
 
-        <p>Приклад із let (Суворий охоронець та TDZ):</p>
-        <pre><code>console.log(second); // Помилка: ReferenceError (Доступ заблоковано охоронцем!)
-
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              Приклад із let (Суворий охоронець та TDZ)
+            </div>
+            <pre><code>// --- Початок Тимчасової мертвої зони (TDZ) ---
+console.log(second); // ❌ ReferenceError! (Доступ заблоковано)
+// --- Кінець TDZ ---
 let second = "Hello";</code></pre>
-        <p>
+          </div>
+        </div>
+
+        <p style="margin-top: 14px">
           Змінні <code>let</code> і <code>const</code> Режисер теж бачить
           заздалегідь, але вішає на їхні двері замок, поки код не дійде до рядка
           оголошення. Цей період заборони називається
           <strong>TDZ (Тимчасова мертва зона)</strong>. Заглядати туди завчасно
           не можна — програма зламається.
         </p>
+
+        <!-- Візуалізатор для чайників: Стіни блока + Режисер і Охоронець TDZ -->
+        <h3>
+          4.1. Візуалізатор для чайників: перевір «стіни блока» та «охоронця
+          TDZ»
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 14px;
+            "
+          >
+            <button id="vis-scope-var" style="background-color: #d97706">
+              1️⃣ Стіни блока: var у if { }
+            </button>
+            <button id="vis-scope-let" style="background-color: #2563eb">
+              2️⃣ Стіни блока: let у if { }
+            </button>
+            <button id="vis-hoist-var" style="background-color: #15803d">
+              3️⃣ Привид Hoisting: var до оголошення
+            </button>
+            <button id="vis-hoist-let" style="background-color: #dc2626">
+              4️⃣ Охоронець TDZ: let до оголошення
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="sh-room-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🎭 Що робить Режисер (V8):</strong>
+              <div id="sh-room-text" style="margin-top: 6px; font-size: 0.93em">
+                Натисни будь-яку з 4 кнопок вище...
+              </div>
+            </div>
+
+            <div
+              id="sh-console-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🖥️ Результат у консолі:</strong>
+              <div
+                id="sh-console-text"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-weight: bold;
+                "
+              >
+                (очікування)
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Підсумок -->
-      <section>
+      <!-- 8. Підсумок (Правила розробника) -->
+      <section class="conversion-summary">
         <h2>Підсумок (Правила розробника)</h2>
 
         <ul>
           <li>
-            <strong>const</strong> — залізобетонний сейф. Використовуй за
-            замовчуванням для всього, що не плануєш змінювати.
+            <strong><code>const</code></strong> — залізобетонний сейф.
+            Використовуй за замовчуванням для всього, що не плануєш змінювати.
           </li>
           <li>
-            <strong>let</strong> — гнучка коробка. Використовуй лише тоді, коли
-            значення змінної точно буде перезаписуватися (наприклад, лічильник у
-            циклах).
+            <strong><code>let</code></strong> — гнучка коробка. Використовуй
+            лише тоді, коли значення змінної точно буде перезаписуватися
+            (наприклад, лічильник у циклах).
           </li>
           <li>
-            <strong>var</strong> — старий "привид" із минулого. Має купу
-            прихованих багів через ігнорування блоків та підняття. У сучасному
-            коді <strong>не використовується</strong>.
+            <strong><code>var</code></strong> — старий «привид» із минулого. Має
+            купу прихованих багів через ігнорування блоків та підняття. У
+            сучасному коді <strong>не використовується</strong>.
           </li>
         </ul>
 
         <p>
           Завжди називай змінні латиницею. Якщо ім'я складається з декількох
           слів, зшивай їх за правилом горбів верблюда —
-          <strong>camelCase</strong> (перше слово з маленької літери, всі
-          наступні — з великої):
+          <strong><code>camelCase</code></strong> (перше слово з маленької
+          літери, всі наступні — з великої):
         </p>
 
-        <pre><code>let userName;         // Правильно
-let myFirstVariable;  // Читиабельно
-const siteTitle;      // Зрозуміло</code></pre>
+        <pre><code>let userName;                        // ✅ Правильно (camelCase)
+let myFirstVariable;                 // ✅ Читабельно
+const siteTitle = "My Cheat Sheets"; // ✅ Зрозуміло (const завжди зі значенням!)</code></pre>
+
+        <!-- Візуалізатор-тренажер імен змінних для чайників -->
+        <h3>Перевір ім'я змінної (Тренажер правил JS та camelCase)</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 10px;
+            "
+          >
+            <input
+              type="text"
+              id="var-name-input"
+              placeholder="Введи ім'я (напр. totalPrice або 1user)..."
+              style="
+                padding: 8px 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                min-width: 260px;
+              "
+            />
+            <button id="check-var-name-btn" style="background-color: #15803d">
+              🔍 Перевірити назву
+            </button>
+            <button id="test-bad-name-btn" style="background-color: #dc2626">
+              ❌ Тест поганої назви (1user)
+            </button>
+          </div>
+
+          <div
+            id="var-name-feedback"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px;
+              border-radius: 8px;
+              font-weight: bold;
+              transition: all 0.3s;
+            "
+          >
+            💡 Введи будь-яку назву змінної вище, щоб перевірити, чи дозволить
+            її JavaScript!
+          </div>
+        </div>
       </section>
 
       <!-- ТЕМА 2: Оголошення декількох змінних -->
       <section>
         <h2>Оголошення декількох змінних</h2>
 
-        <p>Кожну змінну можна оголосити з нового рядка:</p>
+        <p>
+          Кожну змінну найкраще оголошувати з нового рядка — так код набагато
+          легше читати й підтримувати:
+        </p>
 
         <pre><code>let user = "John";
 let age = 25;
 let message = "Hello";</code></pre>
 
-        <button onclick="runVariables()">Запустити код</button>
+        <!-- Візуалізатор для чайників: 3 полички в пам'яті -->
+        <div class="conversion-result">
+          <button
+            id="vis-multi-vars-btn"
+            style="background-color: #2563eb; margin-bottom: 12px"
+          >
+            ▶ Створити всі 3 змінні в пам'яті
+          </button>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="multi-box-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 user</strong>
+              <div
+                id="multi-val-1"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                (порожньо)
+              </div>
+            </div>
+            <div
+              id="multi-box-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 age</strong>
+              <div
+                id="multi-val-2"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                (порожньо)
+              </div>
+            </div>
+            <div
+              id="multi-box-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 message</strong>
+              <div
+                id="multi-val-3"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                (порожньо)
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- ТЕМА 3: Аналогія з життя -->
+      <!-- ТЕМА 3: Аналогія з життя та динамічна типізація -->
       <section>
-        <h2>Змінна — аналогія з життя</h2>
+        <h2>Змінна — аналогія з життя (Динамічна типізація)</h2>
 
         <p>
-          JavaScript — це динамічно типізована мова програмування. Це означає,
-          що змінна може зберігати дані різних типів під час виконання програми.
+          <strong
+            >JavaScript — це динамічно типізована мова програмування.</strong
+          >
+          Це означає, що в одну й ту саму коробку з наклейкою
+          <code>message</code> можна спочатку покласти один текст, потім
+          перезаписати його на інший, а за бажання — навіть покласти туди число!
         </p>
-
-        <p>
-          Щоб краще зрозуміти поняття змінної, уявімо її у вигляді коробки для
-          даних з унікальною назвою на наклейці.
-        </p>
-
-        <p>
-          Ми можемо покласти значення в коробку, а потім змінювати його стільки
-          разів, скільки потрібно.
-        </p>
-
-        <h3>Приклад</h3>
 
         <pre><code>let message;
 
 message = "Привіт!";
-message = "Світ!";
+message = "Світ!"; // Старе значення "Привіт!" викинули, нове "Світ!" поклали
 
-alert(message);</code></pre>
+console.log(message); // "Світ!"</code></pre>
 
-        <button onclick="runExample()">Запустити код</button>
+        <!-- Візуалізатор заміни вмісту коробки -->
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-dyn-step-1" style="background-color: #d97706">
+              1️⃣ Покласти "Привіт!"
+            </button>
+            <button id="vis-dyn-step-2" style="background-color: #15803d">
+              2️⃣ Перезаписати на "Світ!"
+            </button>
+            <button id="vis-dyn-step-3" style="background-color: #2563eb">
+              3️⃣ Покласти число 2026
+            </button>
+          </div>
 
-        <p>
-          У цьому прикладі спочатку змінна
-          <strong>message</strong> отримує значення "Привіт!", а потім воно
-          змінюється на "Світ!".
-        </p>
-
-        <p>
-          Команда <strong>alert()</strong> показує повідомлення у вікні
-          браузера.
-        </p>
+          <div
+            id="dyn-box-card"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 14px;
+              border-radius: 8px;
+              font-weight: bold;
+              transition: all 0.3s;
+            "
+          >
+            📦 Коробка <code>message</code>: натисни кнопки 1 → 2 → 3, щоб
+            побачити, як змінюється її вміст і тип даних!
+          </div>
+        </div>
       </section>
 
-      <!-- ТЕМА 4: Іменування змінних -->
+      <!-- ТЕМА 4: Іменування змінних та camelCase -->
       <section>
-        <h2>Іменування змінних</h2>
+        <h2>Іменування змінних та camelCase</h2>
 
-        <p>
-          У JavaScript є декілька правил, яких потрібно дотримуватися під час
-          створення імен змінних:
-        </p>
+        <p>У JavaScript є два суворі правила для створення імен змінних:</p>
+        <ul>
+          <li>
+            Ім'я може містити тільки
+            <b
+              >літери, цифри, символ долара <code>$</code> та підкреслення
+              <code>_</code></b
+            >.
+          </li>
+          <li>
+            Ім'я <b>не може починатися з цифри</b> (<code>1user</code> —
+            помилка, а <code>user1</code> — можна).
+          </li>
+        </ul>
 
-        <p>1. Ім'я може містити букви, цифри, символи $ та _.</p>
-        <p>2. Ім'я не може починатися з цифри.</p>
-
-        <h3>Приклади правильних імен</h3>
-
+        <h3>Приклади правильних імен та символи $ і _</h3>
         <pre><code>let userName;
 let test123;
 let _name;
-let $price;</code></pre>
+let $price;
+
+// Символи $ та _ є повноцінними дозволеними символами для імен змінних:
+let $ = 1;
+let _ = 2;
+console.log($ + _); // Виведе 3</code></pre>
 
         <h3>Верблюжий регістр (camelCase)</h3>
-
         <p>
-          Якщо ім'я змінної складається з декількох слів, зазвичай
-          використовують camelCase.
+          Якщо ім'я змінної складається з кількох слів, використовують стиль
+          <a href="https://wikipedia.org" target="_blank">camelCase</a>
+          (перше слово з маленької літери, кожне наступне — з великої, без
+          пробілів): <code>let myVeryLongName;</code>.
         </p>
 
-        <p>
-          Слова пишуться разом, без пробілів, а кожне наступне слово починається
-          з великої букви. Перше слово пишеться з маленької букви.
-        </p>
-
-        <pre><code>let myVeryLongName;</code></pre>
-
-        <p>
-          Детальніше про
-          <a
-            href="https://uk.wikipedia.org/wiki/Верблюжий_регістр"
-            target="_blank"
+        <!-- Візуалізатор для $ + _ -->
+        <div class="conversion-result">
+          <button
+            id="vis-dollar-underscore-btn"
+            style="background-color: #15803d"
           >
-            верблюжий регістр </a
-          >.
-        </p>
-
-        <h3>Символи $ та _</h3>
-
-        <p>
-          Символи долара ($) та підкреслення (_) також можна використовувати в
-          іменах змінних.
-        </p>
-
-        <pre><code>let $ = 1;
-let _ = 2;
-
-alert($ + _); // Виведе 3</code></pre>
-
-        <button onclick="runNaming()">Запустити код</button>
-
-        <p id="naming-result"></p>
+            ▶ Запустити приклад: let $ = 1; let _ = 2; $ + _
+          </button>
+          <div
+            id="naming-result"
+            style="margin-top: 10px; font-weight: bold; color: #166534"
+          ></div>
+        </div>
       </section>
+
       <!-- ТЕМА 5: Регістр та нелатинські символи -->
       <section>
         <h2>Регістр та нелатинські символи</h2>
 
-        <h3>Регістр має значення</h3>
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом при порівнянні імен змінних?</strong
+          >
+          <p>
+            JavaScript є мовою,
+            <strong>чутливою до регістру (case-sensitive)</strong>: рушій
+            порівнює імена за їхніми числовими кодами символів Unicode. Маленька
+            літера <code>a</code> (код 97) і велика літера <code>A</code>
+            (код 65) для нього — абсолютно різні символи!
+          </p>
+        </div>
 
-        <p>
-          Змінні з іменами <strong>apple</strong> та <strong>APPLE</strong> — це
-          дві різні змінні. JavaScript розрізняє великі та маленькі літери.
-        </p>
+        <pre><code>let apple = "apple"; // перша коробка
+let APPLE = "APPLE"; // друга, зовсім інша коробка!
 
-        <pre><code>let apple = "apple";
-let APPLE = "APPLE";
-
-alert(apple);
-alert(APPLE);</code></pre>
-
-        <button onclick="runCaseExample()">Запустити код</button>
-
-        <h3>Нелатинські букви</h3>
-
-        <p>
-          У JavaScript можна використовувати літери різних мов, зокрема
-          українські та китайські. Але зазвичай рекомендується використовувати
-          латиницю, щоб код було легше читати іншим програмістам.
-        </p>
-
-        <pre><code>let назва = "Мій сайт";
+// Нелатинські символи технічно дозволені, але в командній розробці так не пишуть:
+let назва = "Мій сайт";
 let 你好 = "Привіт!";</code></pre>
+
+        <!-- Візуалізатор двох різних коробок apple та APPLE -->
+        <div class="conversion-result">
+          <button
+            id="vis-case-btn"
+            style="background-color: #2563eb; margin-bottom: 12px"
+          >
+            ▶ Порівняти apple та APPLE у пам'яті
+          </button>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="case-box-lower"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 Коробка №1: <code>apple</code></strong>
+              <div
+                id="case-val-lower"
+                style="font-family: monospace; margin-top: 6px"
+              >
+                (очікування)
+              </div>
+            </div>
+            <div
+              id="case-box-upper"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 Коробка №2: <code>APPLE</code></strong>
+              <div
+                id="case-val-upper"
+                style="font-family: monospace; margin-top: 6px"
+              >
+                (очікування)
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
+
       <!-- ТЕМА 6: Зарезервовані слова -->
       <section>
         <h2>Зарезервовані слова</h2>
 
         <p>
-          У JavaScript є список зарезервованих слів, які не можна
-          використовувати як імена змінних, тому що ці слова вже
-          використовуються самою мовою.
+          У JavaScript є список спеціальних команд (ключових слів), які вже
+          зайняті самою мовою — їх <strong>заборонено</strong> використовувати
+          як імена змінних (наприклад: <code>let</code>, <code>const</code>,
+          <code>var</code>, <code>class</code>, <code>return</code>,
+          <code>function</code>, <code>if</code>, <code>for</code>,
+          <code>await</code>).
         </p>
 
-        <p>
-          Наприклад: <strong>let, class, return, function</strong>
-          — це зарезервовані слова.
-        </p>
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">❌ Неправильно (SyntaxError)</div>
+            <pre><code>let let = 5;       // Помилка!
+let return = 5;    // Помилка!
+let class = 10;    // Помилка!</code></pre>
+          </div>
 
-        <h3>Приклади неправильного коду</h3>
-
-        <pre><code>let let = 5;       // Помилка
-let return = 5;    // Помилка
-let class = 10;    // Помилка</code></pre>
-
-        <p>
-          Такий код викличе синтаксичну помилку (SyntaxError), оскільки
-          зарезервовані слова не можна використовувати як назви змінних.
-        </p>
-
-        <h3>Як правильно?</h3>
-
-        <p>Замість зарезервованих слів використовуй інші назви:</p>
-
-        <pre><code>let userName = "Anna";
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">✅ Як правильно назвати</div>
+            <pre><code>let userName = "Anna";
 let result = 5;
 let myClass = "JavaScript";</code></pre>
+          </div>
+        </div>
 
-        <p>
-          Детальніше можна прочитати в
-          <a
-            href="https://developer.mozilla.org/uk/docs/Web/JavaScript/Reference/Lexical_grammar#ключові_слова"
-            target="_blank"
-          >
-            документації MDN про ключові слова JavaScript </a
+        <p style="margin-top: 14px">
+          Детальніше про всі ключові слова можна прочитати в
+          <a href="https://mozilla.org" target="_blank"
+            >документації MDN (Lexical grammar — Keywords)</a
           >.
         </p>
       </section>
@@ -539,90 +1323,437 @@ let myClass = "JavaScript";</code></pre>
       <p>My Cheat Sheets © 2026</p>
     </footer>
     <script>
-      // Приклад із декількома змінними
-      function runVariables() {
-        let user = "John";
-        let age = 25;
-        let message = "Hello";
+      // Секція 1: Візуалізатор створення коробки в пам'яті
+      const memCard = document.getElementById("mem-box-card");
+      const memLabel = document.getElementById("mem-box-label");
+      const memValue = document.getElementById("mem-box-value");
+      const memExplain = document.getElementById("mem-box-explain");
 
-        alert(user + ", " + age + ", " + message);
-      }
+      document
+        .getElementById("vis-box-declare")
+        .addEventListener("click", () => {
+          memCard.style.border = "2px solid #eab308";
+          memCard.style.backgroundColor = "#fef9c3";
+          memLabel.textContent = "Наліпка: Surname";
+          memValue.textContent = "Вміст: undefined (поки порожньо)";
+          memExplain.textContent =
+            "Крок 1: Коробка створена в пам'яті, але значення ще не поклали — тому там undefined.";
+        });
 
-      // Приклад зі зміною значення змінної
-      function runExample() {
-        let message;
+      document
+        .getElementById("vis-box-assign")
+        .addEventListener("click", () => {
+          memCard.style.border = "2px solid #16a34a";
+          memCard.style.backgroundColor = "#dcfce7";
+          memLabel.textContent = "Наліпка: Surname";
+          memValue.textContent = 'Вміст: "John"';
+          memExplain.textContent =
+            'Крок 2: Оператор = поклав рядок "John" усередину коробки Surname!';
+        });
 
-        message = "Привіт!";
-        message = "Світ!";
-
-        alert(message);
-      }
-      // Функція запуску прикладу
-      function runSurname() {
-        var Surname = "John";
-
-        // Виводимо результат на сторінку
-        document.getElementById("surname-result").textContent = Surname;
-      }
-
-      // Запуск прикладу з іменами змінних
-      function runNaming() {
-        let $ = 1;
-        let _ = 2;
-
-        // Виводимо суму змінних
-        document.getElementById("naming-result").textContent =
-          "Результат: " + ($ + _);
-      }
-
-      // Приклад: великі та маленькі літери
-      function runCaseExample() {
-        let apple = "apple";
-        let APPLE = "APPLE";
-
-        alert(apple);
-        alert(APPLE);
-      }
-
-      // Картка var
+      document.getElementById("vis-box-read").addEventListener("click", () => {
+        memCard.style.border = "2px solid #2563eb";
+        memCard.style.backgroundColor = "#dbeafe";
+        memLabel.textContent = "Наліпка: Surname";
+        memValue.textContent = 'Вміст: "John"';
+        memExplain.textContent =
+          'Крок 3: console.log(Surname) зазирнув у коробку і вивів на екран: "John"!';
+      });
+      // Секція 2: Візуалізація роботи var, let, const у трьох картках
       function runVar() {
         var name = "John";
+        var firstVal = name;
         name = "Anna";
 
-        document.getElementById("var-result").textContent =
-          "Результат: " + name;
+        const box = document.getElementById("var-result");
+        box.style.display = "block";
+        box.innerHTML =
+          `📦 Коробка <code>name</code>:<br>` +
+          `Було: <s>"${firstVal}"</s> → Стало: <strong>"${name}"</strong>`;
       }
 
-      // Картка let
       function runLet() {
         let age = 25;
+        const firstAge = age;
         age = 30;
 
-        document.getElementById("let-result").textContent = "Результат: " + age;
+        const box = document.getElementById("let-result");
+        box.style.display = "block";
+        box.innerHTML =
+          `📦 Коробка <code>age</code>:<br>` +
+          `Було: <s>${firstAge}</s> → Стало: <strong>${age}</strong>`;
       }
 
-      // Картка const
       function runConst() {
         const pi = 3.14;
 
-        document.getElementById("const-result").textContent =
-          "Результат: " + pi;
+        const box = document.getElementById("const-result");
+        box.style.display = "block";
+        box.innerHTML =
+          `🔒 Константа <code>pi</code>:<br>` +
+          `Зафіксовано назавжди: <strong>${pi}</strong>`;
       }
+      // Секція 3: Візуалізатор поведінки var
+      const varDetailBox = document.getElementById("var-detail-box");
+      const varDetailVal = document.getElementById("var-detail-val");
+      const varDetailExplain = document.getElementById("var-detail-explain");
 
-      // Область видимості let
-      function runLetScope() {
-        let age = 30;
-        let result = "";
+      document
+        .getElementById("vis-var-redeclare")
+        .addEventListener("click", () => {
+          var name = "John";
+          var name = "Anna";
 
+          varDetailBox.style.borderColor = "#eab308";
+          varDetailBox.style.backgroundColor = "#fef9c3";
+          varDetailVal.innerHTML =
+            'var name: <s>"John"</s> → <strong>"Anna"</strong>';
+          varDetailExplain.textContent =
+            '⚠️ Жодної помилки не виникло! Друге оголошення var name = "Anna" просто затерло попереднє значення "John".';
+        });
+
+      document.getElementById("vis-var-leak").addEventListener("click", () => {
         if (true) {
-          let age = 25;
-          result += "Всередині блоку: " + age + "\n";
+          var leakedSecret = "Я вийшла з if!";
         }
 
-        result += "Зовні блоку: " + age;
+        varDetailBox.style.borderColor = "#dc2626";
+        varDetailBox.style.backgroundColor = "#fee2e2";
+        varDetailVal.textContent = `Зовні блока if: "${leakedSecret}"`;
+        varDetailExplain.textContent =
+          "🚨 Змінна була створена всередині if { ... }, але пройшла крізь фігурні дужки назовні й засмітила зовнішній код!";
+      });
+      // Секція 4: Покроковий візуалізатор блочної області видимості let
+      const letOuterCard = document.getElementById("let-outer-card");
+      const letOuterVal = document.getElementById("let-outer-val");
+      const letInnerCard = document.getElementById("let-inner-card");
+      const letInnerVal = document.getElementById("let-inner-val");
+      const letRoomsExplain = document.getElementById("let-rooms-explain");
 
-        document.getElementById("let-scope-result").textContent = result;
+      document
+        .getElementById("vis-let-step-1")
+        .addEventListener("click", () => {
+          letOuterCard.style.borderColor = "#2563eb";
+          letOuterCard.style.backgroundColor = "#dbeafe";
+          letOuterVal.innerHTML = "📦 <strong>let age = 30</strong>";
+
+          letInnerCard.style.borderColor = "#cbd5e1";
+          letInnerCard.style.backgroundColor = "#f8fafc";
+          letInnerVal.textContent = "(поки порожньо)";
+
+          letRoomsExplain.textContent =
+            "Крок 1: У зовнішній кімнаті створено коробку age зі значенням 30.";
+        });
+
+      document
+        .getElementById("vis-let-step-2")
+        .addEventListener("click", () => {
+          letInnerCard.style.borderColor = "#16a34a";
+          letInnerCard.style.backgroundColor = "#dcfce7";
+          letInnerVal.innerHTML =
+            "📦 <strong>let age = 25</strong> (console.log → 25)";
+
+          letRoomsExplain.textContent =
+            "Крок 2: Усередині if створилася НОВА коробка age = 25! Зовнішня age = 30 при цьому не змінилася.";
+        });
+
+      document
+        .getElementById("vis-let-step-3")
+        .addEventListener("click", () => {
+          letInnerCard.style.border = "2px dashed #94a3b8";
+          letInnerCard.style.backgroundColor = "#f1f5f9";
+          letInnerVal.textContent = "💨 Блок закрився — коробка зникла!";
+
+          letOuterCard.style.borderColor = "#2563eb";
+          letOuterCard.style.backgroundColor = "#dbeafe";
+          letOuterVal.innerHTML =
+            "📦 <strong>let age = 30</strong> (console.log → 30)";
+
+          letRoomsExplain.textContent =
+            "✅ Крок 3: Коли ми вийшли з if, внутрішня коробка зникла, а зовнішня age так і залишилася 30!";
+        });
+      // Секція 5: Візуалізатор захисту константи const
+      const constLockBox = document.getElementById("const-lock-box");
+      const constLockVal = document.getElementById("const-lock-val");
+      const constLockExplain = document.getElementById("const-lock-explain");
+
+      document
+        .getElementById("vis-const-step-1")
+        .addEventListener("click", () => {
+          constLockBox.style.borderColor = "#16a34a";
+          constLockBox.style.backgroundColor = "#dcfce7";
+          constLockVal.innerHTML =
+            "🔒 <strong>const pi = 3.14</strong> (Замкнено)";
+          constLockExplain.textContent =
+            "Крок 1: Створено константу pi = 3.14 і повішено замок на переприсвоєння.";
+        });
+
+      document
+        .getElementById("vis-const-step-2")
+        .addEventListener("click", () => {
+          constLockBox.style.borderColor = "#dc2626";
+          constLockBox.style.backgroundColor = "#fee2e2";
+          constLockVal.innerHTML =
+            "❌ <strong>TypeError</strong> (pi залишилось 3.14)";
+          constLockExplain.textContent =
+            "Крок 2: Спроба виконати pi = 5 заблокована замком! Браузер видав помилку TypeError: Assignment to constant variable.";
+        });
+
+      document
+        .getElementById("vis-const-step-3")
+        .addEventListener("click", () => {
+          const colors = ["red"];
+          colors.push("green");
+          constLockBox.style.borderColor = "#2563eb";
+          constLockBox.style.backgroundColor = "#dbeafe";
+          constLockVal.innerHTML = `📦 const colors = [${colors.map((c) => `"${c}"`).join(", ")}]`;
+          constLockExplain.textContent =
+            'Крок 3: Замок висить на самій змінній colors, але додавати елементи всередину масиву через .push("green") дозволено!';
+        });
+      // Секція 6: Інтерактивний помічник вибору між const, let та var
+      const usecaseCard = document.getElementById("usecase-result-card");
+      const usecaseBadge = document.getElementById("usecase-badge");
+      const usecaseExplain = document.getElementById("usecase-explain");
+
+      document
+        .getElementById("pick-usecase-const")
+        .addEventListener("click", () => {
+          usecaseCard.style.borderColor = "#16a34a";
+          usecaseCard.style.backgroundColor = "#dcfce7";
+          usecaseBadge.style.color = "#166534";
+          usecaseBadge.textContent = "✅ Обирай: const (Константа)";
+          usecaseExplain.textContent =
+            "Ці значення не потрібно перезаписувати новою змінною. const захистить їх від випадкової заміни у великому коді.";
+        });
+
+      document
+        .getElementById("pick-usecase-let")
+        .addEventListener("click", () => {
+          usecaseCard.style.borderColor = "#2563eb";
+          usecaseCard.style.backgroundColor = "#dbeafe";
+          usecaseBadge.style.color = "#1e3a8a";
+          usecaseBadge.textContent = "✅ Обирай: let (Змінна)";
+          usecaseExplain.textContent =
+            "Значення лічильника чи суми постійно оновлюється (count = count + 1), тому тут потрібен саме let.";
+        });
+
+      document
+        .getElementById("pick-usecase-var")
+        .addEventListener("click", () => {
+          usecaseCard.style.borderColor = "#dc2626";
+          usecaseCard.style.backgroundColor = "#fee2e2";
+          usecaseBadge.style.color = "#991b1b";
+          usecaseBadge.textContent = "🚫 У сучасному коді — НІКОЛИ!";
+          usecaseExplain.textContent =
+            "Після виходу стандарту ES6 у 2015 році var повністю замінили на const та let. Знати його потрібно лише для читання старих проєктів.";
+        });
+      // Секція 7: Візуалізатор області видимості та Hoisting / TDZ
+      const shRoomCard = document.getElementById("sh-room-card");
+      const shRoomText = document.getElementById("sh-room-text");
+      const shConsoleCard = document.getElementById("sh-console-card");
+      const shConsoleText = document.getElementById("sh-console-text");
+
+      document.getElementById("vis-scope-var").addEventListener("click", () => {
+        shRoomCard.style.borderColor = "#eab308";
+        shRoomCard.style.backgroundColor = "#fef9c3";
+        shRoomText.textContent =
+          "Блок if { var first = 'Я var'; } закрився, але безвідповідальна var пройшла крізь стіни дужок назовні!";
+
+        shConsoleCard.style.borderColor = "#16a34a";
+        shConsoleCard.style.backgroundColor = "#dcfce7";
+        shConsoleText.style.color = "#166534";
+        shConsoleText.textContent = '> console.log(first) → "Я var"';
+      });
+
+      document.getElementById("vis-scope-let").addEventListener("click", () => {
+        shRoomCard.style.borderColor = "#2563eb";
+        shRoomCard.style.backgroundColor = "#dbeafe";
+        shRoomText.textContent =
+          "Блок if { let second = 'Я let'; } зачинився — змінна знищена з пам'яті разом із бункером!";
+
+        shConsoleCard.style.borderColor = "#dc2626";
+        shConsoleCard.style.backgroundColor = "#fee2e2";
+        shConsoleText.style.color = "#991b1b";
+        shConsoleText.textContent =
+          "> ❌ ReferenceError: second is not defined";
+      });
+
+      document.getElementById("vis-hoist-var").addEventListener("click", () => {
+        shRoomCard.style.borderColor = "#eab308";
+        shRoomCard.style.backgroundColor = "#fef9c3";
+        shRoomText.textContent =
+          "Режисер заздалегідь виділив кімнату для var і поклав туди порожній костюм undefined. Привид уже є, а даних ще нема!";
+
+        shConsoleCard.style.borderColor = "#eab308";
+        shConsoleCard.style.backgroundColor = "#fef9c3";
+        shConsoleText.style.color = "#854d0e";
+        shConsoleText.textContent =
+          "> console.log(first) → undefined (без помилки!)";
+      });
+
+      document.getElementById("vis-hoist-let").addEventListener("click", () => {
+        shRoomCard.style.borderColor = "#dc2626";
+        shRoomCard.style.backgroundColor = "#fee2e2";
+        shRoomText.textContent =
+          "Суворий охоронець (TDZ) повісив замок на двері let second до самого рядка її оголошення. Заглядати раніше заборонено!";
+
+        shConsoleCard.style.borderColor = "#dc2626";
+        shConsoleCard.style.backgroundColor = "#fee2e2";
+        shConsoleText.style.color = "#991b1b";
+        shConsoleText.textContent =
+          "> ❌ ReferenceError: Cannot access 'second' before initialization";
+      });
+      // Секція 8: Тренажер перевірки імені змінної
+      const varNameInput = document.getElementById("var-name-input");
+      const varNameFeedback = document.getElementById("var-name-feedback");
+
+      function validateVariableName(rawName) {
+        const name = rawName.trim();
+        const reserved = [
+          "let",
+          "const",
+          "var",
+          "if",
+          "else",
+          "for",
+          "while",
+          "function",
+          "return",
+          "class",
+        ];
+
+        if (!name) {
+          varNameFeedback.style.borderColor = "#eab308";
+          varNameFeedback.style.backgroundColor = "#fef9c3";
+          varNameFeedback.style.color = "#854d0e";
+          varNameFeedback.textContent = "⚠️ Поле порожнє! Введи назву змінної.";
+          return;
+        }
+
+        if (reserved.includes(name)) {
+          varNameFeedback.style.borderColor = "#dc2626";
+          varNameFeedback.style.backgroundColor = "#fee2e2";
+          varNameFeedback.style.color = "#991b1b";
+          varNameFeedback.textContent = `❌ SyntaxError! Слово "${name}" зарезервоване самою мовою JavaScript — так називати змінну заборонено.`;
+          return;
+        }
+
+        if (/^[0-9]/.test(name)) {
+          varNameFeedback.style.borderColor = "#dc2626";
+          varNameFeedback.style.backgroundColor = "#fee2e2";
+          varNameFeedback.style.color = "#991b1b";
+          varNameFeedback.textContent = `❌ SyntaxError! Ім'я "${name}" починається з цифри — у JavaScript це заборонено!`;
+          return;
+        }
+
+        if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(name)) {
+          varNameFeedback.style.borderColor = "#dc2626";
+          varNameFeedback.style.backgroundColor = "#fee2e2";
+          varNameFeedback.style.color = "#991b1b";
+          varNameFeedback.textContent = `❌ SyntaxError! Ім'я "${name}" містить пробіли, дефіс або кирилицю. Використовуй лише латиницю, цифри, _ або $.`;
+          return;
+        }
+
+        if (/^[A-Z]/.test(name)) {
+          varNameFeedback.style.borderColor = "#eab308";
+          varNameFeedback.style.backgroundColor = "#fef9c3";
+          varNameFeedback.style.color = "#854d0e";
+          varNameFeedback.textContent = `🟡 Код спрацює, але за правилом camelCase звичайні змінні починають із маленької літери (з великої пишуть лише Класи та Конструктори).`;
+          return;
+        }
+
+        varNameFeedback.style.borderColor = "#16a34a";
+        varNameFeedback.style.backgroundColor = "#dcfce7";
+        varNameFeedback.style.color = "#166534";
+        varNameFeedback.textContent = `✅ Ідеально! Назва "${name}" повністю валідна і відповідає стандарту camelCase!`;
       }
+
+      document
+        .getElementById("check-var-name-btn")
+        .addEventListener("click", () => {
+          validateVariableName(varNameInput.value);
+        });
+
+      document
+        .getElementById("test-bad-name-btn")
+        .addEventListener("click", () => {
+          varNameInput.value = "1user";
+          validateVariableName("1user");
+        });
+      // Тема 2: Оголошення 3 змінних
+      document
+        .getElementById("vis-multi-vars-btn")
+        .addEventListener("click", () => {
+          const items = [
+            { id: 1, val: '"John" (String)' },
+            { id: 2, val: "25 (Number)" },
+            { id: 3, val: '"Hello" (String)' },
+          ];
+          items.forEach((item, idx) => {
+            setTimeout(() => {
+              const box = document.getElementById(`multi-box-${item.id}`);
+              const val = document.getElementById(`multi-val-${item.id}`);
+              box.style.borderColor = "#16a34a";
+              box.style.backgroundColor = "#dcfce7";
+              val.textContent = item.val;
+            }, idx * 350);
+          });
+        });
+
+      // Тема 3: Динамічна типізація (заміна вмісту коробки message)
+      const dynCard = document.getElementById("dyn-box-card");
+      document
+        .getElementById("vis-dyn-step-1")
+        .addEventListener("click", () => {
+          dynCard.style.borderColor = "#eab308";
+          dynCard.style.backgroundColor = "#fef9c3";
+          dynCard.innerHTML =
+            '📦 Коробка <code>message</code>: зараз усередині <strong>"Привіт!"</strong> (тип: String)';
+        });
+      document
+        .getElementById("vis-dyn-step-2")
+        .addEventListener("click", () => {
+          dynCard.style.borderColor = "#16a34a";
+          dynCard.style.backgroundColor = "#dcfce7";
+          dynCard.innerHTML =
+            '📦 Коробка <code>message</code>: старе викинули, тепер усередині <strong>"Світ!"</strong> (тип: String)';
+        });
+      document
+        .getElementById("vis-dyn-step-3")
+        .addEventListener("click", () => {
+          dynCard.style.borderColor = "#2563eb";
+          dynCard.style.backgroundColor = "#dbeafe";
+          dynCard.innerHTML =
+            "📦 Коробка <code>message</code>: легко змінила тип і тепер зберігає число <strong>2026</strong> (тип: Number)!";
+        });
+
+      // Тема 4: Символи $ та _
+      document
+        .getElementById("vis-dollar-underscore-btn")
+        .addEventListener("click", () => {
+          let $ = 1;
+          let _ = 2;
+          document.getElementById("naming-result").textContent =
+            `✅ Обидва символи дозволені! $ (${$}) + _ (${_}) = ${$ + _}`;
+        });
+
+      // Тема 5: Чутливість до регістру (apple vs APPLE)
+      document.getElementById("vis-case-btn").addEventListener("click", () => {
+        let apple = "apple";
+        let APPLE = "APPLE";
+
+        const lowerBox = document.getElementById("case-box-lower");
+        const upperBox = document.getElementById("case-box-upper");
+        lowerBox.style.borderColor = "#16a34a";
+        lowerBox.style.backgroundColor = "#dcfce7";
+        document.getElementById("case-val-lower").textContent =
+          `Вміст: "${apple}"`;
+
+        upperBox.style.borderColor = "#2563eb";
+        upperBox.style.backgroundColor = "#dbeafe";
+        document.getElementById("case-val-upper").textContent =
+          `Вміст: "${APPLE}" (зовсім інша змінна!)`;
+      });
     </script>
   </body>
 </html>
