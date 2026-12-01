@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REST API &amp; async/await — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+      <h1>Asynchronous JavaScript &amp; REST API</h1>
+      <p>async/await, try...catch, HTTP, JSON, Fetch та CRUD-операції</p>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Frontend & Backend + Протокол HTTP -->
+      <section id="http-json" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Frontend &amp; Backend і протокол HTTP</h2>
+          </div>
+        </div>
+
+        <p>
+          Веб-застосунок завжди поділяється на дві частини:
+          <strong>Frontend</strong> (клієнт у браузері користувача: HTML, CSS,
+          JS) та <strong>Backend</strong> (серверна програма + база даних).
+          Спілкуються вони між собою за правилами протоколу
+          <strong>HTTP (Hypertext Transfer Protocol)</strong> за принципом
+          <strong>«Запит (Request) → Відповідь (Response)»</strong>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом, коли ви відкриваєте сайт або
+            натискаєте кнопку?</strong
+          >
+          <ul>
+            <li>
+              <b>Крок 1 (HTTP-запит / Request):</b> браузер формує посилку на
+              сервер, у якій вказує <b>адресу (URL / маршрут)</b>,
+              <b>HTTP-метод</b> (що саме хочемо зробити: <code>GET</code>,
+              <code>POST</code> тощо), <b>заголовки (Headers)</b> із метаданими
+              та (за потреби) <b>тіло запиту (Body)</b> із даними.
+            </li>
+            <li>
+              <b>Крок 2 (Обробка на Backend):</b> серверна програма знаходить
+              потрібний маршрут (роут, наприклад <code>/api/product/111</code>),
+              дістає або зберігає дані в базі даних (Database) і готує
+              відповідь.
+            </li>
+            <li>
+              <b>Крок 3 (HTTP-відповідь / Response):</b> сервер повертає
+              браузеру <b>статус-код</b> (наприклад, <code>200 OK</code> або
+              <code>404 Not Found</code>), заголовки та самі дані (HTML або
+              JSON).
+            </li>
+            <li>
+              <b>Сесії та Cookies:</b> сам по собі HTTP не пам'ятає попередніх
+              запитів (він <i>stateless</i> — без стану). Щоб сайт «пам'ятав»,
+              що ви увійшли в акаунт, браузер і сервер передають у заголовках
+              <b>Cookies</b> або токени сесії.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Візуальна схема ланцюжка завантаження -->
+        <h3>1.1. Схема взаємодії: Клієнт (Frontend) ↔ Сервер (Backend + DB)</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Порядок проходження запиту через інтернет (зі слайдів)
+          </div>
+          <pre><code>┌──────────────────────────┐    1. HTTP Request (GET /products/123)    ┌──────────────────────────┐
+│   Frontend (Браузер)     │ ────────────────────────────────────────▶ │   Backend (Web Server)   │
+│  • HTML / CSS / JS       │                                           │  • Роутинг (Маршрути)    │
+│  • User Interface        │ ◀──────────────────────────────────────── │  • Мова бекенду + DB     │
+└──────────────────────────┘    2. HTTP Response (200 OK + HTML/JSON)  └──────────────────────────┘</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця всіх 9 HTTP-методів зі слайду -->
+        <h3>1.2. Методи HTTP-запитів (що клієнт просить зробити)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Призначення</th>
+              <th>Частота використання</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET</code></td>
+              <td>Отримати дані з сервера (тільки читання, без зміни даних)</td>
+              <td>⭐ Основний (CRUD: Read)</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td>
+                Надіслати нові дані на сервер (створення нового запису /
+                відправка форми)
+              </td>
+              <td>⭐ Основний (CRUD: Create)</td>
+            </tr>
+            <tr>
+              <td><code>PUT</code></td>
+              <td>Повністю замінити існуючий ресурс новими даними</td>
+              <td>⭐ Основний (CRUD: Update)</td>
+            </tr>
+            <tr>
+              <td><code>PATCH</code></td>
+              <td>
+                Частково оновити ресурс (змінити лише одне-два поля, наприклад
+                тільки ім'я)
+              </td>
+              <td>⭐ Основний (CRUD: Update)</td>
+            </tr>
+            <tr>
+              <td><code>DELETE</code></td>
+              <td>Видалити вказаний ресурс на сервері</td>
+              <td>⭐ Основний (CRUD: Delete)</td>
+            </tr>
+            <tr>
+              <td><code>HEAD</code></td>
+              <td>
+                Те саме, що <code>GET</code>, але повертає тільки заголовки без
+                тіла відповіді
+              </td>
+              <td>Службовий (перевірка розміру/наявності файлу)</td>
+            </tr>
+            <tr>
+              <td><code>OPTIONS</code></td>
+              <td>
+                Запитує у сервера дозволені методи та налаштування з'єднання
+                (CORS)
+              </td>
+              <td>Службовий (автоматично робить браузер)</td>
+            </tr>
+            <tr>
+              <td><code>CONNECT</code> / <code>TRACE</code></td>
+              <td>
+                Встановлення тунелю (для HTTPS-проксі) та діагностичне відлуння
+                запиту
+              </td>
+              <td>Рідкісні низькорівневі методи</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 3: Таблиця HTTP статус-кодів зі слайду -->
+        <h3>1.3. Статус-коди HTTP-відповідей (5 груп за першою цифрою)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Група</th>
+              <th>Значення групи</th>
+              <th>Найвідоміші коди на практиці</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1xx</code></td>
+              <td>Інформаційні (запит прийнято, процес триває)</td>
+              <td>
+                <code>100 Continue</code>, <code>101 Switching Protocols</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>2xx</code></td>
+              <td>✅ <b>Успіх</b> (сервер успішно виконав запит)</td>
+              <td>
+                <code>200 OK</code>, <code>201 Created</code> (створено),
+                <code>204 No Content</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>3xx</code></td>
+              <td>↪️ <b>Переадресація</b> (ресурс переїхав на іншу адресу)</td>
+              <td>
+                <code>301 Moved Permanently</code>, <code>302 Found</code>,
+                <code>304 Not Modified</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>4xx</code></td>
+              <td>
+                ⚠️ <b>Помилка клієнта</b> (неправильний запит або немає прав)
+              </td>
+              <td>
+                <code>400 Bad Request</code>, <code>401 Unauthorized</code>,
+                <code>403 Forbidden</code>, <code>404 Not Found</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>5xx</code></td>
+              <td>🔥 <b>Помилка сервера</b> (впав бекенд або база даних)</td>
+              <td>
+                <code>500 Internal Server Error</code>,
+                <code>502 Bad Gateway</code>,
+                <code>503 Service Unavailable</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Візуалізатор 1 для чайників: Інтерактивний розшифровувач HTTP-кодів -->
+        <h3>
+          1.4. Візуалізатор для чайників: перевір реакцію сервера на різні
+          HTTP-коди
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-http-200" style="background-color: #15803d">
+              🟢 200 OK
+            </button>
+            <button id="vis-http-201" style="background-color: #0d9488">
+              🟢 201 Created
+            </button>
+            <button id="vis-http-301" style="background-color: #2563eb">
+              🔵 301 Redirect
+            </button>
+            <button id="vis-http-401" style="background-color: #d97706">
+              🟡 401 Unauthorized
+            </button>
+            <button id="vis-http-404" style="background-color: #ea580c">
+              🟠 404 Not Found
+            </button>
+            <button id="vis-http-500" style="background-color: #dc2626">
+              🔴 500 Server Error
+            </button>
+          </div>
+
+          <div
+            id="http-code-card"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 14px;
+              border-radius: 8px;
+              transition: all 0.3s;
+            "
+          >
+            <div
+              id="http-code-title"
+              style="font-size: 1.1rem; font-weight: bold"
+            >
+              💡 Натисни на будь-який статус-код вище, щоб зрозуміти, що сталося
+              між клієнтом і сервером!
+            </div>
+            <div
+              id="http-code-desc"
+              style="margin-top: 6px; font-size: 0.95em; color: #334155"
+            ></div>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 2: REST API та AJAX -->
+      <section id="fetch-crud" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>2. Архітектура REST API та концепція AJAX</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>REST (Representational State Transfer)</strong> — це єдиний
+          архітектурний стиль (набір домовленостей), за яким бекенд і фронтенд
+          організують маршрути (URL) та методи роботи з даними. А
+          <strong>AJAX (Asynchronous JavaScript And XML)</strong> — це підхід,
+          який дозволяє сторінці відправляти ці REST-запити у фоновому режимі та
+          оновлювати частину інтерфейсу
+          <strong>без перезавантаження всієї сторінки</strong>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у REST API та AJAX?</strong>
+          <ul>
+            <li>
+              <b
+                >Головне правило REST (Ресурси — це іменники, дії — це
+                HTTP-методи):</b
+              >
+              у правильних REST-адресах не пишуть дієслова на кшталт
+              <code>/getUsers</code> чи <code>/deleteUser</code>. Замість цього
+              пишуть назву сутності (<code>/users</code> або
+              <code>/users/1</code>), а дію визначає сам HTTP-метод
+              (<code>GET</code>, <code>POST</code>, <code>PUT</code>,
+              <code>DELETE</code>).
+            </li>
+            <li>
+              <b>Як працює AJAX (Класичний сайт проти SPA/AJAX):</b> без AJAX
+              кожен клік змушує браузер викинути всю сторінку, завантажити новий
+              HTML з нуля і моргнути білим екраном. Із AJAX JavaScript
+              перехоплює дію, робить фоновий запит (через <code>fetch</code>),
+              отримує легкий <b>JSON</b> і точково змінює лише потрібний блок у
+              DOM!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця маршрутів REST API зі слайду -->
+        <h3>2.1. Класичні маршрути REST API (CRUD на прикладі /users)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>HTTP-метод</th>
+              <th>Маршрут (Endpoint)</th>
+              <th>Що робить сервер (CRUD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/users</code></td>
+              <td>Отримати список <b>усіх</b> користувачів (Read All)</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/users/1</code></td>
+              <td>
+                Отримати <b>одного</b> користувача з <code>id === 1</code> (Read
+                One)
+              </td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td><code>/users</code></td>
+              <td>Створити <b>нового</b> користувача (Create)</td>
+            </tr>
+            <tr>
+              <td><code>PUT</code> / <code>PATCH</code></td>
+              <td><code>/users/1</code></td>
+              <td>Оновити дані користувача з <code>id === 1</code> (Update)</td>
+            </tr>
+            <tr>
+              <td><code>DELETE</code></td>
+              <td><code>/users/1</code></td>
+              <td>Видалити користувача з <code>id === 1</code> (Delete)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Візуалізатор 2 для чайників: Симулятор REST-запитів + порівняння з AJAX -->
+        <h3>
+          2.2. Візуалізатор для чайників: спробуй відправити REST-запит на
+          сервер без перезавантаження!
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-rest-get-all" style="background-color: #2563eb">
+              GET /users
+            </button>
+            <button id="vis-rest-get-one" style="background-color: #0284c7">
+              GET /users/1
+            </button>
+            <button id="vis-rest-post" style="background-color: #15803d">
+              POST /users
+            </button>
+            <button id="vis-rest-put" style="background-color: #d97706">
+              PUT /users/1
+            </button>
+            <button id="vis-rest-delete" style="background-color: #dc2626">
+              DELETE /users/1
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="rest-req-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📤 Запит від Frontend (AJAX):</strong>
+              <div
+                id="rest-req-text"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                "
+              >
+                Обери кнопку вище...
+              </div>
+            </div>
+
+            <div
+              id="rest-res-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📥 Відповідь від Backend (JSON):</strong>
+              <div
+                id="rest-res-text"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  white-space: pre-line;
+                "
+              >
+                (очікування)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 3: Метод fetch() та читання відповіді Response -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>3. Метод fetch() — відправка запитів та читання відповіді</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>fetch(url, options)</code></strong> — сучасний
+          вбудований метод браузера для асинхронних HTTP-запитів, який повертає
+          <strong><code>Promise</code></strong
+          >. Він працює у два етапи: спершу приносить об'єкт відповіді
+          <strong><code>Response</code></strong> (зі статусом та заголовками), а
+          потім спеціальний метод розпаковує тіло відповіді в потрібний формат.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом під час виклику fetch()?</strong>
+          <ul>
+            <li>
+              <b>Етап 1 (Отримання заголовків та перевірка статусу):</b>
+              <code>fetch()</code> вирішується об'єктом <code>Response</code>,
+              щойно сервер надіслав заголовки. На цьому етапі ми перевіряємо
+              <code>res.status === 200</code> (або <code>res.ok</code>), бо
+              <b
+                >сам <code>fetch()</code> не кидає помилку на статуси 404 чи
+                500</b
+              >
+              — він падає у <code>.catch()</code> лише тоді, коли зник інтернет
+              або сервер взагалі недоступний!
+            </li>
+            <li>
+              <b>Етап 2 (Розпакування тіла відповіді):</b> потік даних
+              (ReadableStream) зчитується з мережі обраним методом
+              (<code>res.json()</code>, <code>res.text()</code> тощо). Важливо:
+              прочитати тіло відповіді можна <b>лише один раз</b>!
+            </li>
+            <li>
+              <b>Відправка даних у <code>POST</code> / <code>PUT</code>:</b>
+              якщо ми надсилаємо об'єкт на сервер у полі <code>body</code>, його
+              обов'язково потрібно перетворити на JSON-рядок через
+              <code>JSON.stringify(...)</code> і вказати заголовок
+              <code>"Content-Type": "application/json"</code> (або використати
+              <code>URLSearchParams</code> для форм).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця 5 методів читання відповіді Response зі слайду -->
+        <h3>3.1. П'ять методів читання відповіді (Response) зі слайду</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Що робить</th>
+              <th>Коли застосовується</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>response.json()</code></td>
+              <td>
+                Читає відповідь і декодує її з JSON-рядка у звичайний
+                об'єкт/масив JS
+              </td>
+              <td>⭐ 90% випадків — робота з REST API</td>
+            </tr>
+            <tr>
+              <td><code>response.text()</code></td>
+              <td>Читає відповідь і повертає як звичайний текст (рядок)</td>
+              <td>Отримання HTML-шаблонів, XML або простого тексту</td>
+            </tr>
+            <tr>
+              <td><code>response.formData()</code></td>
+              <td>
+                Повертає відповідь як об'єкт <code>FormData</code> (ключ /
+                значення)
+              </td>
+              <td>Робота з даними HTML-форм</td>
+            </tr>
+            <tr>
+              <td><code>response.blob()</code></td>
+              <td>
+                Повертає відповідь як <code>Blob</code> (бінарний об'єкт із
+                типом файлу)
+              </td>
+              <td>Завантаження картинок, PDF, аудіо чи відео</td>
+            </tr>
+            <tr>
+              <td><code>response.arrayBuffer()</code></td>
+              <td>Повертає низькорівневе бінарне представлення (сирі байти)</td>
+              <td>Робота зі звуком, WebGL або шифруванням файлів</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду зі слайдів -->
+        <h3>
+          3.2. Приклади коду зі слайдів: GET з перевіркою статусу та POST із
+          body
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: GET із перевіркою res.status === 200 та POST із
+            JSON.stringify / URLSearchParams
+          </div>
+          <pre><code>// 1. GET-запит із перевіркою статусу 200 перед розпакуванням JSON:
+fetch("parse.json?test=123", {
+  method: "GET"
+})
+  .then((res) =&gt; {
+    // На 1-му етапі бачимо статус і заголовки, але ще не тіло відповіді:
+    if (res.status === 200) {
+      return res.json();
+    }
+    throw new Error("Помилка сервера: " + res.status);
+  })
+  .then((data) =&gt; {
+    document.querySelector("#js--pre").innerHTML = JSON.stringify(data);
+  })
+  .catch((error) =&gt; {
+    console.log(error);
+  });
+
+
+// 2. POST-запит із відправкою JSON-даних у body:
+fetch("parse.json", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ test: 123 })
+});
+
+
+// 3. POST-запит із відправкою даних форми (URLSearchParams):
+const response = await fetch("https://example.org/post", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/x-www-form-urlencoded"
+  },
+  // Автоматично перетвориться на рядок "username=example&amp;password=password":
+  body: new URLSearchParams({
+    username: "example",
+    password: "password"
+  })
+});</code></pre>
+        </div>
+
+        <!-- Візуалізатор для чайників: Конвеєр посилки fetch() (Етап 1 -> Етап 2) -->
+        <h3>
+          3.3. Візуалізатор для чайників: двохетапний конвеєр посилки
+          <code>fetch()</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-fetch-200" style="background-color: #15803d">
+              ✅ Запит GET (Статус 200 OK → res.json())
+            </button>
+            <button id="vis-fetch-404" style="background-color: #d97706">
+              ⚠️ Запит GET (Статус 404 Not Found!)
+            </button>
+            <button id="vis-fetch-post" style="background-color: #2563eb">
+              📦 Запит POST (Із body: JSON.stringify)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="fetch-stage-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>1️⃣ Етап 1: Коробка <code>Response</code></strong>
+              <div
+                id="fetch-stage-1-text"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                "
+              >
+                (очікування)
+              </div>
+            </div>
+
+            <div
+              id="fetch-stage-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>2️⃣ Етап 2: Розпакування <code>res.json()</code></strong>
+              <div
+                id="fetch-stage-2-text"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                "
+              >
+                (очікування)
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="fetch-vis-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: 500;
+              color: #1e3a8a;
+            "
+          >
+            Натисни кнопку вище, щоб побачити обидва етапи роботи fetch()!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: async та await -->
+      <section id="async-await" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              4. async та await — асинхронний код, який читається як звичайний
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Ключові слова <strong><code>async</code></strong> та
+          <strong><code>await</code></strong> (стандарт ES8 / ES2017) — це
+          зручна «синтаксична обгортка» поверх промісів. Вони дозволяють писати
+          асинхронний код так, ніби він виконується рядок за рядком, повністю
+          позбавляючись від ланцюжків <code>.then()</code>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у функцій із async / await?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Слово <code>async</code> перед функцією:</b> гарантує, що ця
+              функція <b>ЗАВЖДИ повертає <code>Promise</code></b
+              >. Навіть якщо ви напишете всередині <code>return 42;</code>,
+              JavaScript автоматично загорне число у
+              <code>Promise.resolve(42)</code>.
+            </li>
+            <li>
+              <b>2. Слово <code>await</code> перед промісом:</b> ставить на
+              паузу виконання <b>лише самої <code>async</code>-функції</b> (не
+              блокуючи весь браузер та Event Loop!), чекає, поки
+              <code>Promise</code> перейде в стан <code>fulfilled</code>, і
+              дістає з нього готове значення.
+            </li>
+            <li>
+              <b>3. Суворе правило:</b> ключове слово <code>await</code> можна
+              писати <b>тільки всередині функції з <code>async</code></b> (або
+              на верхньому рівні ES-модулів).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Візуальна еволюція зі слайду -->
+        <h3>
+          4.1. Еволюція асинхронного JavaScript: Callbacks → Promises → async /
+          await
+        </h3>
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">Варіант 1: Через ланцюжок .then()</div>
+            <pre><code>fetch("https://jsonplaceholder.typicode.com/todos/1")
+  .then((response) =&gt; response.json())
+  .then((json) =&gt; console.log(json));</code></pre>
+          </div>
+
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              Варіант 2: Через async / await (чисто і просто!)
+            </div>
+            <pre><code>async function fetchData() {
+  const result = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+  const json = await result.json();
+  console.log(json);
+}
+
+fetchData();</code></pre>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Обробка помилок try...catch та типова помилка зі слайду -->
+      <section id="try-catch" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>5. Обробка помилок у async / await через try...catch</h2>
+          </div>
+        </div>
+
+        <p>
+          Коли ми використовували <code>.then()</code>, помилки ловив метод
+          <code>.catch()</code>. У світі <code>async / await</code> для цього
+          використовується класична конструкція
+          <strong><code>try { ... } catch (error) { ... }</code></strong> (і за
+          потреби <code>finally { ... }</code>).
+        </p>
+
+        <!-- Розбір пастки зі слайду! -->
+        <div class="explanation">
+          <strong
+            >Розбір 2 важливих помилок зі слайду (на що звернути увагу):</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Помилка 1 — Спроба використати дані з
+                <code>fetch()</code> зовні:</b
+              >
+              якщо написати <code>console.log(usdOutside * 2)</code> одразу
+              після <code>fetch(...)</code>, код впаде, бо <code>fetch</code> ще
+              не встиг завантажити дані! Усі обчислення з даними сервера треба
+              робити
+              <b>всередині <code>.then()</code> або після <code>await</code></b
+              >.
+            </li>
+            <li>
+              <b
+                >Помилка 2 — Зайвий <code>method: "PUT"</code> при отриманні
+                курсу НБУ:</b
+              >
+              щоб просто отримати дані з API НБУ, потрібен метод
+              <code>"GET"</code> (або не вказувати <code>method</code> взагалі,
+              бо <code>GET</code> іде за замовчуванням).
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Правильна обробка помилок із перевіркою response.ok та try...catch
+          </div>
+          <pre><code>async function fetchData() {
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+
+    // Перевіряємо, чи сервер повернув успішний статус (200-299):
+    if (!response.ok) {
+      throw new Error(`HTTP помилка! Статус: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log("Отримані дані:", data);
+  } catch (error) {
+    // Сюди потраплять і зникнення інтернету, і помилка throw new Error(...)
+    console.error("Сталася помилка:", error.message);
+  } finally {
+    console.log("Запит завершено (вимикаємо індикатор завантаження)");
+  }
+}</code></pre>
+        </div>
+
+        <!-- Візуалізатор для чайників: Стрічка безпеки try...catch...finally -->
+        <h3>
+          5.1. Візуалізатор для чайників: як працює захист
+          <code>try ... catch ... finally</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-try-ok" style="background-color: #15803d">
+              ✅ Запустити успішний запит (try → finally)
+            </button>
+            <button id="vis-try-fail" style="background-color: #dc2626">
+              💥 Імітувати збій мережі / 404 (try → catch → finally)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="tc-box-try"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>1️⃣ Блок <code>try { ... }</code></strong>
+              <div id="tc-text-try" style="margin-top: 4px; font-size: 0.9em">
+                Виконуємо <code>await fetch()</code>
+              </div>
+            </div>
+            <div
+              id="tc-box-catch"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>2️⃣ Блок <code>catch (err)</code></strong>
+              <div id="tc-text-catch" style="margin-top: 4px; font-size: 0.9em">
+                Ловимо помилку, щоб сайт не впав
+              </div>
+            </div>
+            <div
+              id="tc-box-finally"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>3️⃣ Блок <code>finally { ... }</code></strong>
+              <div
+                id="tc-text-finally"
+                style="margin-top: 4px; font-size: 0.9em"
+              >
+                Спрацьовує ЗАВЖДИ у фіналі
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="tc-vis-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Натисни кнопку вище, щоб побачити маршрут коду через try, catch та
+            finally!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 6: Практика з GitHub API та добірка безкоштовних API -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>6. Практика: Отримання аватара користувача з GitHub API</h2>
+          </div>
+        </div>
+
+        <p>
+          Закріпимо <code>async / await</code>, <code>fetch()</code> та
+          маніпуляції з DOM на практичному завданні зі слайду: звернемося до
+          відкритого API GitHub
+          (<code>https://api.github.com/users/{login}</code>), отримаємо
+          JSON-об'єкт профілю та виведемо <strong>аватар</strong> і дані
+          користувача на сторінку.
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: функція getGitHubData(username)
+          </div>
+          <pre><code>async function getGitHubData(username) {
+  const block = document.querySelector("#github-profile");
+
+  try {
+    const response = await fetch(`https://github.com{username}`);
+    if (!response.ok) {
+      throw new Error("Користувача не знайдено!");
+    }
+
+    const data = await response.json();
+
+    // Створюємо картинку аватара і додаємо на сторінку:
+    const img = document.createElement("img");
+    img.src = data.avatar_url;
+    img.alt = data.login;
+    block.append(img);
+  } catch (error) {
+    console.error("Помилка:", error);
+  }
+}</code></pre>
+        </div>
+
+        <!-- Жива інтерактивна картка GitHub профілю -->
+        <h3>
+          6.1. Живий тест GitHub API: введи будь-який логін (напр.
+          <code>mojombo</code>, <code>defunkt</code>, <code>torvalds</code>)
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 14px;
+            "
+          >
+            <input
+              type="text"
+              id="gh-username-input"
+              value="mojombo"
+              placeholder="Введи GitHub логін..."
+              style="
+                padding: 8px 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                min-width: 220px;
+              "
+            />
+            <button id="gh-fetch-btn" style="background-color: #15803d">
+              🔍 Завантажити профіль GitHub
+            </button>
+          </div>
+
+          <div
+            id="gh-result-card"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 16px;
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 14px;
+              border-radius: 10px;
+              min-height: 84px;
+            "
+          >
+            <div id="gh-avatar-box"></div>
+            <div id="gh-info-box" style="font-weight: 500; color: #334155">
+              Натисни кнопку «Завантажити профіль GitHub», щоб отримати реальний
+              аватар і дані користувача!
+            </div>
+          </div>
+        </div>
+
+        <!-- Підрозділ 2: Таблиця відкритих API зі слайду -->
+        <h3>
+          6.2. Корисні відкриті API для тренування та пет-проєктів (зі слайду)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Назва сервісу</th>
+              <th>Посилання на API</th>
+              <th>Які дані можна отримати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>GitHub Users API</strong></td>
+              <td><code>https://api.github.com/users</code></td>
+              <td>
+                Користувачі GitHub, їхні аватари, репозиторії та підписники
+              </td>
+            </tr>
+            <tr>
+              <td><strong>JSONPlaceholder</strong></td>
+              <td><code>https://jsonplaceholder.typicode.com</code></td>
+              <td>
+                Фейкові пости, коментарі, задачі (todos) та користувачі для
+                тестів CRUD
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Fake Store API</strong></td>
+              <td><code>https://fakestoreapi.com</code></td>
+              <td>Товари інтернет-магазину, ціни, категорії, фото та кошики</td>
+            </tr>
+            <tr>
+              <td><strong>SWAPI (Star Wars API)</strong></td>
+              <td><code>https://swapi.dev</code></td>
+              <td>
+                Персонажі, планети, космічні кораблі та фільми «Зоряних війн»
+              </td>
+            </tr>
+            <tr>
+              <td><strong>OpenWeatherMap</strong></td>
+              <td><code>https://openweathermap.org</code></td>
+              <td>
+                Поточна погода та прогноз у будь-якому місті світу (потрібен
+                безкоштовний ключ)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>MockAPI</strong></td>
+              <td><code>https://mockapi.io</code></td>
+              <td>
+                Конструктор власного тестового REST API з повноцінним
+                <code>POST / PUT / DELETE</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Фінальний блок: Запам'ятай -->
+      <section class="conversion-summary">
+        <h2>Запам'ятай</h2>
+        <div class="summary-list">
+          <p>
+            <strong>HTTP та REST API</strong> — фронтенд спілкується з бекендом
+            через методи <code>GET</code> (читання),
+            <code>POST</code> (створення), <code>PUT/PATCH</code> (оновлення) та
+            <code>DELETE</code> (видалення), отримуючи статус-коди
+            <code>2xx</code> (успіх), <code>4xx</code> (помилка клієнта) або
+            <code>5xx</code> (помилка сервера).
+          </p>
+          <p>
+            <strong>Два кроки <code>fetch()</code></strong> — перший
+            <code>await fetch(url)</code> приносить заголовки і статус
+            <code>Response</code>, а другий <code>await res.json()</code>
+            розпаковує тіло відповіді в об'єкт JS.
+          </p>
+          <p>
+            <strong
+              ><code>async / await</code> + <code>try...catch</code></strong
+            >
+            — сучасний стандарт написання асинхронного коду: робить запити
+            схожими на звичайний синхронний код і безпечно ловить будь-які збої.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
+    <script>
+      // =========================================================================
+      // 1. Візуалізатор HTTP статус-кодів
+      // =========================================================================
+      const httpCard = document.getElementById("http-code-card");
+      const httpTitle = document.getElementById("http-code-title");
+      const httpDesc = document.getElementById("http-code-desc");
+
+      const httpCodesInfo = {
+        200: {
+          bg: "#dcfce7",
+          border: "#16a34a",
+          color: "#166534",
+          title: "🟢 200 OK — Успіх!",
+          desc: "Сервер успішно знайшов дані (наприклад, список товарів або курс валют) і відправив їх у браузер.",
+        },
+        201: {
+          bg: "#ccfbf1",
+          border: "#0d9488",
+          color: "#115e59",
+          title: "🟢 201 Created — Новий ресурс створено!",
+          desc: "Зазвичай повертається у відповідь на POST-запит (наприклад, коли ви успішно зареєструвалися або додали пост).",
+        },
+        301: {
+          bg: "#dbeafe",
+          border: "#2563eb",
+          color: "#1e3a8a",
+          title: "🔵 301 Moved Permanently — Постійна переадресація",
+          desc: "Сторінка назавжди переїхала на нову адресу, і браузер автоматично переходить за новим посиланням.",
+        },
+        401: {
+          bg: "#fef9c3",
+          border: "#eab308",
+          color: "#854d0e",
+          title: "🟡 401 Unauthorized — Помилка клієнта: ви не авторизовані!",
+          desc: "Ви намагаєтеся відкрити особистий кабінет без логіна/токена. Спочатку увійдіть в акаунт!",
+        },
+        404: {
+          bg: "#ffedd5",
+          border: "#ea580c",
+          color: "#9a3412",
+          title:
+            "🟠 404 Not Found — Помилка клієнта: сторінку або дані не знайдено!",
+          desc: "Ви ввели неіснуючу адресу або запросили товар/користувача з id, якого немає в базі даних.",
+        },
+        500: {
+          bg: "#fee2e2",
+          border: "#dc2626",
+          color: "#991b1b",
+          title: "🔴 500 Internal Server Error — Внутрішня помилка сервера!",
+          desc: "Клієнт усе зробив правильно, але впав код на бекенді або зник зв'язок із базою даних.",
+        },
+      };
+
+      Object.keys(httpCodesInfo).forEach((code) => {
+        document
+          .getElementById(`vis-http-${code}`)
+          ?.addEventListener("click", () => {
+            const info = httpCodesInfo[code];
+            httpCard.style.backgroundColor = info.bg;
+            httpCard.style.borderColor = info.border;
+            httpTitle.style.color = info.color;
+            httpTitle.textContent = info.title;
+            httpDesc.textContent = info.desc;
+          });
+      });
+
+      // =========================================================================
+      // 2. Візуалізатор REST API маршрутів (без перезавантаження сторінки!)
+      // =========================================================================
+      const restReqBox = document.getElementById("rest-req-box");
+      const restReqText = document.getElementById("rest-req-text");
+      const restResBox = document.getElementById("rest-res-box");
+      const restResText = document.getElementById("rest-res-text");
+
+      function simulateRest(method, url, status, body, color, bg) {
+        restReqBox.style.borderColor = color;
+        restReqBox.style.backgroundColor = bg;
+        restReqText.textContent = `${method} ${url}\n(Сторінка НЕ перезавантажилась!)`;
+
+        restResBox.style.borderColor = color;
+        restResBox.style.backgroundColor = bg;
+        restResText.textContent = `Статус: ${status}\nДані: ${body}`;
+      }
+
+      document
+        .getElementById("vis-rest-get-all")
+        ?.addEventListener("click", () => {
+          simulateRest(
+            "GET",
+            "/users",
+            "200 OK",
+            '[{ "id": 1, "name": "Anna" }, { "id": 2, "name": "John" }]',
+            "#2563eb",
+            "#dbeafe",
+          );
+        });
+
+      document
+        .getElementById("vis-rest-get-one")
+        ?.addEventListener("click", () => {
+          simulateRest(
+            "GET",
+            "/users/1",
+            "200 OK",
+            '{ "id": 1, "name": "Anna", "role": "Admin" }',
+            "#0284c7",
+            "#e0f2fe",
+          );
+        });
+
+      document
+        .getElementById("vis-rest-post")
+        ?.addEventListener("click", () => {
+          simulateRest(
+            "POST",
+            "/users",
+            "201 Created",
+            '{ "id": 3, "name": "Oleg" } (Створено в БД!)',
+            "#16a34a",
+            "#dcfce7",
+          );
+        });
+
+      document.getElementById("vis-rest-put")?.addEventListener("click", () => {
+        simulateRest(
+          "PUT",
+          "/users/1",
+          "200 OK",
+          '{ "id": 1, "name": "Anna-Maria" } (Оновлено!)',
+          "#d97706",
+          "#fef9c3",
+        );
+      });
+
+      document
+        .getElementById("vis-rest-delete")
+        ?.addEventListener("click", () => {
+          simulateRest(
+            "DELETE",
+            "/users/1",
+            "200 OK / 204 No Content",
+            "Користувача #1 видалено з бази!",
+            "#dc2626",
+            "#fee2e2",
+          );
+        });
+      // =========================================================================
+      // 3. Візуалізатор двохетапного конвеєра fetch()
+      // =========================================================================
+      const fetchStage1 = document.getElementById("fetch-stage-1");
+      const fetchStage1Text = document.getElementById("fetch-stage-1-text");
+      const fetchStage2 = document.getElementById("fetch-stage-2");
+      const fetchStage2Text = document.getElementById("fetch-stage-2-text");
+      const fetchExplain = document.getElementById("fetch-vis-explain");
+
+      document
+        .getElementById("vis-fetch-200")
+        ?.addEventListener("click", () => {
+          fetchStage1.style.borderColor = "#eab308";
+          fetchStage1.style.backgroundColor = "#fef9c3";
+          fetchStage1Text.textContent =
+            "res.status === 200 (OK! Заголовки прийшли)";
+
+          fetchStage2.style.borderColor = "#cbd5e1";
+          fetchStage2.style.backgroundColor = "#f8fafc";
+          fetchStage2Text.textContent = "⏳ Розпаковуємо res.json()...";
+          fetchExplain.textContent =
+            "Етап 1: Прийшла коробка Response. Перевірили res.status === 200 — усе добре!";
+
+          setTimeout(() => {
+            fetchStage1.style.borderColor = "#16a34a";
+            fetchStage1.style.backgroundColor = "#dcfce7";
+
+            fetchStage2.style.borderColor = "#16a34a";
+            fetchStage2.style.backgroundColor = "#dcfce7";
+            fetchStage2Text.textContent = 'data = { "test": 123, "ok": true }';
+            fetchExplain.textContent =
+              "✅ Етап 2: Метод res.json() перетворив JSON-рядок у готовий об'єкт JavaScript!";
+          }, 800);
+        });
+
+      document
+        .getElementById("vis-fetch-404")
+        ?.addEventListener("click", () => {
+          fetchStage1.style.borderColor = "#dc2626";
+          fetchStage1.style.backgroundColor = "#fee2e2";
+          fetchStage1Text.textContent = "res.status === 404 (Not Found!)";
+
+          fetchStage2.style.borderColor = "#94a3b8";
+          fetchStage2.style.backgroundColor = "#f1f5f9";
+          fetchStage2Text.textContent =
+            "🛑 Зупинено перевіркою if (res.status === 200)";
+          fetchExplain.textContent =
+            "⚠️ Важливо: сам fetch() НЕ вважає 404 мережевою помилкою! Саме тому ми на 1-му етапі перевіряємо if (res.status === 200) або if (!res.ok)!";
+        });
+
+      document
+        .getElementById("vis-fetch-post")
+        ?.addEventListener("click", () => {
+          fetchStage1.style.borderColor = "#2563eb";
+          fetchStage1.style.backgroundColor = "#dbeafe";
+          fetchStage1Text.textContent = "POST → body: '{\"test\":123}'";
+
+          fetchStage2.style.borderColor = "#16a34a";
+          fetchStage2.style.backgroundColor = "#dcfce7";
+          fetchStage2Text.textContent = "201 Created → Дані збережено!";
+          fetchExplain.textContent =
+            "📦 Під час POST-запиту ми запакували об'єкт у рядок через JSON.stringify({ test: 123 }) і відправили у body!";
+        });
+      // =========================================================================
+      // 4 & 5. Візуалізатор try ... catch ... finally
+      // =========================================================================
+      function runTryCatchVisual(isError) {
+        const boxTry = document.getElementById("tc-box-try");
+        const boxCatch = document.getElementById("tc-box-catch");
+        const boxFinally = document.getElementById("tc-box-finally");
+        const explain = document.getElementById("tc-vis-explain");
+
+        [boxTry, boxCatch, boxFinally].forEach((b) => {
+          b.style.opacity = "0.45";
+          b.style.borderColor = "#cbd5e1";
+          b.style.backgroundColor = "#f8fafc";
+        });
+
+        // Крок 1: try
+        boxTry.style.opacity = "1";
+        boxTry.style.borderColor = "#eab308";
+        boxTry.style.backgroundColor = "#fef9c3";
+        explain.textContent =
+          "Крок 1: Зайшли у блок try { ... }, виконуємо await fetch()...";
+
+        setTimeout(() => {
+          if (isError) {
+            boxTry.style.borderColor = "#dc2626";
+            boxTry.style.backgroundColor = "#fee2e2";
+
+            boxCatch.style.opacity = "1";
+            boxCatch.style.borderColor = "#dc2626";
+            boxCatch.style.backgroundColor = "#fee2e2";
+            explain.textContent =
+              "🚨 Крок 2: Сталася помилка! Код миттєво перестрибнув у блок catch (err) і безпечно її обробив.";
+          } else {
+            boxTry.style.borderColor = "#16a34a";
+            boxTry.style.backgroundColor = "#dcfce7";
+            explain.textContent =
+              "✅ Крок 2: Запит у try пройшов успішно! Блок catch (err) повністю пропускається.";
+          }
+        }, 750);
+
+        setTimeout(() => {
+          boxFinally.style.opacity = "1";
+          boxFinally.style.borderColor = "#2563eb";
+          boxFinally.style.backgroundColor = "#dbeafe";
+          explain.textContent +=
+            " → 🏁 Крок 3: Спрацював обов'язковий finally { ... }!";
+        }, 1500);
+      }
+
+      document
+        .getElementById("vis-try-ok")
+        ?.addEventListener("click", () => runTryCatchVisual(false));
+      document
+        .getElementById("vis-try-fail")
+        ?.addEventListener("click", () => runTryCatchVisual(true));
+
+      // =========================================================================
+      // 6. Практика: Завантаження реального аватара та профілю з GitHub API
+      // =========================================================================
+      const fallbackGitHubUsers = {
+        mojombo: {
+          id: 1,
+          login: "mojombo",
+          avatar_url: "https://githubusercontent.com",
+          html_url: "https://github.com",
+          public_repos: 66,
+          followers: 24000,
+        },
+        defunkt: {
+          id: 2,
+          login: "defunkt",
+          avatar_url: "https://githubusercontent.com",
+          html_url: "https://github.com",
+          public_repos: 107,
+          followers: 22000,
+        },
+        pjhyett: {
+          id: 3,
+          login: "pjhyett",
+          avatar_url: "https://githubusercontent.com",
+          html_url: "https://github.com",
+          public_repos: 8,
+          followers: 8300,
+        },
+        wycats: {
+          id: 4,
+          login: "wycats",
+          avatar_url: "https://githubusercontent.com",
+          html_url: "https://github.com",
+          public_repos: 290,
+          followers: 10200,
+        },
+        torvalds: {
+          id: 1024025,
+          login: "torvalds",
+          avatar_url: "https://githubusercontent.com",
+          html_url: "https://github.com",
+          public_repos: 8,
+          followers: 220000,
+        },
+      };
+
+      function renderGitHubCard(user, isOfflineFallback) {
+        const card = document.getElementById("gh-result-card");
+        const avatarBox = document.getElementById("gh-avatar-box");
+        const infoBox = document.getElementById("gh-info-box");
+
+        const accentColor = isOfflineFallback ? "#2563eb" : "#16a34a";
+        card.style.borderColor = accentColor;
+        card.style.backgroundColor = isOfflineFallback ? "#dbeafe" : "#dcfce7";
+        infoBox.style.color = isOfflineFallback ? "#1e3a8a" : "#166534";
+
+        // Якщо зовнішній аватар заблоковано локальним вікном — малюємо чистий SVG-аватар з ініціалами
+        const initials = user.login.slice(0, 2).toUpperCase();
+        const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://w3.org" width="68" height="68"><rect width="68" height="68" rx="34" fill="%234a2431"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23faf5c6" font-family="Arial" font-weight="bold" font-size="24">${initials}</text></svg>`;
+
+        avatarBox.innerHTML = `<img src="${user.avatar_url}" alt="${user.login}" onerror="this.onerror=null; this.src='${svgFallback}';" style="width: 68px; height: 68px; border-radius: 50%; border: 3px solid ${accentColor}; object-fit: cover; display: block;" />`;
+
+        infoBox.innerHTML =
+          `<strong>👤 Логін:</strong> ${user.login} (ID: ${user.id}) ${isOfflineFallback ? "<small>(локальний кеш)</small>" : ""}<br>` +
+          `<strong>📦 Репозиторіїв:</strong> ${user.public_repos ?? "—"} | <strong>👥 Підписників:</strong> ${user.followers ?? "—"}<br>` +
+          `<a href="${user.html_url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 6px; padding: 4px 10px; background: ${accentColor}; color: #ffffff; border-radius: 6px; text-decoration: none; font-size: 0.9em;">Відкрити профіль ${user.login} на GitHub ↗</a>`;
+      }
+
+      document
+        .getElementById("gh-fetch-btn")
+        ?.addEventListener("click", async () => {
+          const username =
+            document.getElementById("gh-username-input").value.trim() ||
+            "mojombo";
+          const card = document.getElementById("gh-result-card");
+          const avatarBox = document.getElementById("gh-avatar-box");
+          const infoBox = document.getElementById("gh-info-box");
+
+          card.style.borderColor = "#eab308";
+          card.style.backgroundColor = "#fef9c3";
+          avatarBox.innerHTML = "";
+          infoBox.style.color = "#854d0e";
+          infoBox.textContent = `⏳ Завантажуємо профіль "${username}" через await fetch()...`;
+
+          try {
+            const response = await fetch(
+              `https://github.com{encodeURIComponent(username)}`,
+            );
+            if (!response.ok) {
+              throw new Error(
+                `Користувача "${username}" не знайдено (статус ${response.status})`,
+              );
+            }
+
+            const data = await response.json();
+            renderGitHubCard(data, false);
+          } catch (error) {
+            const mock = fallbackGitHubUsers[username.toLowerCase()];
+            if (mock) {
+              renderGitHubCard(mock, true);
+            } else {
+              card.style.borderColor = "#dc2626";
+              card.style.backgroundColor = "#fee2e2";
+              infoBox.style.color = "#991b1b";
+              infoBox.innerHTML =
+                `❌ Мережевий запит заблоковано локальним вікном (${error.message}).<br>` +
+                `Спробуй ввести <strong>mojombo</strong>, <strong>defunkt</strong> або <strong>torvalds</strong>, або відкрий файл у звичайному браузері (Chrome / Live Server).`;
+            }
+          }
+        });
+    </script>
+  </body>
+</html>

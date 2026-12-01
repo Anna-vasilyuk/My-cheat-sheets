@@ -478,56 +478,134 @@ html {
   margin-top: 10px;
 }
 
-/* --- КАРТКИ ТИПІВ ДАНИХ --- */
-.data-types-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 25px;
+/* ==========================================================================
+   КАТЕГОРІЇ ТИПІВ ДАНИХ (data-types.html)
+   ========================================================================== */
+.dt-group-box {
+  border-radius: 12px;
+  padding: 24px 26px;
+  margin: 24px 0;
 }
 
-.data-type-card {
-  padding: 30px;
-  border-radius: 12px;
+.dt-primitive-box {
+  background: var(--yellow);
+  border-left: 6px solid var(--olive);
+}
+
+.dt-object-box {
+  background: var(--blue);
+  border-left: 6px solid var(--burgundy);
+}
+
+.dt-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dt-group-header h3 {
+  margin: 0;
   color: var(--burgundy);
 }
 
-.object-card {
-  background: var(--yellow);
-}
-.primitive-card {
-  background: var(--blue);
+.dt-group-header p {
+  margin: 4px 0 0 0;
+  font-size: 0.95em;
 }
 
-.data-type-card h3 {
-  font-size: 26px;
-  margin-bottom: 15px;
+.dt-badge {
+  color: var(--white);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  font-weight: bold;
 }
 
-.data-type-card p {
-  line-height: 1.6;
-  margin-bottom: 20px;
+.dt-badge-olive {
+  background: var(--olive);
 }
 
-.data-type-links {
-  display: flex;
-  flex-wrap: wrap;
+.dt-badge-burgundy {
+  background: var(--burgundy);
+}
+
+/* Сітка 7 примітивних типів */
+.dt-primitive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 10px;
 }
 
-.data-type-links a {
-  display: inline-block;
-  padding: 10px 16px;
+.dt-mini-card {
   background: var(--white);
-  color: var(--burgundy);
+  padding: 12px;
+  border-radius: 8px;
   text-decoration: none;
-  border-radius: 7px;
-  font-weight: bold;
-  transition: 0.3s;
+  color: var(--burgundy);
+  border: 1px solid rgba(74, 36, 49, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.data-type-links a:hover {
-  background: var(--burgundy);
-  color: var(--white);
+.dt-mini-card:hover,
+.dt-obj-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(74, 36, 49, 0.12);
+}
+
+.dt-mini-card span {
+  font-size: 0.82em;
+  opacity: 0.75;
+  margin-top: 4px;
+  font-family: monospace;
+}
+
+/* Сітка 6 об'єктних типів */
+.dt-object-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.dt-obj-card {
+  background: var(--white);
+  padding: 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--burgundy);
+  border: 1px solid rgba(74, 36, 49, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dt-obj-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 1.05rem;
+}
+
+.dt-obj-card p {
+  margin: 0;
+  font-size: 0.9em;
+  color: #4a3f43;
+}
+
+.dt-obj-card span {
+  margin-top: 12px;
+  font-size: 0.88em;
+  font-weight: bold;
+  color: var(--olive);
 }
 
 /* --- СЕКЦІЇ СТОРІНОК NUMBER ТА OBJECT --- */

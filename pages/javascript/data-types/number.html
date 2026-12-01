@@ -14,58 +14,280 @@
     </header>
 
     <main>
+      <!-- СЕКЦІЯ 1: Що таке Number -->
       <section class="number-section">
-        <h2>Що таке Number?</h2>
+        <h2>1. Що таке Number?</h2>
 
-        <div class="number-card">
-          <h3>Приклади чисел</h3>
+        <p>
+          <strong><code>Number</code></strong> — це примітивний тип даних, який
+          у JavaScript використовується одночасно і для
+          <strong>цілих чисел</strong>, і для <strong>дробових чисел</strong> (з
+          плаваючою крапкою). На відміну від багатьох інших мов програмування,
+          тут немає окремих типів <code>int</code> та <code>float</code>.
+        </p>
 
-          <pre><code>const age = 30;
-const price = 19.99;</code></pre>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у пам'яті числа Number?</strong>
+          <ul>
+            <li>
+              <b>Єдиний стандарт IEEE 754 (64 біти):</b> під кожне число
+              JavaScript виділяє рівно 64 біти пам'яті (8 байтів). Із них 53
+              біти йдуть на самі цифри, 11 бітів — на положення крапки, і 1 біт
+              — на знак (<code>+</code> чи <code>-</code>).
+            </li>
+            <li>
+              <b>Безпечний діапазон цілих чисел:</b> точно без втрати цифр
+              <code>Number</code> зберігає числа від
+              <code>-9 007 199 254 740 991</code> до
+              <code>+9 007 199 254 740 991</code>
+              (<code>Number.MAX_SAFE_INTEGER</code>). Для ще більших чисел існує
+              тип <code>BigInt</code>.
+            </li>
+            <li>
+              <b>Зручні розділювачі <code>_</code> (ES12):</b> великі числа
+              можна писати з підкресленням для читабельності:
+              <code>const million = 1_000_000;</code> — рушій просто ігнорує
+              <code>_</code>.
+            </li>
+          </ul>
+        </div>
 
-          <button onclick="showNumbers()">Запустити код</button>
+        <pre><code>const age = 30;             // Ціле число
+const price = 19.99;        // Дробове число
+const budget = 1_500_000;   // Зручний запис із розділювачем
 
-          <div class="result-box">
-            <p id="numbers-result">Тут з'явиться результат</p>
+console.log(typeof age);    // "number"
+console.log(typeof price);  // "number"</code></pre>
+
+        <!-- Візуалізатор 1 для чайників: Коробки Number -->
+        <div class="conversion-result">
+          <button
+            id="vis-num-types-btn"
+            style="background-color: #15803d; margin-bottom: 12px"
+          >
+            ▶ Перевірити типи та значення в пам'яті
+          </button>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="num-card-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 const age = 30</strong>
+              <div
+                id="num-val-1"
+                style="font-family: monospace; margin-top: 6px"
+              >
+                (очікування)
+              </div>
+            </div>
+            <div
+              id="num-card-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 const price = 19.99</strong>
+              <div
+                id="num-val-2"
+                style="font-family: monospace; margin-top: 6px"
+              >
+                (очікування)
+              </div>
+            </div>
+            <div
+              id="num-card-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 const budget = 1_500_000</strong>
+              <div
+                id="num-val-3"
+                style="font-family: monospace; margin-top: 6px"
+              >
+                (очікування)
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="number-section">
-        <h2>Особливості чисел</h2>
+        <h2>2. Особливості чисел: Точність обчислень</h2>
 
         <div class="number-card">
-          <h3>Точність обчислень</h3>
+          <h3>Пастка дробових чисел (0.1 + 0.2)</h3>
 
           <p>
             Під час роботи з дробовими числами JavaScript іноді може повертати
-            неточні результати.
+            неточні результати — наприклад, <code>0.2 + 0.1</code> дає
+            <code>0.30000000000000004</code> замість рівного <code>0.3</code>.
           </p>
+
+          <!-- Блок: Що відбувається під капотом -->
+          <div class="function-summary">
+            <strong>Що відбувається під капотом у пам'яті комп'ютера?</strong>
+            <ul>
+              <li>
+                <b>Двійкова система (0 та 1):</b> людина рахує у десятковій
+                системі, а процесор — у двійковій. Дроби <code>0.1</code> і
+                <code>0.2</code> у двійковому вигляді нескінченні (як
+                <code>1 / 3 = 0.33333...</code> у звичайній математиці).
+              </li>
+              <li>
+                <b>Округлення у 64 бітах:</b> оскільки пам'ять числа обмежена 64
+                бітами (стандарт IEEE 754), рушій обрізає нескінченний хвіст
+                двійкового дробу — через це при додаванні з'являється
+                мікроскопічна похибка <code>...00004</code>.
+              </li>
+              <li>
+                <b>Як лікувати на практиці:</b> використовуйте
+                <code>Number((first + second).toFixed(2))</code> або рахуйте
+                гроші у копійках (цілих числах:
+                <code>20 + 10 = 30</code> копійок).
+              </li>
+            </ul>
+          </div>
 
           <pre><code>let first = 0.2;
 let second = 0.1;
 
-console.log(first + second);</code></pre>
+console.log(first + second);        // 0.30000000000000004
+console.log(first + second === 0.3); // false!
 
-          <button onclick="checkNumber()">Запустити код</button>
+// Правильне рішення:
+const fixed = Number((first + second).toFixed(2)); // 0.3</code></pre>
 
-          <div class="result-box">
-            <h4>Результат:</h4>
-            <p id="number-result"></p>
+          <!-- Візуалізатор для чайників: Пастка 0.2 + 0.1 проти .toFixed(2) -->
+          <div class="conversion-result">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 12px;
+              "
+            >
+              <button id="vis-float-bug" style="background-color: #dc2626">
+                1️⃣ Порахувати напряму: 0.2 + 0.1
+              </button>
+              <button id="vis-float-fix" style="background-color: #15803d">
+                2️⃣ Виправити через Number((0.2 + 0.1).toFixed(2))
+              </button>
+            </div>
+
+            <div
+              id="float-vis-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div
+                id="float-vis-val"
+                style="
+                  font-family: monospace;
+                  font-size: 1.05rem;
+                  font-weight: bold;
+                "
+              >
+                Натисни кнопку 1 або 2 вище, щоб побачити пастку з дробами
+                наочно!
+              </div>
+              <div
+                id="float-vis-explain"
+                style="margin-top: 6px; font-size: 0.93em; color: #334155"
+              ></div>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="number-section">
-        <h2>Що потрібно запам'ятати?</h2>
+        <h2>3. Що потрібно запам'ятати?</h2>
 
         <div class="number-card">
           <ul>
-            <li>Number — примітивний тип даних.</li>
-            <li>Зберігає цілі та дробові числа.</li>
-            <li>Для перевірки типу використовують typeof.</li>
-            <li>Дробові обчислення можуть мати похибки.</li>
+            <li>
+              <strong><code>Number</code></strong> — примітивний тип даних, який
+              об'єднує всі <b>цілі</b> (<code>30</code>) та <b>дробові</b>
+              (<code>19.99</code>) числа.
+            </li>
+            <li>
+              <strong>Спеціальні значення</strong> — до типу
+              <code>Number</code> також належать <code>Infinity</code>,
+              <code>-Infinity</code> та <code>NaN</code> (тому
+              <code>typeof NaN</code> повертає <code>"number"</code>).
+            </li>
+            <li>
+              <strong>Безпечна перевірка на <code>NaN</code></strong> —
+              використовуйте <code>Number.isNaN(x)</code>, оскільки навіть
+              <code>NaN === NaN</code> завжди повертає <code>false</code>.
+            </li>
+            <li>
+              <strong>Точність дробів</strong> — пам'ятайте про похибку
+              <code>0.1 + 0.2</code> і завжди округлюйте грошові розрахунки
+              через <code>Number((a + b).toFixed(2))</code>.
+            </li>
           </ul>
+
+          <!-- Візуалізатор для чайників: Швидка перевірка пасток Number -->
+          <div class="conversion-result" style="margin-top: 16px">
+            <strong>Швидка перевірка пасток Number (натисни на вираз):</strong>
+            <div
+              style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0"
+            >
+              <button id="vis-num-quiz-1" style="background-color: #2563eb">
+                1️⃣ typeof NaN
+              </button>
+              <button id="vis-num-quiz-2" style="background-color: #d97706">
+                2️⃣ NaN === NaN
+              </button>
+              <button id="vis-num-quiz-3" style="background-color: #15803d">
+                3️⃣ 10 / 0
+              </button>
+            </div>
+
+            <div
+              id="num-quiz-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                font-weight: bold;
+                transition: all 0.3s;
+              "
+            >
+              💡 Натисни будь-яку кнопку вище, щоб перевірити себе на головних
+              пастках Number!
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -74,32 +296,81 @@ console.log(first + second);</code></pre>
       <p>My Cheat Sheets © 2026</p>
     </footer>
     <script>
-      function showNumbers() {
-        const age = 30;
-        const price = 19.99;
+      // Секція 1: Візуалізатор коробок Number
+      document
+        .getElementById("vis-num-types-btn")
+        ?.addEventListener("click", () => {
+          const items = [
+            { id: 1, val: 30 },
+            { id: 2, val: 19.99 },
+            { id: 3, val: 1_500_000 },
+          ];
 
-        document.getElementById("numbers-result").innerHTML =
-          "age = " +
-          age +
-          "<br>" +
-          "Тип age: " +
-          typeof age +
-          "<br><br>" +
-          "price = " +
-          price +
-          "<br>" +
-          "Тип price: " +
-          typeof price;
-      }
+          items.forEach((item) => {
+            const card = document.getElementById(`num-card-${item.id}`);
+            const text = document.getElementById(`num-val-${item.id}`);
+            card.style.borderColor = "#16a34a";
+            card.style.backgroundColor = "#dcfce7";
+            text.innerHTML = `Значення: <strong>${item.val}</strong><br>typeof: <strong>"${typeof item.val}"</strong>`;
+          });
+        });
+      // Секція 2: Візуалізатор точності обчислень (0.2 + 0.1)
+      const floatCard = document.getElementById("float-vis-card");
+      const floatVal = document.getElementById("float-vis-val");
+      const floatExplain = document.getElementById("float-vis-explain");
 
-      function checkNumber() {
-        let first = 0.2;
-        let second = 0.1;
+      document
+        .getElementById("vis-float-bug")
+        ?.addEventListener("click", () => {
+          const rawSum = 0.2 + 0.1;
+          floatCard.style.borderColor = "#dc2626";
+          floatCard.style.backgroundColor = "#fee2e2";
+          floatVal.style.color = "#991b1b";
+          floatVal.textContent = `0.2 + 0.1 = ${rawSum} (0.2 + 0.1 === 0.3 → ${rawSum === 0.3})`;
+          floatExplain.textContent =
+            "❌ Через двійкову систему числення з'явився зайвий хвіст, тому пряме порівняння з 0.3 дає false!";
+        });
 
-        let result = first + second;
+      document
+        .getElementById("vis-float-fix")
+        ?.addEventListener("click", () => {
+          const fixedSum = Number((0.2 + 0.1).toFixed(2));
+          floatCard.style.borderColor = "#16a34a";
+          floatCard.style.backgroundColor = "#dcfce7";
+          floatVal.style.color = "#166534";
+          floatVal.textContent = `Number((0.2 + 0.1).toFixed(2)) = ${fixedSum} (=== 0.3 → ${fixedSum === 0.3})`;
+          floatExplain.textContent =
+            "✅ .toFixed(2) обрізало зайвий хвіст до 2 знаків після крапки, а Number() повернуло рядок назад у чисте число 0.3!";
+        });
+      // Секція 3: Інтерактивна перевірка пасток Number
+      const numQuizCard = document.getElementById("num-quiz-card");
 
-        document.getElementById("number-result").textContent = result;
-      }
+      document
+        .getElementById("vis-num-quiz-1")
+        ?.addEventListener("click", () => {
+          numQuizCard.style.borderColor = "#2563eb";
+          numQuizCard.style.backgroundColor = "#dbeafe";
+          numQuizCard.style.color = "#1e3a8a";
+          numQuizCard.textContent = `🔍 typeof NaN === "${typeof NaN}" — парадокс JS: «Не число» технічно належить до типу Number!`;
+        });
+
+      document
+        .getElementById("vis-num-quiz-2")
+        ?.addEventListener("click", () => {
+          numQuizCard.style.borderColor = "#eab308";
+          numQuizCard.style.backgroundColor = "#fef9c3";
+          numQuizCard.style.color = "#854d0e";
+          numQuizCard.textContent = `⚠️ NaN === NaN → ${NaN === NaN}! NaN не дорівнює нічому, навіть самому собі. Перевіряй тільки через Number.isNaN(x)!`;
+        });
+
+      document
+        .getElementById("vis-num-quiz-3")
+        ?.addEventListener("click", () => {
+          numQuizCard.style.borderColor = "#16a34a";
+          numQuizCard.style.backgroundColor = "#dcfce7";
+          numQuizCard.style.color = "#166534";
+          numQuizCard.textContent = `♾️ 10 / 0 === ${10 / 0} (тип: "${typeof (10 / 0)}") — помилки не буде, JS повертає нескінченність!`;
+        });
     </script>
   </body>
 </html>
