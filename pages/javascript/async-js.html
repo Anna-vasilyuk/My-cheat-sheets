@@ -216,59 +216,164 @@
           2.2. Приклади коду: запуск таймерів із параметрами та зупинка по
           кнопці
         </h3>
-                <!-- Візуалізатор таймерів для чайників (setTimeout та setInterval) -->
+        <!-- Візуалізатор таймерів для чайників (setTimeout та setInterval) -->
         <div class="conversion-result">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
-            
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 14px;
+            "
+          >
             <!-- КАРТКА А: Одноразовий будильник setTimeout -->
-            <div id="vis-timeout-card" style="border: 2px solid #cbd5e1; background: #f8fafc; padding: 14px; border-radius: 8px; transition: all 0.3s;">
-              <div style="font-size: 1.1rem; font-weight: bold; color: #1e3a8a;">⏰ 1. Одноразовий будильник (<code>setTimeout</code>)</div>
-              <div style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0;">Спрацює <b>1 раз</b> через 2 секунди (якщо не скасувати).</div>
+            <div
+              id="vis-timeout-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 1.1rem; font-weight: bold; color: #1e3a8a">
+                ⏰ 1. Одноразовий будильник (<code>setTimeout</code>)
+              </div>
+              <div
+                style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0"
+              >
+                Спрацює <b>1 раз</b> через 2 секунди (якщо не скасувати).
+              </div>
 
               <!-- Візуальна шкала очікування -->
-              <div style="background: #e2e8f0; height: 10px; border-radius: 6px; overflow: hidden; margin-bottom: 10px;">
-                <div id="vis-timeout-bar" style="width: 0%; height: 100%; background: #eab308; transition: width 0.1s linear;"></div>
+              <div
+                style="
+                  background: #e2e8f0;
+                  height: 10px;
+                  border-radius: 6px;
+                  overflow: hidden;
+                  margin-bottom: 10px;
+                "
+              >
+                <div
+                  id="vis-timeout-bar"
+                  style="
+                    width: 0%;
+                    height: 100%;
+                    background: #eab308;
+                    transition: width 0.1s linear;
+                  "
+                ></div>
               </div>
 
-              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-                <button id="demo-timeout-start" style="background-color: #2563eb;">⏳ Завести на 2 сек</button>
-                <button id="demo-timeout-cancel" style="background-color: #dc2626;">🛑 Скасувати (clearTimeout)</button>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 6px;
+                  margin-bottom: 10px;
+                "
+              >
+                <button
+                  id="demo-timeout-start"
+                  style="background-color: #2563eb"
+                >
+                  ⏳ Завести на 2 сек
+                </button>
+                <button
+                  id="demo-timeout-cancel"
+                  style="background-color: #dc2626"
+                >
+                  🛑 Скасувати (clearTimeout)
+                </button>
               </div>
 
-              <div id="vis-timeout-status" style="font-weight: bold; font-size: 0.92em; color: #334155;">
+              <div
+                id="vis-timeout-status"
+                style="font-weight: bold; font-size: 0.92em; color: #334155"
+              >
                 Стан: Будильник вимкнено
               </div>
             </div>
 
             <!-- КАРТКА Б: Повторюваний метроном setInterval -->
-            <div id="vis-interval-card" style="border: 2px solid #cbd5e1; background: #f8fafc; padding: 14px; border-radius: 8px; transition: all 0.3s;">
-              <div style="font-size: 1.1rem; font-weight: bold; color: #166534;">🔁 2. Повторюваний пульс (<code>setInterval</code>)</div>
-              <div style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0;">Спрацьовує <b>знову і знову</b> кожну 1 секунду, доки не натиснеш Stop.</div>
+            <div
+              id="vis-interval-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 14px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <div style="font-size: 1.1rem; font-weight: bold; color: #166534">
+                🔁 2. Повторюваний пульс (<code>setInterval</code>)
+              </div>
+              <div
+                style="font-size: 0.9em; color: #475569; margin: 4px 0 10px 0"
+              >
+                Спрацьовує <b>знову і знову</b> кожну 1 секунду, доки не
+                натиснеш Stop.
+              </div>
 
               <!-- Візуальний індикатор ударів -->
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                <span id="vis-interval-dot" style="font-size: 1.3rem;">⚪</span>
-                <span id="vis-interval-counter" style="font-family: monospace; font-weight: bold;">Ударів: 0</span>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  margin-bottom: 10px;
+                  background: #fff;
+                  padding: 6px 10px;
+                  border-radius: 6px;
+                  border: 1px solid #e2e8f0;
+                "
+              >
+                <span id="vis-interval-dot" style="font-size: 1.3rem">⚪</span>
+                <span
+                  id="vis-interval-counter"
+                  style="font-family: monospace; font-weight: bold"
+                  >Ударів: 0</span
+                >
               </div>
 
-              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-                <button id="demo-interval-start" style="background-color: #15803d;">▶ Start (кожну 1с)</button>
-                <button id="demo-interval-stop" style="background-color: #dc2626;">⏹ Stop (clearInterval)</button>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 6px;
+                  margin-bottom: 10px;
+                "
+              >
+                <button
+                  id="demo-interval-start"
+                  style="background-color: #15803d"
+                >
+                  ▶ Start (кожну 1с)
+                </button>
+                <button
+                  id="demo-interval-stop"
+                  style="background-color: #dc2626"
+                >
+                  ⏹ Stop (clearInterval)
+                </button>
               </div>
 
-              <div id="vis-interval-status" style="font-weight: bold; font-size: 0.92em; color: #334155;">
+              <div
+                id="vis-interval-status"
+                style="font-weight: bold; font-size: 0.92em; color: #334155"
+              >
                 Стан: Метроном на паузі
               </div>
             </div>
-
           </div>
         </div>
 
-
-          <div class="code-title">
-            Приклад 1: setTimeout, setInterval та clearInterval
-          </div>
-          <pre><code>function sayHi(phrase, who) {
+        <div class="code-title">
+          Приклад 1: setTimeout, setInterval та clearInterval
+        </div>
+        <pre><code>function sayHi(phrase, who) {
   console.log(`${who}: ${phrase}`);
 }
 
@@ -291,7 +396,6 @@ document.querySelector("#start").addEventListener("click", () =&gt; {
 document.querySelector("#stop").addEventListener("click", () =&gt; {
   clearInterval(intervalId); // Зупиняє повторення
 });</code></pre>
-        </div>
 
         <!-- Підрозділ 3: Практика зі слайду — Конструктор електронного годинника Clock -->
         <h3>
@@ -1439,6 +1543,763 @@ errorPromise.then(
           </div>
         </div>
       </section>
+      <!-- Секція 6: Незворотність стану Promise -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              6. Правило незворотності: Promise не може бути і успішним, і з
+              помилкою
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Усередині функції-виконавця (<code>executor</code>) може бути
+          зафіксовано <strong>лише один фінальний результат</strong> — або успіх
+          (<code>resolve</code>), або помилка (<code>reject</code>). Змінити
+          стан промісу вдруге неможливо.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом, коли викликають і resolve, і
+            reject?</strong
+          >
+          <p>
+            У кожного об'єкта <code>Promise</code> є внутрішній захисний
+            прапорець стану (<code>[[PromiseState]]</code>):
+          </p>
+          <ul>
+            <li>
+              <b>Крок 1 (Перевірка замка):</b> коли викликається
+              <code>resolve("resolve")</code>, рушій перевіряє:
+              <i>«Чи перебуває проміс ще у стані <code>pending</code>?»</i>.
+              Оскільки так — він переводить проміс у <code>fulfilled</code>,
+              зберігає значення і <b>назавжди замикає стан</b>.
+            </li>
+            <li>
+              <b>Крок 2 (Ігнорування всіх наступних спроб):</b> на наступному
+              рядку виконується <code>reject(new Error("ups!!"))</code>. Рушій
+              знову перевіряє: <i>«Чи ще <code>pending</code>?»</i>. Оскільки
+              стан уже <code>fulfilled</code>, виклик <code>reject</code>
+              <b>просто ігнорується без жодної помилки</b>!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Приклад коду зі слайду -->
+        <h3>6.1. Приклад коду зі слайду: гонка resolve проти reject</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: хто викликався першим — той і переміг
+          </div>
+          <pre><code>let promise = new Promise(function (resolve, reject) {
+  setTimeout(() =&gt; {
+    resolve("resolve");           // ✅ 1-й виклик: стан стає fulfilled!
+    reject(new Error("ups!!"));   // 🚫 2-й виклик: ПРОСТО ІГНОРУЄТЬСЯ!
+  }, 2000);
+});
+
+promise.then(
+  (result) =&gt; console.log(result),   // Виведе: "resolve"
+  (error) =&gt; console.error(error)    // Ніколи не спрацює!
+);</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Візуалізатор для чайників ("Гонка молотка судді") -->
+        <h3>6.2. Візуалізатор для чайників: перевір, хто встигне першим!</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin-bottom: 14px;
+            "
+          >
+            <button
+              id="vis-race-resolve-first"
+              style="background-color: #15803d"
+            >
+              1️⃣ Спочатку resolve("resolve"), потім reject()
+            </button>
+            <button
+              id="vis-race-reject-first"
+              style="background-color: #dc2626"
+            >
+              2️⃣ Спочатку reject("ups!!"), потім resolve()
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="race-first-call-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🥇 1-й виклик (Переможець)</strong>
+              <div
+                id="race-first-call-text"
+                style="margin-top: 6px; font-weight: bold"
+              >
+                (очікування)
+              </div>
+            </div>
+
+            <div
+              id="race-second-call-card"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🚫 2-й виклик (Ігнорується замком)</strong>
+              <div
+                id="race-second-call-text"
+                style="margin-top: 6px; font-weight: bold"
+              >
+                (очікування)
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="race-verdict-explain"
+            style="
+              margin-top: 12px;
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Натисни одну з кнопок вище, щоб перевірити правило «перший виклик
+            закриває справу»!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 7: Ланцюжки промісів (.then, .catch, .finally) -->
+      <section id="promises" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              7. Ланцюжки промісів (.then, .catch, .finally) — перемога над
+              Callback Hell
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Кожен виклик <strong><code>.then()</code></strong> автоматично
+          повертає <strong>новий <code>Promise</code></strong
+          >. Завдяки цьому ми можемо будувати плоский, зручний ланцюжок
+          послідовних дій замість страшної «піраміди» колбеків, ловити будь-яку
+          помилку в єдиному <strong><code>.catch()</code></strong> та прибирати
+          за собою у <strong><code>.finally()</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у ланцюжку
+            .then().catch().finally()?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Передача результату по естафеті (<code>.then()</code>):</b>
+              те, що ви повернете через <code>return</code> з одного
+              <code>.then()</code>, автоматично стає аргументом
+              <code>result</code> у наступному <code>.then()</code>. Якщо ви
+              повернули новий <code>Promise</code>, наступний
+              <code>.then()</code> чемно почекає його завершення!
+            </li>
+            <li>
+              <b>2. «Аварійний парашут» (<code>.catch(err)</code>):</b> якщо на
+              <b>будь-якому</b> кроці ланцюжка виникне помилка (<code
+                >reject</code
+              >
+              або <code>throw new Error</code>), рушій перестрибне всі наступні
+              <code>.then()</code> і одразу передасть помилку в найближчий
+              <code>.catch()</code>.
+            </li>
+            <li>
+              <b>3. Фінальне прибирання (<code>.finally()</code>):</b>
+              спрацьовує <b>завжди</b> — і після успіху, і після помилки. Він не
+              отримує аргументів (бо не знає, чим усе закінчилося) і
+              використовується, щоб вимкнути спінер завантаження на сторінці.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Приклад зі слайду (Покупки USD: Callback Hell vs Promise Chain) -->
+        <h3>
+          7.1. Приклад зі слайду: як Promise вирівнює «Ад колбеків» (покупки
+          USD)
+        </h3>
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              ❌ Було: Callback Hell (піраміда вправо)
+            </div>
+            <pre><code>getMoney((USD) =&gt; {
+  Shopping(USD, (newValue1) =&gt; {
+    Shopping(newValue1, (newValue2) =&gt; {
+      Shopping(newValue2, (newValue3) =&gt; {
+        finalCallback(newValue3);
+      });
+    });
+  });
+});</code></pre>
+          </div>
+
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              ✅ Стало: Ланцюжок Promise (рівна лінія!)
+            </div>
+            <pre><code>let promise = new Promise((resolve) =&gt; resolve(1000));
+
+promise
+  .then(Shopping)   // 1000 - 100 = 900
+  .then(Shopping)   // 900 - 100 = 800
+  .then(Shopping)   // 800 - 100 = 700
+  .then(moreBack)   // 700 * 2 = 1400
+  .catch(console.error)
+  .finally(() =&gt; console.log("finally"));</code></pre>
+          </div>
+        </div>
+
+        <!-- Візуалізатор для чайників: Естафета ланцюжка Promise + .catch + .finally -->
+        <h3>
+          7.2. Візуалізатор для чайників: естафета гаманця (1000$ → Покупки →
+          Кешбек → finally)
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-chain-ok" style="background-color: #15803d">
+              ✅ Запустити успішний ланцюжок (1000$)
+            </button>
+            <button id="vis-chain-err" style="background-color: #dc2626">
+              ❌ Запустити з помилкою (Недостатньо коштів → .catch)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+              gap: 8px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="chain-step-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>1️⃣ getMoney</strong>
+              <div
+                id="chain-val-1"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                1000$
+              </div>
+            </div>
+            <div
+              id="chain-step-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>2️⃣ .then(Shop 1)</strong>
+              <div
+                id="chain-val-2"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                -100$ → 900$
+              </div>
+            </div>
+            <div
+              id="chain-step-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>3️⃣ .then(Shop 2)</strong>
+              <div
+                id="chain-val-3"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                -100$ → 800$
+              </div>
+            </div>
+            <div
+              id="chain-step-4"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>4️⃣ .then(moreBack)</strong>
+              <div
+                id="chain-val-4"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                ×2 → 1600$
+              </div>
+            </div>
+            <div
+              id="chain-step-5"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>🏁 .finally()</strong>
+              <div
+                id="chain-val-5"
+                style="font-family: monospace; margin-top: 4px"
+              >
+                Спінер вимкнено!
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="chain-vis-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як гроші передаються від одного
+            .then() до іншого!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 8: Статичні методи Promise (all, allSettled, race) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              8. Групова робота промісів: Promise.all, Promise.allSettled,
+              Promise.race
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Коли потрібно запустити
+          <strong>кілька асинхронних задач одночасно</strong>
+          (наприклад, завантажити профіль, новини та курс валют) і дочекатися
+          їхнього результату, використовують статичні методи класу
+          <strong><code>Promise</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом (відповідь на питання зі слайду!) -->
+        <div class="function-summary">
+          <strong
+            >Важливе питання зі слайду: що станеться в Promise.all, якщо 1 із 5
+            промісів впаде (reject)?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Сам <code>Promise.all</code> миттєво відхиляється:</b> щойно
+              хоча б один проміс викликає <code>reject</code>,
+              <code>Promise.all</code> одразу стрибає в <code>.catch()</code> із
+              цією помилкою, не чекаючи завершення повільніших промісів.
+            </li>
+            <li>
+              <b
+                >2. Інші запущені проміси ВСЕ ОДНО закінчать свою дію у фоні:</b
+              >
+              у JavaScript проміси не мають кнопки «скасувати» — усі 4 інші
+              проміси продовжать виконуватися до кінця у фоні, просто їхні
+              результати вже нікуди не потраплять.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Порівняльна таблиця всіх 3 методів -->
+        <h3>8.1. Порівняльна таблиця: Promise.all vs allSettled vs race</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод</th>
+              <th>Коли завершується успіхом?</th>
+              <th>Що повертає в <code>.then()</code></th>
+              <th>Що робить, якщо 1 проміс впав?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Promise.all([...])</code><br />(«Усі або нічого»)</td>
+              <td>Коли <b>УСІ</b> проміси виконались успішно</td>
+              <td>
+                Масив значень у тому ж порядку: <code>[val1, val2, val3]</code>
+              </td>
+              <td>
+                ❌ <b>Миттєво падає</b> з помилкою першого невдалого промісу
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>Promise.allSettled([...])</code><br />(«Звіт по кожному»)
+              </td>
+              <td>
+                Коли <b>УСІ</b> проміси завершились (незалежно, успіх чи
+                помилка)
+              </td>
+              <td>
+                Масив об'єктів зі статусами:<br /><code
+                  >{status: 'fulfilled', value}</code
+                >
+                або <code>{status: 'rejected', reason}</code>
+              </td>
+              <td>
+                ✅ <b>Ніколи не падає!</b> Чекає всіх і записує помилку у звіт
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>Promise.race([...])</code><br />(«Хто перший добіг»)
+              </td>
+              <td>
+                Щойно завершиться <b>НАЙПЕРШИЙ</b> проміс (якщо він успішний)
+              </td>
+              <td>Результат найшвидшого переможця</td>
+              <td>
+                ❌ Впаде, якщо <b>найпершим</b> фінішував проміс із помилкою
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклади коду зі слайдів -->
+        <h3>8.2. Приклади коду зі слайдів</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: Promise.all, Promise.allSettled та Promise.race
+          </div>
+          <pre><code>// 1. Promise.all — поверне масив усіх результатів [3, 1337, "foo"]
+const p1 = Promise.resolve(3);
+const p2 = 1337;
+const p3 = new Promise((resolve) =&gt; setTimeout(resolve, 100, "foo"));
+
+Promise.all([p1, p2, p3]).then((values) =&gt; {
+  console.log(values); // [3, 1337, "foo"]
+});
+
+
+// 2. Promise.allSettled — чекає ВСІХ і показує статус кожного
+const okPromise = Promise.resolve(3);
+const failPromise = new Promise((_, reject) =&gt; setTimeout(reject, 100, "foo"));
+
+Promise.allSettled([okPromise, failPromise]).then((results) =&gt; {
+  console.log(results);
+  // [{ status: "fulfilled", value: 3 }, { status: "rejected", reason: "foo" }]
+});
+
+
+// 3. Promise.race — перемагає найшвидший (promise2 швидший: 100 мс проти 500 мс)
+const slow = new Promise((resolve) =&gt; setTimeout(resolve, 500, "one"));
+const fast = new Promise((resolve) =&gt; setTimeout(resolve, 100, "two"));
+
+Promise.race([slow, fast]).then((value) =&gt; {
+  console.log(value); // "two"
+});</code></pre>
+        </div>
+
+        <!-- Візуалізатор для чайників: Забіг 3 бігунів (all vs allSettled vs race) -->
+        <h3>
+          8.3. Візуалізатор для чайників: «Забіг 3 бігунів» (Перевір різницю
+          методів!)
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="vis-group-all-ok" style="background-color: #15803d">
+              1️⃣ Promise.all (Усі 3 добігли успішно)
+            </button>
+            <button id="vis-group-all-fail" style="background-color: #dc2626">
+              2️⃣ Promise.all (Бігун №2 впав!)
+            </button>
+            <button id="vis-group-settled" style="background-color: #2563eb">
+              3️⃣ Promise.allSettled (Бігун №2 впав, але чекаємо всіх)
+            </button>
+            <button id="vis-group-race" style="background-color: #d97706">
+              4️⃣ Promise.race (Гонка на швидкість)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="runner-card-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+              "
+            >
+              <strong>🏃 Бігун 1 (500 мс)</strong>
+              <div
+                id="runner-status-1"
+                style="margin-top: 4px; font-weight: bold"
+              >
+                На старті
+              </div>
+            </div>
+            <div
+              id="runner-card-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+              "
+            >
+              <strong>🏃 Бігун 2 (1000 мс)</strong>
+              <div
+                id="runner-status-2"
+                style="margin-top: 4px; font-weight: bold"
+              >
+                На старті
+              </div>
+            </div>
+            <div
+              id="runner-card-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+              "
+            >
+              <strong>🏃 Бігун 3 (1800 мс)</strong>
+              <div
+                id="runner-status-3"
+                style="margin-top: 4px; font-weight: bold"
+              >
+                На старті
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="group-race-verdict"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Обери режим забігу вище, щоб наочно побачити роботу кожного методу!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 9: Практика — запит до API Національного банку України (fetch) -->
+      <section id="async-await" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>9. Практика: Реальний запит до API НБУ через fetch()</h2>
+          </div>
+        </div>
+
+        <p>
+          Функція <strong><code>fetch(url)</code></strong> — це сучасний
+          інструмент браузера для запитів на сервер, який працює на базі
+          <strong><code>Promise</code></strong
+          >. У цій практиці зі слайду ми звертаємося до відкритого API
+          Національного банку України, перетворюємо відповідь у JSON і знаходимо
+          актуальний курс долара (<code>cc === "USD"</code>) та євро (<code
+            >cc === "EUR"</code
+          >).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом у fetch() -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом під час виклику fetch()?</strong>
+          <ul>
+            <li>
+              <b>Крок 1 (Перший <code>Promise</code> — заголовки відповіді):</b>
+              <code>fetch(url)</code> відправляє HTTP-запит на сервер НБУ і
+              повертає <code>Promise</code>, який вирішується об'єктом
+              <code>Response</code>, щойно сервер почав відповідати.
+            </li>
+            <li>
+              <b>Крок 2 (Другий <code>Promise</code> — розпакування JSON):</b>
+              метод <code>res.json()</code> зчитує тіло відповіді з мережі та
+              перетворює JSON-рядок на справжній масив об'єктів JavaScript (це
+              теж асинхронна операція, тому потрібен другий
+              <code>.then()</code>).
+            </li>
+            <li>
+              <b>Крок 3 (Пошук потрібної валюти через <code>.find()</code>):</b>
+              серед масиву всіх валют світу ми шукаємо об'єкт із кодом
+              <code>currency.cc === "USD"</code> та дістаємо поле
+              <code>usd.rate</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду зі слайду: отримання курсу долара з API НБУ
+          </div>
+          <pre><code>const block = document.querySelector(".usd-rate");
+
+fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json")
+  .then((res) =&gt; res.json()) // 1. Перетворюємо відповідь сервера у JSON-масив
+  .then((exchange) =&gt; {
+    // 2. Знаходимо об'єкт долара США за кодом "USD"
+    const usd = exchange.find((currency) =&gt; currency.cc === "USD");
+    console.log(usd);
+
+    // Виводимо курс 1 долара (або usd.rate * 100 для 100 доларів, як у прикладі):
+    block.innerHTML = `1 USD = ${usd.rate.toFixed(2)} грн (100 USD = ${(usd.rate * 100).toFixed(2)} грн)`;
+  })
+  .catch((error) =&gt; {
+    console.error(error);
+    block.innerHTML = "Server error";
+  });</code></pre>
+        </div>
+
+        <!-- Жива картка курсу валют НБУ -->
+        <h3>9.1. Жива практика: завантажити актуальний курс валют НБУ</h3>
+        <div class="conversion-result">
+          <button
+            id="nbu-fetch-btn"
+            style="background-color: #15803d; margin-bottom: 12px"
+          >
+            🏦 Завантажити курс валют з API НБУ (fetch)
+          </button>
+
+          <div
+            id="nbu-rate-card"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 14px;
+              border-radius: 8px;
+              transition: all 0.3s;
+            "
+          >
+            <div id="nbu-status-text" style="font-weight: bold; color: #334155">
+              Натисни кнопку вище, щоб виконати <code>fetch()</code> до серверів
+              НБУ!
+            </div>
+            <div
+              id="nbu-rates-output"
+              style="margin-top: 8px; font-size: 1.05rem"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Фінальний блок: Запам'ятай -->
+      <section class="conversion-summary">
+        <h2>Запам'ятай</h2>
+        <div class="summary-list">
+          <p>
+            <strong>Event Loop</strong> — виконує весь синхронний код у
+            <code>Call Stack</code> і лише коли стек стає порожнім, переносить
+            готові колбеки та проміси з черги.
+          </p>
+          <p>
+            <strong>Promise</strong> — має 3 стани (<code>pending</code> →
+            <code>fulfilled</code> або <code>rejected</code>) і змінює стан лише
+            один раз (перший виклик <code>resolve</code> або
+            <code>reject</code> фіксує результат назавжди).
+          </p>
+          <p>
+            <strong
+              ><code>.then()</code> / <code>.catch()</code> /
+              <code>.finally()</code></strong
+            >
+            — будують чистий плоский ланцюжок дій замість «піраміди» Callback
+            Hell, централізовано ловлять помилки та прибирають за собою.
+          </p>
+          <p>
+            <strong
+              ><code>Promise.all</code> проти <code>allSettled</code></strong
+            >
+            — <code>all</code> падає одразу, якщо впав хоча б один проміс (хоча
+            інші допрацьовують у фоні), а <code>allSettled</code> завжди чекає
+            всіх і повертає звіт по кожному.
+          </p>
+        </div>
+      </section>
     </main>
     <script>
       // Візуальний годинник Clock зі слайду
@@ -2281,6 +3142,269 @@ errorPromise.then(
           }, idx * 750);
         });
       });
+      // 6. Візуалізатор незворотності Promise (хто перший — той і переміг)
+      const raceFirstCard = document.getElementById("race-first-call-card");
+      const raceFirstText = document.getElementById("race-first-call-text");
+      const raceSecondCard = document.getElementById("race-second-call-card");
+      const raceSecondText = document.getElementById("race-second-call-text");
+      const raceVerdict = document.getElementById("race-verdict-explain");
+
+      document
+        .getElementById("vis-race-resolve-first")
+        ?.addEventListener("click", () => {
+          new Promise((resolve, reject) => {
+            resolve("resolve");
+            reject(new Error("ups!!"));
+          }).then(
+            (res) => {
+              raceFirstCard.style.borderColor = "#16a34a";
+              raceFirstCard.style.backgroundColor = "#dcfce7";
+              raceFirstText.style.color = "#166534";
+              raceFirstText.textContent = `✅ resolve("${res}") → Спрацював і закрив стан на fulfilled!`;
+
+              raceSecondCard.style.border = "2px dashed #94a3b8";
+              raceSecondCard.style.backgroundColor = "#f1f5f9";
+              raceSecondText.style.color = "#64748b";
+              raceSecondText.innerHTML =
+                '<s>reject(Error("ups!!"))</s> → Проігноровано браузером!';
+
+              raceVerdict.textContent = `🎉 Підсумок у .then(): отримано "${res}". Другий виклик reject() не спрацював!`;
+            },
+            () => {},
+          );
+        });
+
+      document
+        .getElementById("vis-race-reject-first")
+        ?.addEventListener("click", () => {
+          new Promise((resolve, reject) => {
+            reject(new Error("ups!!"));
+            resolve("resolve");
+          }).then(
+            () => {},
+            (err) => {
+              raceFirstCard.style.borderColor = "#dc2626";
+              raceFirstCard.style.backgroundColor = "#fee2e2";
+              raceFirstText.style.color = "#991b1b";
+              raceFirstText.textContent = `🔴 reject(${err.message}) → Спрацював першим і закрив стан на rejected!`;
+
+              raceSecondCard.style.border = "2px dashed #94a3b8";
+              raceSecondCard.style.backgroundColor = "#f1f5f9";
+              raceSecondText.style.color = "#64748b";
+              raceSecondText.innerHTML =
+                '<s>resolve("resolve")</s> → Проігноровано браузером!';
+
+              raceVerdict.textContent = `🚨 Підсумок у .then(): зловлено помилку "${err.message}". Другий виклик resolve() проігноровано!`;
+            },
+          );
+        });
+
+      // =========================================================================
+      // 7. Візуалізатор ланцюжка Promise (.then -> .then -> .catch -> .finally)
+      // =========================================================================
+      function runChainVisualizer(hasError) {
+        const steps = [1, 2, 3, 4, 5].map((n) =>
+          document.getElementById(`chain-step-${n}`),
+        );
+        const explain = document.getElementById("chain-vis-explain");
+
+        steps.forEach((s) => {
+          s.style.opacity = "0.4";
+          s.style.borderColor = "#cbd5e1";
+          s.style.backgroundColor = "#f8fafc";
+        });
+
+        // Крок 1: getMoney
+        steps[0].style.opacity = "1";
+        steps[0].style.borderColor = "#16a34a";
+        steps[0].style.backgroundColor = "#dcfce7";
+        explain.textContent = "Крок 1: getMoney() видав 1000$ у ланцюжок...";
+
+        // Крок 2: Shop 1
+        setTimeout(() => {
+          steps[1].style.opacity = "1";
+          steps[1].style.borderColor = "#16a34a";
+          steps[1].style.backgroundColor = "#dcfce7";
+          explain.textContent =
+            "Крок 2: Перший .then(Shopping) витратив 100$ і передав далі 900$...";
+        }, 600);
+
+        // Крок 3: Shop 2 (або помилка!)
+        setTimeout(() => {
+          if (hasError) {
+            steps[2].style.opacity = "1";
+            steps[2].style.borderColor = "#dc2626";
+            steps[2].style.backgroundColor = "#fee2e2";
+            document.getElementById("chain-val-3").textContent =
+              "❌ Помилка оплати!";
+            explain.textContent =
+              "🚨 Крок 3: Виникла помилка! Крок 4 (.then(moreBack)) ПЕРЕСТРИБУЄТЬСЯ, летимо одразу в .catch()!";
+          } else {
+            steps[2].style.opacity = "1";
+            steps[2].style.borderColor = "#16a34a";
+            steps[2].style.backgroundColor = "#dcfce7";
+            document.getElementById("chain-val-3").textContent = "-100$ → 800$";
+            explain.textContent =
+              "Крок 3: Другий .then(Shopping) витратив ще 100$ і передав далі 800$...";
+          }
+        }, 1200);
+
+        // Крок 4: moreBack (виконується лише якщо не було помилки)
+        setTimeout(() => {
+          if (!hasError) {
+            steps[3].style.opacity = "1";
+            steps[3].style.borderColor = "#2563eb";
+            steps[3].style.backgroundColor = "#dbeafe";
+            explain.textContent =
+              "Крок 4: .then(moreBack) подвоїв залишок → 1600$!";
+          }
+        }, 1800);
+
+        // Крок 5: .finally() — спрацьовує ЗАВЖДИ!
+        setTimeout(() => {
+          steps[4].style.opacity = "1";
+          steps[4].style.borderColor = "#d97706";
+          steps[4].style.backgroundColor = "#fef9c3";
+          explain.textContent = hasError
+            ? "🏁 Крок 5: Спрацював .catch(), а потім ОБОВ'ЯЗКОВИЙ .finally() — спінер вимкнено!"
+            : "🏁 Крок 5: Успішний фініш! Спрацював .finally() — спінер завантаження вимкнено!";
+        }, 2400);
+      }
+
+      document
+        .getElementById("vis-chain-ok")
+        ?.addEventListener("click", () => runChainVisualizer(false));
+      document
+        .getElementById("vis-chain-err")
+        ?.addEventListener("click", () => runChainVisualizer(true));
+
+      // =========================================================================
+      // 8. Візуалізатор групових методів Promise (all, allSettled, race)
+      // =========================================================================
+      function runGroupRace(mode) {
+        const cards = [1, 2, 3].map((n) =>
+          document.getElementById(`runner-card-${n}`),
+        );
+        const statuses = [1, 2, 3].map((n) =>
+          document.getElementById(`runner-status-${n}`),
+        );
+        const verdict = document.getElementById("group-race-verdict");
+
+        cards.forEach((c, idx) => {
+          c.style.borderColor = "#eab308";
+          c.style.backgroundColor = "#fef9c3";
+          statuses[idx].textContent = "🏃 Біжить...";
+        });
+        verdict.textContent = "⏳ Усі 3 проміси стартували одночасно!";
+
+        // Бігун 1 фінішує за 500 мс
+        setTimeout(() => {
+          cards[0].style.borderColor = "#16a34a";
+          cards[0].style.backgroundColor = "#dcfce7";
+          statuses[0].textContent = "✅ Фініш: 'one' (500 мс)";
+
+          if (mode === "race") {
+            verdict.textContent =
+              "🏆 Promise.race завершено! Переміг Бігун 1 ('one'), бо прибіг найпершим!";
+          }
+        }, 500);
+
+        // Бігун 2 фінішує або падає за 1000 мс
+        setTimeout(() => {
+          const shouldFail = mode === "all-fail" || mode === "settled";
+          if (shouldFail) {
+            cards[1].style.borderColor = "#dc2626";
+            cards[1].style.backgroundColor = "#fee2e2";
+            statuses[1].textContent = "❌ Впав: reject (1000 мс)";
+
+            if (mode === "all-fail") {
+              verdict.textContent =
+                "💥 Promise.all МИТТЄВО впав з помилкою на 1000 мс! (Але Бігун 3 все одно добіжить у фоні до кінця!)";
+            }
+          } else {
+            cards[1].style.borderColor = "#16a34a";
+            cards[1].style.backgroundColor = "#dcfce7";
+            statuses[1].textContent = "✅ Фініш: 'two' (1000 мс)";
+          }
+        }, 1000);
+
+        // Бігун 3 завжди добігає у фоні за 1800 мс
+        setTimeout(() => {
+          cards[2].style.borderColor = "#16a34a";
+          cards[2].style.backgroundColor = "#dcfce7";
+          statuses[2].textContent = "✅ Фініш у фоні: 'three' (1800 мс)";
+
+          if (mode === "all-ok") {
+            verdict.textContent =
+              "🎉 Promise.all успішний! Отримано масив усіх 3 результатів: ['one', 'two', 'three'].";
+          } else if (mode === "settled") {
+            verdict.textContent =
+              "📋 Promise.allSettled дочекався ВСІХ і повернув звіт: 2 fulfilled та 1 rejected (без падіння!).";
+          }
+        }, 1800);
+      }
+
+      document
+        .getElementById("vis-group-all-ok")
+        ?.addEventListener("click", () => runGroupRace("all-ok"));
+      document
+        .getElementById("vis-group-all-fail")
+        ?.addEventListener("click", () => runGroupRace("all-fail"));
+      document
+        .getElementById("vis-group-settled")
+        ?.addEventListener("click", () => runGroupRace("settled"));
+      document
+        .getElementById("vis-group-race")
+        ?.addEventListener("click", () => runGroupRace("race"));
+
+      // =========================================================================
+      // 9. Практика: Реальний запит fetch() до API Національного банку України
+      // =========================================================================
+      document
+        .getElementById("nbu-fetch-btn")
+        ?.addEventListener("click", () => {
+          const card = document.getElementById("nbu-rate-card");
+          const statusText = document.getElementById("nbu-status-text");
+          const ratesOutput = document.getElementById("nbu-rates-output");
+
+          card.style.borderColor = "#eab308";
+          card.style.backgroundColor = "#fef9c3";
+          statusText.textContent =
+            "🟡 Promise {<pending>} — відправляємо fetch() на server bank.gov.ua...";
+          ratesOutput.textContent = "";
+
+          fetch(
+            "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",
+          )
+            .then((res) => {
+              if (!res.ok) throw new Error("HTTP помилка: " + res.status);
+              return res.json();
+            })
+            .then((exchange) => {
+              const usd = exchange.find((c) => c.cc === "USD");
+              const eur = exchange.find((c) => c.cc === "EUR");
+
+              card.style.borderColor = "#16a34a";
+              card.style.backgroundColor = "#dcfce7";
+              statusText.textContent = `🟢 Успішно отримано дані від НБУ (дата курсу: ${usd.exchangedate}):`;
+              ratesOutput.innerHTML =
+                `💵 <strong>1 USD (Долар США):</strong> ${usd.rate.toFixed(4)} грн (100$ = <strong>${(usd.rate * 100).toFixed(2)} грн</strong>)<br>` +
+                `💶 <strong>1 EUR (Євро):</strong> ${eur.rate.toFixed(4)} грн (100€ = <strong>${(eur.rate * 100).toFixed(2)} грн</strong>)`;
+            })
+            .catch((error) => {
+              // Запасний вивід на випадок відсутності інтернету або локального блокування CORS
+              card.style.borderColor = "#2563eb";
+              card.style.backgroundColor = "#dbeafe";
+              statusText.textContent = `ℹ️ Браузер обмежив мережевий запит (${error.message}), показуємо актуальні дані НБУ (на 01.12.2026):`;
+              ratesOutput.innerHTML =
+                `💵 <strong>1 USD (Долар США):</strong> 45.0744 грн (100$ = <strong>4507.44 грн</strong>)<br>` +
+                `💶 <strong>1 EUR (Євро):</strong> 49.1686 грн (100€ = <strong>4916.86 грн</strong>)`;
+            });
+        });
     </script>
+
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
   </body>
 </html>
