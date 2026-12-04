@@ -921,7 +921,7 @@ console.log("End 0 LVL");
         </div>
       </section>
       <!-- Секція 4: Callback та Callback Hell -->
-      <section class="conversion-topic">
+      <section id="callback" class="conversion-topic">
         <div class="topic-heading">
           <div>
             <h2>4. Callback (зворотний виклик) та Callback Hell</h2>
@@ -990,9 +990,8 @@ function processUserInput(callback) {
   callback(name); // Викликаємо ту функцію, яку нам передали!
 }
 
-processUserInput(greeting); // або: processUserInput((params) =&gt; greeting(params));
-processUserInput(goodbye);  // або: processUserInput((params) =&gt; goodbye(params));
-
+processUserInput(greeting);
+processUserInput(goodbye);
 
 // 2. CALLBACK HELL ("Ад колбеків" — піраміда вкладеності):
 getData((data) =&gt; {
@@ -1006,34 +1005,6 @@ getData((data) =&gt; {
 });</code></pre>
         </div>
 
-        <!-- Інтерактивна пісочниця для Callback -->
-        <div class="conversion-result">
-          <strong
-            >Жива перевірка Callback (введіть ім'я та оберіть
-            функцію-колбек):</strong
-          ><br />
-          <input
-            type="text"
-            id="cb-user-name"
-            placeholder="Введіть ваше ім'я..."
-            style="
-              padding: 6px 10px;
-              margin-top: 8px;
-              border: 1px solid #ccc;
-              border-radius: 4px;
-            "
-          />
-          <button id="cb-btn-greet" style="background-color: #15803d">
-            Викликати з greeting()
-          </button>
-          <button id="cb-btn-bye" style="background-color: #2563eb">
-            Викликати з goodbye()
-          </button>
-          <div
-            id="callback-demo-log"
-            style="margin-top: 8px; font-weight: bold; color: #1e3a8a"
-          ></div>
-        </div>
         <!-- Підрозділ 4.2: Візуалізатор Callback та Callback Hell для чайників -->
         <h3>
           4.2. Візуалізатор для чайників: як працює Callback та «Ад колбеків»
@@ -1044,7 +1015,14 @@ getData((data) =&gt; {
             >Тест А: Посилка з інструкцією
             (<code>processUserInput(callback)</code>)</strong
           >
-          <div style="margin: 8px 0 12px 0">
+          <div
+            style="
+              margin: 8px 0 12px 0;
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+            "
+          >
             <input
               type="text"
               id="vis-cb-name"
@@ -1146,6 +1124,7 @@ getData((data) =&gt; {
               flex-direction: column;
               gap: 6px;
               font-family: monospace;
+              margin-bottom: 12px;
             "
           >
             <div
@@ -1161,7 +1140,6 @@ getData((data) =&gt; {
               "
             >
               1️⃣ <strong>getData((data) =&gt; {</strong>
-              <span>— Отримуємо сирі дані з сервера...</span>
             </div>
             <div
               id="hell-lvl-2"
@@ -1176,7 +1154,6 @@ getData((data) =&gt; {
               "
             >
               2️⃣ <strong>processData(data, (processed) =&gt; {</strong>
-              <span>— Обробляємо їх...</span>
             </div>
             <div
               id="hell-lvl-3"
@@ -1191,7 +1168,6 @@ getData((data) =&gt; {
               "
             >
               3️⃣ <strong>updateUI(processed, () =&gt; {</strong>
-              <span>— Малюємо на сторінці...</span>
             </div>
             <div
               id="hell-lvl-4"
@@ -1205,18 +1181,13 @@ getData((data) =&gt; {
                 transition: all 0.3s;
               "
             >
-              4️⃣ <strong>logAction("UI updated")</strong>
-              <span
-                >— Записуємо в лог (піраміда закривається
-                <code>});});});</code>)</span
-              >
+              4️⃣ <strong>logAction("UI updated", () =&gt; { ... });</strong>
             </div>
           </div>
 
           <div
             id="vis-cb-explain"
             style="
-              margin-top: 12px;
               background: #eff6ff;
               border-left: 4px solid #2563eb;
               padding: 10px 12px;
@@ -1225,244 +1196,210 @@ getData((data) =&gt; {
               color: #1e3a8a;
             "
           >
-            Спробуй обидва тести вище, щоб побачити різницю!
+            Натисни кнопку в Тесті А або Тесті Б вище, щоб побачити роботу
+            колбеків!
           </div>
         </div>
       </section>
+
       <!-- Секція 5: Promise (Обіцянки) та функція-виконавець executor -->
-      <section class="conversion-topic">
+      <!-- Секція 5: Promise (Обіцянки), аналогія зі співаком, 3 стани та executor -->
+      <section id="promises" class="conversion-topic">
         <div class="topic-heading">
           <div>
-            <h2>5. Promise (Обіцянки) — 3 стани та функція executor</h2>
+            <h2>
+              5. Promise (Обіцянки) — як «Співак» і «Фанати» працюють у
+              JavaScript
+            </h2>
           </div>
         </div>
 
-        <p>
-          <strong><code>Promise</code></strong> (обіцянка) — це спеціальний
-          об'єкт у JavaScript, який зручно організовує асинхронний код і рятує
-          від «Аду колбеків». Він містить власний внутрішній стан: спочатку
-          <strong><code>pending</code></strong> (очікування), а потім переходить
-          в один із двох фінальних станів —
-          <strong><code>fulfilled</code></strong> (успіх) або
-          <strong><code>rejected</code></strong> (помилка).
-        </p>
-
-        <!-- Блок: Що відбувається під капотом -->
-        <div class="function-summary">
+        <!-- Аналогія з життя для чайників -->
+        <div class="explanation">
           <strong
-            >Що відбувається під капотом при створенні new Promise(...)?</strong
+            >Життєва аналогія для чайників: Співак-суперзірка та Список
+            фанів</strong
           >
           <p>
-            Багато новачків думають, що код усередині <code>new Promise</code>
-            відкладається на потім, але насправді все працює так:
+            Уявіть, що ви <strong>співак-суперзірка</strong>, а ваші
+            <strong>фанати</strong> щохвилини запитують, коли вийде новий сингл:
           </p>
           <ul>
             <li>
-              <b>Крок 1 (Миттєвий синхронний запуск <code>executor</code>):</b>
-              функція <code>function(resolve, reject)</code>, передана в
-              <code>new Promise(...)</code>, називається
-              <b>виконавцем (executor)</b>. Рушій запускає її
-              <b>одразу ж і синхронно</b> в момент створення промісу!
+              <b>Код-«виробник» (<code>executor</code> — «Співак»):</b> записує
+              пісню в студії (або завантажує дані з мережі). Це займає час.
             </li>
             <li>
-              <b>Крок 2 (Початковий стан <code>pending</code>):</b> поки
-              всередині виконавця не викликано ні <code>resolve</code>, ні
-              <code>reject</code>, об'єкт має стан
-              <code>state: "pending"</code> та результат
-              <code>result: undefined</code>.
+              <b>Об'єкт <code>Promise</code> («Список розсилки»):</b> замість
+              того щоб відповідати кожному фанату особисто, ви даєте їм листок
+              для підписки. Щойно пісня буде готова (<code>resolve</code>) або в
+              студії станеться пожежа (<code>reject</code>), розсилка миттєво
+              сповістить усіх підписників!
             </li>
             <li>
-              <b>Крок 3 (Незворотна зміна стану):</b> щойно викликається
-              <code>resolve(value)</code>, проміс назавжди переходить у стан
-              <code>fulfilled</code> із результатом <code>value</code>. Якщо
-              викликається <code>reject(error)</code> — назавжди переходить у
-              <code>rejected</code> із помилкою. Усі повторні виклики
-              <code>resolve</code> чи <code>reject</code> усередині цього
-              промісу просто ігноруються!
+              <b
+                >Код-«споживач» (<code>.then()</code> / <code>.catch()</code> —
+                «Фанати»):</b
+              >
+              функції, які підписалися на результат і чекають або трек, або
+              сповіщення про скасування.
             </li>
           </ul>
         </div>
 
-        <!-- Підрозділ 1: Візуальна діаграма 3 станів Promise зі слайду -->
-        <h3>5.1. Життєвий цикл Promise: 3 стани (Діаграма зі слайду)</h3>
-        <div class="code-example">
-          <div class="code-title">Діаграма переходів станів Promise</div>
-          <pre><code>                                      ┌───────────────────────────────┐
-                                      │    state: "fulfilled"         │
-                         resolve(val) │    result: value              │
-                        ┌────────────▶│    (Виконано успішно!)        │
-                        │             └───────────────────────────────┘
-  ┌─────────────────────┴─┐
-  │  new Promise(...)     │
-  │  state: "pending"     │
-  │  result: undefined    │
-  │  (Очікування...)      │
-  └─────────────────────┬─┘
-                        │             ┌───────────────────────────────┐
-                        │ reject(err) │    state: "rejected"          │
-                        └────────────▶│    result: error              │
-                                      │    (Виконано з помилкою!)      │
-                                      └───────────────────────────────┘</code></pre>
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у об'єкта Promise?</strong>
+          <p>
+            Коли ви створюєте
+            <code>new Promise(function(resolve, reject) { ... })</code>, рушій
+            миттєво запускає функцію-виконавець (<code>executor</code>) і
+            створює об'єкт із двома внутрішніми (прихованими) властивостями:
+          </p>
+          <ul>
+            <li>
+              <b><code>[[PromiseState]]</code> (стан):</b> спочатку
+              <code>"pending"</code> (очікування). Далі назавжди змінюється або
+              на <code>"fulfilled"</code> (успіх після <code>resolve</code>),
+              або на <code>"rejected"</code> (помилка після
+              <code>reject</code>). Завершений проміс у будь-якому з цих двох
+              фіналів називають <b>settled</b> («усталений / завершений»).
+            </li>
+            <li>
+              <b><code>[[PromiseResult]]</code> (результат):</b> спочатку
+              <code>undefined</code>, а після завершення — або
+              <code>value</code> (із <code>resolve(value)</code>), або
+              <code>error</code> (із <code>reject(error)</code>). Прямого
+              доступу до цих полів немає — їх читають тільки через
+              <code>.then()</code> / <code>.catch()</code>.
+            </li>
+            <li>
+              <b>Правило одного аргументу та <code>new Error</code>:</b> функції
+              <code>resolve</code> та <code>reject</code> приймають
+              <b>лише перший аргумент</b> (усі інші ігноруються). Для
+              <code>reject</code> завжди передавайте
+              <code>new Error("текст")</code>, щоб зберегти стек викликів для
+              зручного пошуку багу.
+            </li>
+          </ul>
         </div>
 
-        <!-- Підрозділ 2: Таблиця станів та методів -->
-        <h3>5.2. Стани Promise та базові обробники результату</h3>
+        <!-- Підрозділ 1: Міні-словничок термінів -->
+        <h3>
+          5.1. Міні-словничок термінів Promise (щоб легко читати документацію)
+        </h3>
         <table class="comparison-table">
           <thead>
             <tr>
-              <th>Стан / Колбек</th>
-              <th>Що означає</th>
-              <th>Як отримати результат у коді</th>
+              <th>Англійський термін</th>
+              <th>Переклад</th>
+              <th>Що означає в коді</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>pending</code></td>
-              <td>Початковий стан: операція ще триває (очікування)</td>
+              <td>Очікування</td>
               <td>
-                <code>console.log(promise) // Promise {&lt;pending&gt;}</code>
+                Початковий стан: «співак ще в студії», результат
+                <code>undefined</code>
               </td>
             </tr>
             <tr>
-              <td><code>fulfilled</code> (<code>resolve(value)</code>)</td>
+              <td><code>fulfilled</code> (<code>resolve</code>)</td>
+              <td>Виконаний / Здійснений</td>
+              <td>Успішний фінал: викликано <code>resolve(value)</code></td>
+            </tr>
+            <tr>
+              <td><code>rejected</code> (<code>reject</code>)</td>
+              <td>Відхилений / Скасований</td>
               <td>
-                Операція завершилася успішно з результатом <code>value</code>
-              </td>
-              <td>
-                Перший аргумент <code>promise.then(result =&gt; ...)</code>
+                Фінал із помилкою: викликано <code>reject(new Error(...))</code>
               </td>
             </tr>
             <tr>
-              <td><code>rejected</code> (<code>reject(error)</code>)</td>
-              <td>Операція впала з помилкою <code>error</code></td>
+              <td><code>settled</code></td>
+              <td>Завершений / Усталений</td>
               <td>
-                Другий аргумент
-                <code>promise.then(null, err =&gt; ...)</code> або
-                <code>.catch(err =&gt; ...)</code>
+                Загальна назва для промісу, який уже вийшов із
+                <code>pending</code> (або <code>fulfilled</code>, або
+                <code>rejected</code>)
               </td>
             </tr>
           </tbody>
         </table>
 
-        <!-- Підрозділ 3: Приклади коду зі слайдів -->
+        <!-- Підрозділ 2: Приклади коду -->
         <h3>
-          5.3. Приклади коду: створення Promise, resolve('Done') та reject(new
-          Error('ups!!'))
+          5.2. Приклади коду: затримка setTimeout та миттєвий resolve(123)
         </h3>
         <div class="code-example">
           <div class="code-title">
-            Приклад коду: успішне виконання та помилка через 2 секунди (зі
-            слайдів)
+            Приклад коду: 3 сценарії створення Promise
           </div>
-          <pre><code>// 1. Виконавець (executor) запускається ОДРАЗУ при створенні:
-let instantPromise = new Promise(function (resolve, reject) {
-  console.log("test"); // Виведеться миттєво!
-});
-console.log(instantPromise); // Promise {&lt;pending&gt;} (бо ні resolve, ні reject не викликали)
-
-
-// 2. УСПІШНИЙ PROMISE (resolve через 2 секунди):
+          <pre><code>// 1. УСПІШНИЙ PROMISE із затримкою (1 секунда):
 let successPromise = new Promise(function (resolve, reject) {
-  setTimeout(() =&gt; {
-    resolve("Done"); // Переводимо проміс у стан fulfilled
-  }, 2000);
+  // Виконавець запускається ОДРАЗУ при створенні new Promise!
+  setTimeout(() =&gt; resolve("завершено"), 1000);
 });
 
-successPromise.then(
-  (result) =&gt; console.log(result) // Через 2 сек виведе: "Done"
-);
+successPromise.then((result) =&gt; console.log(result)); // Через 1 сек: "завершено"
 
-
-// 3. PROMISE ІЗ ПОМИЛКОЮ (reject через 2 секунди):
+// 2. PROMISE ІЗ ПОМИЛКОЮ (завжди передаємо об'єкт Error!):
 let errorPromise = new Promise(function (resolve, reject) {
-  setTimeout(() =&gt; {
-    reject(new Error("ups!!")); // Переводимо проміс у стан rejected
-  }, 2000);
+  setTimeout(() =&gt; reject(new Error("Ооооой! Пожежа в студії!")), 1000);
 });
 
-errorPromise.then(
-  (result) =&gt; console.log(result),    // Не спрацює, бо була помилка
-  (error) =&gt; console.error(error)     // Через 2 сек виведе: Error: ups!!
-);</code></pre>
+errorPromise.catch((error) =&gt; console.error(error.message)); // "Ооооой! Пожежа в студії!"
+
+// 3. МИТТЄВИЙ ВИКЛИК resolve (наприклад, результат уже був у кеші):
+let cachedPromise = new Promise(function (resolve, reject) {
+  resolve(123); // Завершується миттєво без таймера!
+});
+
+cachedPromise.then((val) =&gt; console.log(val)); // 123</code></pre>
         </div>
 
-        <!-- Інтерактивна пісочниця: Живий тест Promise (resolve та reject) -->
+        <!-- Підрозділ 3: Візуалізатор для чайників ("Реліз синглу суперзірки") -->
         <h3>
-          5.4. Жива перевірка Promise: запустіть успішний сценарій або сценарій
-          із помилкою
-        </h3>
-        <div class="conversion-result">
-          <button id="promise-btn-resolve" style="background-color: #15803d">
-            ✅ Запустити Promise з resolve("Done") (2 сек)
-          </button>
-          <button id="promise-btn-reject" style="background-color: #dc2626">
-            ❌ Запустити Promise з reject(Error("ups!!")) (2 сек)
-          </button>
-          <div
-            id="promise-demo-log"
-            style="
-              margin-top: 10px;
-              font-weight: bold;
-              white-space: pre-line;
-              color: #1e3a8a;
-            "
-          >
-            Натисніть кнопку вище, щоб побачити перехід стану pending →
-            fulfilled / rejected!
-          </div>
-        </div>
-        <!-- Підрозділ 5.4: Візуалізатор Promise для чайників ("Замовлення в кафе") -->
-        <h3>
-          5.4. Візуалізатор для чайників: як працює Promise у реальному часі
+          5.3. Візуалізатор для чайників: «Реліз синглу суперзірки» (Під капотом
+          Promise)
         </h3>
         <p>
-          Уяви, що ти замовив каву в кафе. Натисни одну з кнопок нижче і
-          спостерігай, як твій «чек» (<code>Promise</code>) змінює свій колір і
-          стан через 2 секунди:
+          Натисни одну з кнопок нижче і подивися, як змінюються приховані
+          властивості <code>[[PromiseState]]</code> та
+          <code>[[PromiseResult]]</code> і що отримують підписані фанати:
         </p>
 
         <div class="conversion-result">
-          <!-- Кнопки запуску -->
           <div
             style="
               display: flex;
               flex-wrap: wrap;
-              gap: 10px;
+              gap: 8px;
               margin-bottom: 14px;
             "
           >
-            <button
-              id="vis-promise-ok"
-              style="
-                background-color: #15803d;
-                font-size: 1rem;
-                padding: 10px 16px;
-              "
-            >
-              ☕ Замовити каву (Успіх → resolve)
+            <button id="vis-star-ok" style="background-color: #15803d">
+              🎵 Випустити хіт (resolve через 1.5 сек)
             </button>
-            <button
-              id="vis-promise-fail"
-              style="
-                background-color: #dc2626;
-                font-size: 1rem;
-                padding: 10px 16px;
-              "
-            >
-              🚫 Замовити каву (Немає молока → reject)
+            <button id="vis-star-fail" style="background-color: #dc2626">
+              🔥 Пожежа в студії (reject(new Error) через 1.5 сек)
+            </button>
+            <button id="vis-star-instant" style="background-color: #2563eb">
+              ⚡ Сингл уже в кеші (миттєвий resolve(123))
             </button>
           </div>
 
-          <!-- 3 візуальні картки станів Promise -->
+          <!-- 3 візуальні картки станів -->
           <div
             style="
               display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
               gap: 10px;
-              margin-bottom: 14px;
+              margin-bottom: 12px;
             "
           >
-            <!-- Картка 1: PENDING -->
             <div
               id="card-state-pending"
               style="
@@ -1470,20 +1407,18 @@ errorPromise.then(
                 background: #f8fafc;
                 padding: 12px;
                 border-radius: 8px;
-                opacity: 0.5;
+                opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <div style="font-size: 1.4rem">🟡 <strong>PENDING</strong></div>
-              <div style="font-weight: bold; margin-top: 4px">
-                Стан: Очікування
-              </div>
-              <div style="font-size: 0.9em; margin-top: 4px">
-                Тобі видали чек. Бариста готує каву (2 сек)...
+              <div style="font-size: 1.2rem">🟡 <strong>pending</strong></div>
+              <div style="font-size: 0.88em; margin-top: 4px">
+                <code>state: "pending"</code><br /><code
+                  >result: undefined</code
+                >
               </div>
             </div>
 
-            <!-- Картка 2: FULFILLED -->
             <div
               id="card-state-fulfilled"
               style="
@@ -1491,20 +1426,18 @@ errorPromise.then(
                 background: #f8fafc;
                 padding: 12px;
                 border-radius: 8px;
-                opacity: 0.5;
+                opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <div style="font-size: 1.4rem">🟢 <strong>FULFILLED</strong></div>
-              <div style="font-weight: bold; margin-top: 4px">
-                Стан: Виконано (resolve)
+              <div style="font-size: 1.2rem">
+                🟢 <strong>fulfilled (settled)</strong>
               </div>
-              <div style="font-size: 0.9em; margin-top: 4px">
-                Кава готова! Спрацював перший блок <code>.then()</code>.
+              <div style="font-size: 0.88em; margin-top: 4px">
+                <code>state: "fulfilled"</code><br /><code>result: value</code>
               </div>
             </div>
 
-            <!-- Картка 3: REJECTED -->
             <div
               id="card-state-rejected"
               style="
@@ -1512,21 +1445,20 @@ errorPromise.then(
                 background: #f8fafc;
                 padding: 12px;
                 border-radius: 8px;
-                opacity: 0.5;
+                opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <div style="font-size: 1.4rem">🔴 <strong>REJECTED</strong></div>
-              <div style="font-weight: bold; margin-top: 4px">
-                Стан: Помилка (reject)
+              <div style="font-size: 1.2rem">
+                🔴 <strong>rejected (settled)</strong>
               </div>
-              <div style="font-size: 0.9em; margin-top: 4px">
-                Сталася помилка! Спрацював блок обробки помилки.
+              <div style="font-size: 0.88em; margin-top: 4px">
+                <code>state: "rejected"</code><br /><code>result: Error</code>
               </div>
             </div>
           </div>
 
-          <!-- Пояснення людською мовою -->
+          <!-- Розсилка фанатам -->
           <div
             id="vis-promise-message"
             style="
@@ -1538,11 +1470,12 @@ errorPromise.then(
               color: #1e3a8a;
             "
           >
-            Натисни кнопку вище, щоб зробити замовлення і побачити магію
-            Promise!
+            🎤 Співак готовий! Натисни кнопку вище, щоб запустити студійний
+            запис!
           </div>
         </div>
       </section>
+
       <!-- Секція 6: Незворотність стану Promise -->
       <section class="conversion-topic">
         <div class="topic-heading">
@@ -1696,101 +1629,169 @@ promise.then(
           </div>
         </div>
       </section>
-      <!-- Секція 7: Ланцюжки промісів (.then, .catch, .finally) -->
-      <section id="promises" class="conversion-topic">
+
+      <!-- Секція 7: Споживачі промісів (.then, .catch, .finally) та loadScript -->
+      <!-- Секція 7: Споживачі промісів (.then, .catch, .finally) та loadScript -->
+      <section class="conversion-topic">
         <div class="topic-heading">
           <div>
             <h2>
-              7. Ланцюжки промісів (.then, .catch, .finally) — перемога над
-              Callback Hell
+              7. Споживачі промісів: .then(), .catch(), .finally() та практика
+              loadScript
             </h2>
           </div>
         </div>
 
         <p>
-          Кожен виклик <strong><code>.then()</code></strong> автоматично
-          повертає <strong>новий <code>Promise</code></strong
-          >. Завдяки цьому ми можемо будувати плоский, зручний ланцюжок
-          послідовних дій замість страшної «піраміди» колбеків, ловити будь-яку
-          помилку в єдиному <strong><code>.catch()</code></strong> та прибирати
-          за собою у <strong><code>.finally()</code></strong
+          Щоб «фанати» (функції-споживачі) отримали результат або помилку від
+          об'єкта <code>Promise</code>, їх підписують на розсилку за допомогою
+          трьох головних методів: <strong><code>.then()</code></strong
+          >, <strong><code>.catch()</code></strong> та
+          <strong><code>.finally()</code></strong
           >.
         </p>
 
         <!-- Блок: Що відбувається під капотом -->
         <div class="function-summary">
           <strong
-            >Що відбувається під капотом у ланцюжку
-            .then().catch().finally()?</strong
+            >Що відбувається під капотом у .then(), .catch() та
+            .finally()?</strong
           >
           <ul>
             <li>
-              <b>1. Передача результату по естафеті (<code>.then()</code>):</b>
-              те, що ви повернете через <code>return</code> з одного
-              <code>.then()</code>, автоматично стає аргументом
-              <code>result</code> у наступному <code>.then()</code>. Якщо ви
-              повернули новий <code>Promise</code>, наступний
-              <code>.then()</code> чемно почекає його завершення!
+              <b>1. <code>promise.then(onFulfilled, onRejected)</code>:</b>
+              перший аргумент викликається при успіху (<code>fulfilled</code>) і
+              отримує <code>result</code>. Другий (необов'язковий) — при помилці
+              (<code>rejected</code>) і отримує <code>error</code>.
             </li>
             <li>
-              <b>2. «Аварійний парашут» (<code>.catch(err)</code>):</b> якщо на
-              <b>будь-якому</b> кроці ланцюжка виникне помилка (<code
-                >reject</code
+              <b>2. <code>promise.catch(fn)</code>:</b> це зручний скорочений
+              запис для <code>.then(null, fn)</code>. Ловить будь-яку помилку,
+              що виникла в промісі або вище по ланцюжку.
+            </li>
+            <li>
+              <b
+                >3. Три важливі правила <code>.finally(fn)</code> («Прибирання
+                після вечірки»):</b
               >
-              або <code>throw new Error</code>), рушій перестрибне всі наступні
-              <code>.then()</code> і одразу передасть помилку в найближчий
-              <code>.catch()</code>.
+              <br />• <b>Не має аргументів:</b> <code>fn()</code> не знає, чим
+              закінчився проміс (успіхом чи помилкою) — його задача лише
+              прибрати (наприклад, зупинити спінер завантаження). <br />•
+              <b>Прозорий міст:</b> <code>.finally()</code>
+              <b>пропускає результат або помилку далі</b> до наступного
+              <code>.then()</code> чи <code>.catch()</code> і ігнорує власний
+              <code>return</code>! <br />• <b>Виняток:</b> якщо всередині самого
+              <code>.finally()</code> викинути <code>throw new Error</code>, ця
+              нова помилка полетить у найближчий <code>.catch()</code>.
             </li>
             <li>
-              <b>3. Фінальне прибирання (<code>.finally()</code>):</b>
-              спрацьовує <b>завжди</b> — і після успіху, і після помилки. Він не
-              отримує аргументів (бо не знає, чим усе закінчилося) і
-              використовується, щоб вимкнути спінер завантаження на сторінці.
+              <b>4. Підписка на вже завершений проміс працює миттєво:</b> на
+              відміну від реальної розсилки співака, якщо проміс уже став
+              <code>settled</code>, будь-який новий <code>.then()</code>,
+              доданий пізніше, просто виконається негайно!
             </li>
           </ul>
         </div>
 
-        <!-- Підрозділ 1: Приклад зі слайду (Покупки USD: Callback Hell vs Promise Chain) -->
+        <!-- Підрозділ 1: Приклади .then, .catch та прозорого .finally -->
+        <h3>7.1. Приклади коду: .then(), .catch() та «прозорий» .finally()</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: передача результату та помилки крізь .finally()
+          </div>
+          <pre><code>// 1. Успішний проміс: .finally() прибирає спінер і пропускає "результат" далі в .then()
+new Promise((resolve, reject) =&gt; {
+  setTimeout(() =&gt; resolve("результат"), 1000);
+})
+  .finally(() =&gt; console.log("Проміс завершений (вимикаємо спінер)")) // спрацює 1-м!
+  .then((result) =&gt; console.log(result)); // спрацює 2-м і виведе: "результат"
+
+// 2. Проміс із помилкою: .finally() пропускає помилку далі в .catch()
+new Promise((resolve, reject) =&gt; {
+  throw new Error("Ооооой! Помилка");
+})
+  .finally(() =&gt; console.log("Проміс завершений")) // спрацює 1-м!
+  .catch((err) =&gt; console.error(err.message)); // спрацює 2-м і зловить помилку!
+
+// 3. Ланцюжок послідовних дій (заміна Callback Hell):
+new Promise((resolve) =&gt; resolve(1000))
+  .then((usd) =&gt; usd - 100) // 900
+  .then((usd) =&gt; usd - 100) // 800
+  .then((usd) =&gt; console.log("Залишок:", usd)); // 800</code></pre>
+        </div>
+
+        <!-- Підрозділ 2: Практичний приклад loadScript(src) -->
         <h3>
-          7.1. Приклад зі слайду: як Promise вирівнює «Ад колбеків» (покупки
-          USD)
+          7.2. Реальна практика: переписуємо завантаження скрипта loadScript на
+          Promise
         </h3>
         <div class="comparison-grid">
           <div class="code-example" style="margin-bottom: 0">
-            <div class="code-title">
-              ❌ Було: Callback Hell (піраміда вправо)
-            </div>
-            <pre><code>getMoney((USD) =&gt; {
-  Shopping(USD, (newValue1) =&gt; {
-    Shopping(newValue1, (newValue2) =&gt; {
-      Shopping(newValue2, (newValue3) =&gt; {
-        finalCallback(newValue3);
-      });
-    });
-  });
-});</code></pre>
+            <div class="code-title">❌ Було: loadScript із колбеком</div>
+            <pre><code>function loadScript(src, callback) {
+  let script = document.createElement("script");
+  script.src = src;
+  script.onload = () =&gt; callback(null, script);
+  script.onerror = () =&gt; callback(new Error("Помилка"));
+  document.head.append(script);
+}</code></pre>
           </div>
 
           <div class="code-example" style="margin-bottom: 0">
-            <div class="code-title">
-              ✅ Стало: Ланцюжок Promise (рівна лінія!)
-            </div>
-            <pre><code>let promise = new Promise((resolve) =&gt; resolve(1000));
+            <div class="code-title">✅ Стало: loadScript повертає Promise</div>
+            <pre><code>function loadScript(src) {
+  return new Promise((resolve, reject) =&gt; {
+    let script = document.createElement("script");
+    script.src = src;
+    script.onload = () =&gt; resolve(script);
+    script.onerror = () =&gt; reject(new Error("Помилка"));
+    document.head.append(script);
+  });
+}
 
-promise
-  .then(Shopping)   // 1000 - 100 = 900
-  .then(Shopping)   // 900 - 100 = 800
-  .then(Shopping)   // 800 - 100 = 700
-  .then(moreBack)   // 700 * 2 = 1400
-  .catch(console.error)
-  .finally(() =&gt; console.log("finally"));</code></pre>
+// Зручне використання + можна підписати кількох споживачів!
+const promise = loadScript("https://cloudflare.com");
+promise.then((script) =&gt; console.log(`${script.src} завантажений!`));
+promise.then(() =&gt; console.log("Ще один незалежний обробник..."));</code></pre>
           </div>
         </div>
 
-        <!-- Візуалізатор для чайників: Естафета ланцюжка Promise + .catch + .finally -->
+        <!-- Таблиця порівняння Проміси vs Колбеки -->
+        <table class="comparison-table" style="margin-top: 16px">
+          <thead>
+            <tr>
+              <th>Проміси (Promises)</th>
+              <th>Колбеки (Callbacks)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                ✅ <b>Природний порядок:</b> спочатку викликаємо
+                <code>loadScript(src)</code>, а потім у
+                <code>.then()</code> пишемо, що робити з результатом.
+              </td>
+              <td>
+                ❌ Потрібно мати готову функцію <code>callback</code> ще
+                <b>до моменту виклику</b>
+                <code>loadScript(src, callback)</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                ✅ <b>Багато споживачів:</b> можна викликати
+                <code>promise.then(...)</code> скільки завгодно разів у різних
+                місцях коду.
+              </td>
+              <td>❌ Можна передати <b>лише один</b> колбек у функцію.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Візуалізатор для чайників: Прозорий міст .finally() та підписка на завершений проміс -->
         <h3>
-          7.2. Візуалізатор для чайників: естафета гаманця (1000$ → Покупки →
-          Кешбек → finally)
+          7.3. Візуалізатор для чайників: як працює прозорий
+          <code>.finally()</code> і пізня підписка
         </h3>
         <div class="conversion-result">
           <div
@@ -1801,121 +1802,88 @@ promise
               margin-bottom: 12px;
             "
           >
-            <button id="vis-chain-ok" style="background-color: #15803d">
-              ✅ Запустити успішний ланцюжок (1000$)
+            <button id="vis-fin-ok" style="background-color: #15803d">
+              1️⃣ Успіх: resolve("Дані") → .finally() → .then()
             </button>
-            <button id="vis-chain-err" style="background-color: #dc2626">
-              ❌ Запустити з помилкою (Недостатньо коштів → .catch)
+            <button id="vis-fin-err" style="background-color: #dc2626">
+              2️⃣ Помилка: reject("Збій") → .finally() → .catch()
+            </button>
+            <button id="vis-late-sub" style="background-color: #2563eb">
+              3️⃣ Підписатися .then() на ВЖЕ завершений проміс
             </button>
           </div>
 
           <div
             style="
               display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-              gap: 8px;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
               margin-bottom: 10px;
             "
           >
             <div
-              id="chain-step-1"
+              id="fin-box-1"
               style="
                 border: 2px solid #cbd5e1;
                 background: #f8fafc;
-                padding: 10px;
+                padding: 12px;
                 border-radius: 8px;
                 opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <strong>1️⃣ getMoney</strong>
+              <strong>1️⃣ Джерело (Promise)</strong>
               <div
-                id="chain-val-1"
+                id="fin-val-1"
                 style="font-family: monospace; margin-top: 4px"
               >
-                1000$
+                (очікування)
               </div>
             </div>
+
             <div
-              id="chain-step-2"
+              id="fin-box-2"
               style="
                 border: 2px solid #cbd5e1;
                 background: #f8fafc;
-                padding: 10px;
+                padding: 12px;
                 border-radius: 8px;
                 opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <strong>2️⃣ .then(Shop 1)</strong>
+              <strong>2️⃣ .finally(() =&gt; ...)</strong>
               <div
-                id="chain-val-2"
+                id="fin-val-2"
                 style="font-family: monospace; margin-top: 4px"
               >
-                -100$ → 900$
+                Аргументів: немає!
               </div>
             </div>
+
             <div
-              id="chain-step-3"
+              id="fin-box-3"
               style="
                 border: 2px solid #cbd5e1;
                 background: #f8fafc;
-                padding: 10px;
+                padding: 12px;
                 border-radius: 8px;
                 opacity: 0.45;
                 transition: all 0.3s;
               "
             >
-              <strong>3️⃣ .then(Shop 2)</strong>
+              <strong>3️⃣ Фінальний обробник</strong>
               <div
-                id="chain-val-3"
+                id="fin-val-3"
                 style="font-family: monospace; margin-top: 4px"
               >
-                -100$ → 800$
-              </div>
-            </div>
-            <div
-              id="chain-step-4"
-              style="
-                border: 2px solid #cbd5e1;
-                background: #f8fafc;
-                padding: 10px;
-                border-radius: 8px;
-                opacity: 0.45;
-                transition: all 0.3s;
-              "
-            >
-              <strong>4️⃣ .then(moreBack)</strong>
-              <div
-                id="chain-val-4"
-                style="font-family: monospace; margin-top: 4px"
-              >
-                ×2 → 1600$
-              </div>
-            </div>
-            <div
-              id="chain-step-5"
-              style="
-                border: 2px solid #cbd5e1;
-                background: #f8fafc;
-                padding: 10px;
-                border-radius: 8px;
-                opacity: 0.45;
-                transition: all 0.3s;
-              "
-            >
-              <strong>🏁 .finally()</strong>
-              <div
-                id="chain-val-5"
-                style="font-family: monospace; margin-top: 4px"
-              >
-                Спінер вимкнено!
+                (очікування)
               </div>
             </div>
           </div>
 
           <div
-            id="chain-vis-explain"
+            id="fin-vis-explain"
             style="
               background: #eff6ff;
               border-left: 4px solid #2563eb;
@@ -1925,11 +1893,12 @@ promise
               color: #1e3a8a;
             "
           >
-            Натисни кнопку вище, щоб побачити, як гроші передаються від одного
-            .then() до іншого!
+            Натисни кнопку вище, щоб побачити, як .finally() прибирає спінер і
+            пропускає результат далі!
           </div>
         </div>
       </section>
+
       <!-- Секція 8: Статичні методи Promise (all, allSettled, race) -->
       <section class="conversion-topic">
         <div class="topic-heading">
@@ -2302,861 +2271,829 @@ fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json")
       </section>
     </main>
     <script>
-      // Візуальний годинник Clock зі слайду
-      function Clock(targetElementId, badgeElementId) {
-        const element = document.getElementById(targetElementId);
-        const badge = document.getElementById(badgeElementId);
-        let isRunning = false;
-        let intervalId;
+      // =========================================================================
+      // 1.1. Візуалізатор Секції 1: Синхронний vs Асинхронний режим
+      // =========================================================================
+      (() => {
+        const s1 = document.getElementById("sa-step-1");
+        const s2 = document.getElementById("sa-step-2");
+        const s3 = document.getElementById("sa-step-3");
+        const v1 = document.getElementById("sa-val-1");
+        const v2 = document.getElementById("sa-val-2");
+        const v3 = document.getElementById("sa-val-3");
+        const explain = document.getElementById("sa-vis-explain");
 
-        function updateClock() {
-          if (isRunning) {
-            const now = new Date();
-            const hours = now.getHours().toString().padStart(2, "0");
-            const minutes = now.getMinutes().toString().padStart(2, "0");
-            const seconds = now.getSeconds().toString().padStart(2, "0");
-            element.textContent = `${hours}:${minutes}:${seconds}`;
-          }
+        if (!s1 || !s2 || !s3 || !explain) return;
+        let timers = [];
+
+        function resetSa() {
+          timers.forEach((id) => clearTimeout(id));
+          timers = [];
+          [s1, s2, s3].forEach((el) => {
+            el.style.opacity = "0.45";
+            el.style.borderColor = "#cbd5e1";
+            el.style.backgroundColor = "#f8fafc";
+          });
         }
 
-        this.start = function () {
-          if (!isRunning) {
-            isRunning = true;
-            updateClock();
-            intervalId = setInterval(updateClock, 1000);
+        // Синхронний сценарій
+        document
+          .getElementById("vis-sync-demo")
+          ?.addEventListener("click", () => {
+            resetSa();
+            s1.style.opacity = "1";
+            s1.style.borderColor = "#dc2626";
+            s1.style.backgroundColor = "#fee2e2";
+            v1.textContent = "⏳ Чекаємо 2 сек (потік заблоковано!)";
 
-            element.style.borderColor = "#16a34a";
-            element.style.backgroundColor = "#f0fdf4";
-            badge.style.backgroundColor = "#dcfce7";
-            badge.style.color = "#166534";
-            badge.textContent = "🟢 Годинник іде (isRunning = true)";
-          }
-        };
+            s2.style.opacity = "1";
+            s2.style.borderColor = "#dc2626";
+            s2.style.backgroundColor = "#fee2e2";
+            v2.textContent = "🥶 Зависло! Чекає завершення кроку 1";
 
-        this.stop = function () {
-          if (isRunning) {
-            isRunning = false;
-            clearInterval(intervalId);
+            explain.style.borderLeftColor = "#dc2626";
+            explain.style.color = "#991b1b";
+            explain.textContent =
+              "🔴 Синхронно: поки getArticles() чекає відповідь, otherWork() стоїть колом — сторінка зависла!";
 
-            element.style.borderColor = "#dc2626";
-            element.style.backgroundColor = "#fef2f2";
-            badge.style.backgroundColor = "#fee2e2";
-            badge.style.color = "#991b1b";
-            badge.textContent = "🔴 Годинник зупинено (isRunning = false)";
-          }
-        };
-      }
+            timers.push(
+              setTimeout(() => {
+                s1.style.borderColor = "#16a34a";
+                s1.style.backgroundColor = "#dcfce7";
+                v1.textContent = "✅ Статті прийшли";
 
-      const myClock = new Clock("live-clock-display", "clock-status-badge");
-      document
-        .getElementById("clock-start-btn")
-        .addEventListener("click", myClock.start);
-      document
-        .getElementById("clock-stop-btn")
-        .addEventListener("click", myClock.stop);
+                s2.style.borderColor = "#16a34a";
+                s2.style.backgroundColor = "#dcfce7";
+                v2.textContent = "✅ Тільки тепер запустилось!";
 
+                s3.style.opacity = "1";
+                s3.style.borderColor = "#16a34a";
+                s3.style.backgroundColor = "#dcfce7";
+                v3.textContent = "✅ Виведено на екран";
+
+                explain.textContent =
+                  "⚠️ Усе виконалось, але користувач 2 секунди не міг натиснути жодну кнопку!";
+              }, 2000),
+            );
+          });
+
+        // Асинхронний сценарій
+        document
+          .getElementById("vis-async-demo")
+          ?.addEventListener("click", () => {
+            resetSa();
+            s1.style.opacity = "1";
+            s1.style.borderColor = "#eab308";
+            s1.style.backgroundColor = "#fef9c3";
+            v1.textContent = "⏳ Вантажиться у фоні (Web API)...";
+
+            s2.style.opacity = "1";
+            s2.style.borderColor = "#16a34a";
+            s2.style.backgroundColor = "#dcfce7";
+            v2.textContent = "⚡ Працює ОДРАЗУ без очікування!";
+
+            explain.style.borderLeftColor = "#16a34a";
+            explain.style.color = "#166534";
+            explain.textContent =
+              "🟢 Асинхронно: getArticles() пішов у фон, а otherWork() працює миттєво — інтерфейс живий!";
+
+            timers.push(
+              setTimeout(() => {
+                s1.style.borderColor = "#16a34a";
+                s1.style.backgroundColor = "#dcfce7";
+                v1.textContent = "✅ Дані повернулися з фону";
+
+                s3.style.opacity = "1";
+                s3.style.borderColor = "#16a34a";
+                s3.style.backgroundColor = "#dcfce7";
+                v3.textContent = "✅ Статті плавно показані!";
+
+                explain.textContent =
+                  "✅ Ідеально! Сторінка жодної секунди не зависала, а коли дані прийшли — вони з'явилися на екрані.";
+              }, 2000),
+            );
+          });
+      })();
       // =========================================================================
-      // 2. Візуалізатор таймерів для чайників (setTimeout та setInterval)
+      // 2.2. Візуалізатор таймерів (setTimeout та setInterval)
       // =========================================================================
-      const timeoutCard = document.getElementById("vis-timeout-card");
-      const timeoutBar = document.getElementById("vis-timeout-bar");
-      const timeoutStatus = document.getElementById("vis-timeout-status");
-      let singleTimerId = null;
-      let barAnimId = null;
+      (() => {
+        const timeoutCard = document.getElementById("vis-timeout-card");
+        const timeoutBar = document.getElementById("vis-timeout-bar");
+        const timeoutStatus = document.getElementById("vis-timeout-status");
+        const btnTimeoutStart = document.getElementById("demo-timeout-start");
+        const btnTimeoutCancel = document.getElementById("demo-timeout-cancel");
 
-      // Кнопка 1: Запуск setTimeout (2 секунди з живою шкалою)
-      document
-        .getElementById("demo-timeout-start")
-        ?.addEventListener("click", () => {
-          clearTimeout(singleTimerId);
-          clearInterval(barAnimId);
+        let singleTimerId = null;
+        let barAnimId = null;
 
-          timeoutCard.style.borderColor = "#eab308";
-          timeoutCard.style.backgroundColor = "#fef9c3";
-          timeoutBar.style.backgroundColor = "#eab308";
-          timeoutBar.style.width = "0%";
-
-          let progress = 0;
-          barAnimId = setInterval(() => {
-            progress += 5;
-            timeoutBar.style.width = Math.min(progress, 100) + "%";
-          }, 100);
-
-          singleTimerId = setTimeout(() => {
-            clearInterval(barAnimId);
-            timeoutBar.style.width = "100%";
-            timeoutBar.style.backgroundColor = "#16a34a";
-            timeoutCard.style.borderColor = "#16a34a";
-            timeoutCard.style.backgroundColor = "#dcfce7";
-            timeoutStatus.style.color = "#166534";
-            timeoutStatus.textContent =
-              '🟢 ДЗИНЬ! Через 2 сек виконалось: "світ: Привіт"';
-            singleTimerId = null;
-          }, 2000);
-
-          timeoutStatus.style.color = "#854d0e";
-          timeoutStatus.textContent = `🟡 Тікає (timerId = ${singleTimerId})... Встигни натиснути «Скасувати»!`;
-        });
-
-      // Кнопка 2: Скасування через clearTimeout
-      document
-        .getElementById("demo-timeout-cancel")
-        ?.addEventListener("click", () => {
-          if (singleTimerId !== null) {
+        if (
+          timeoutCard &&
+          timeoutBar &&
+          timeoutStatus &&
+          btnTimeoutStart &&
+          btnTimeoutCancel
+        ) {
+          btnTimeoutStart.addEventListener("click", () => {
             clearTimeout(singleTimerId);
             clearInterval(barAnimId);
-            timeoutCard.style.borderColor = "#dc2626";
-            timeoutCard.style.backgroundColor = "#fee2e2";
-            timeoutBar.style.backgroundColor = "#dc2626";
-            timeoutStatus.style.color = "#991b1b";
-            timeoutStatus.textContent = `🛑 Скасовано (clearTimeout(${singleTimerId}))! Будильник не продзвенить.`;
-            singleTimerId = null;
-          } else {
-            timeoutStatus.textContent =
-              "⚠️ Немає активного таймера — спочатку натисни «Завести на 2 сек».";
+
+            timeoutCard.style.borderColor = "#eab308";
+            timeoutCard.style.backgroundColor = "#fef9c3";
+            timeoutBar.style.backgroundColor = "#eab308";
+            timeoutBar.style.width = "0%";
+
+            let progress = 0;
+            barAnimId = setInterval(() => {
+              progress += 5;
+              timeoutBar.style.width = Math.min(progress, 100) + "%";
+            }, 100);
+
+            singleTimerId = setTimeout(() => {
+              clearInterval(barAnimId);
+              timeoutBar.style.width = "100%";
+              timeoutBar.style.backgroundColor = "#16a34a";
+              timeoutCard.style.borderColor = "#16a34a";
+              timeoutCard.style.backgroundColor = "#dcfce7";
+              timeoutStatus.style.color = "#166534";
+              timeoutStatus.textContent =
+                '🟢 ДЗИНЬ! Через 2 сек виконалось: "світ: Привіт"';
+              singleTimerId = null;
+            }, 2000);
+
+            timeoutStatus.style.color = "#854d0e";
+            timeoutStatus.textContent = `🟡 Тікає (timerId = ${singleTimerId})... Встигни натиснути «Скасувати»!`;
+          });
+
+          btnTimeoutCancel.addEventListener("click", () => {
+            if (singleTimerId !== null) {
+              clearTimeout(singleTimerId);
+              clearInterval(barAnimId);
+              timeoutCard.style.borderColor = "#dc2626";
+              timeoutCard.style.backgroundColor = "#fee2e2";
+              timeoutBar.style.backgroundColor = "#dc2626";
+              timeoutStatus.style.color = "#991b1b";
+              timeoutStatus.textContent = `🛑 Скасовано (clearTimeout(${singleTimerId}))! Будильник не продзвенить.`;
+              singleTimerId = null;
+            } else {
+              timeoutStatus.style.color = "#854d0e";
+              timeoutStatus.textContent =
+                "⚠️ Немає активного таймера — спочатку натисни «Завести на 2 сек».";
+            }
+          });
+        }
+
+        const intervalCard = document.getElementById("vis-interval-card");
+        const intervalDot = document.getElementById("vis-interval-dot");
+        const intervalCounter = document.getElementById("vis-interval-counter");
+        const intervalStatus = document.getElementById("vis-interval-status");
+        const btnIntervalStart = document.getElementById("demo-interval-start");
+        const btnIntervalStop = document.getElementById("demo-interval-stop");
+
+        let repeatIntervalId = null;
+        let repeatCount = 0;
+
+        if (
+          intervalCard &&
+          intervalDot &&
+          intervalCounter &&
+          intervalStatus &&
+          btnIntervalStart &&
+          btnIntervalStop
+        ) {
+          btnIntervalStart.addEventListener("click", () => {
+            if (repeatIntervalId !== null) return;
+            repeatCount = 0;
+
+            intervalCard.style.borderColor = "#16a34a";
+            intervalCard.style.backgroundColor = "#dcfce7";
+            intervalDot.textContent = "🟢";
+            intervalCounter.textContent = "Ударів: 0";
+            intervalStatus.style.color = "#166534";
+
+            repeatIntervalId = setInterval(() => {
+              repeatCount++;
+              intervalDot.textContent = repeatCount % 2 === 1 ? "💚" : "🟢";
+              intervalCounter.textContent = `Ударів: ${repeatCount} → "Привіт світ!"`;
+              intervalStatus.textContent = `🔄 Працює кожну 1с (intervalId = ${repeatIntervalId})`;
+            }, 1000);
+
+            intervalStatus.textContent = `🔄 Запущено (intervalId = ${repeatIntervalId})... Чекаємо 1-й удар!`;
+          });
+
+          btnIntervalStop.addEventListener("click", () => {
+            if (repeatIntervalId !== null) {
+              clearInterval(repeatIntervalId);
+              intervalCard.style.borderColor = "#dc2626";
+              intervalCard.style.backgroundColor = "#fee2e2";
+              intervalDot.textContent = "🔴";
+              intervalStatus.style.color = "#991b1b";
+              intervalStatus.textContent = `⏹ Зупинено через clearInterval(${repeatIntervalId}) на ударі #${repeatCount}!`;
+              repeatIntervalId = null;
+            } else {
+              intervalStatus.style.color = "#854d0e";
+              intervalStatus.textContent = "⚠️ Метроном зараз не запущений.";
+            }
+          });
+        }
+      })();
+      // =========================================================================
+      // 2.3. Візуальний годинник Clock зі слайду
+      // =========================================================================
+      (() => {
+        function Clock(targetElementId, badgeElementId) {
+          const element = document.getElementById(targetElementId);
+          const badge = document.getElementById(badgeElementId);
+          let isRunning = false;
+          let intervalId;
+
+          function updateClock() {
+            if (isRunning && element) {
+              const now = new Date();
+              const hours = now.getHours().toString().padStart(2, "0");
+              const minutes = now.getMinutes().toString().padStart(2, "0");
+              const seconds = now.getSeconds().toString().padStart(2, "0");
+              element.textContent = `${hours}:${minutes}:${seconds}`;
+            }
           }
-        });
 
-      // Кнопка 3 та 4: Повторюваний setInterval та зупинка clearInterval
-      const intervalCard = document.getElementById("vis-interval-card");
-      const intervalDot = document.getElementById("vis-interval-dot");
-      const intervalCounter = document.getElementById("vis-interval-counter");
-      const intervalStatus = document.getElementById("vis-interval-status");
-      let repeatIntervalId = null;
-      let repeatCount = 0;
+          this.start = function () {
+            if (!isRunning && element) {
+              isRunning = true;
+              updateClock();
+              intervalId = setInterval(updateClock, 1000);
 
-      document
-        .getElementById("demo-interval-start")
-        ?.addEventListener("click", () => {
-          if (repeatIntervalId !== null) return;
-          repeatCount = 0;
+              element.style.borderColor = "#16a34a";
+              element.style.backgroundColor = "#f0fdf4";
+              if (badge) {
+                badge.style.backgroundColor = "#dcfce7";
+                badge.style.color = "#166534";
+                badge.textContent = "🟢 Годинник іде (isRunning = true)";
+              }
+            }
+          };
 
-          intervalCard.style.borderColor = "#16a34a";
-          intervalCard.style.backgroundColor = "#dcfce7";
-          intervalDot.textContent = "🟢";
-          intervalCounter.textContent = "Ударів: 0";
-          intervalStatus.style.color = "#166534";
+          this.stop = function () {
+            if (isRunning && element) {
+              isRunning = false;
+              clearInterval(intervalId);
 
-          repeatIntervalId = setInterval(() => {
-            repeatCount++;
-            intervalDot.textContent = repeatCount % 2 === 1 ? "💚" : "🟢";
-            intervalCounter.textContent = `Ударів: ${repeatCount} → "Привіт світ!"`;
-            intervalStatus.textContent = `🔄 Працює кожну 1с (intervalId = ${repeatIntervalId})`;
-          }, 1000);
+              element.style.borderColor = "#dc2626";
+              element.style.backgroundColor = "#fef2f2";
+              if (badge) {
+                badge.style.backgroundColor = "#fee2e2";
+                badge.style.color = "#991b1b";
+                badge.textContent = "🔴 Годинник зупинено (isRunning = false)";
+              }
+            }
+          };
+        }
 
-          intervalStatus.textContent = `🔄 Запущено (intervalId = ${repeatIntervalId})... Чекаємо 1-й удар!`;
-        });
+        const myClock = new Clock("live-clock-display", "clock-status-badge");
+        document
+          .getElementById("clock-start-btn")
+          ?.addEventListener("click", myClock.start);
+        document
+          .getElementById("clock-stop-btn")
+          ?.addEventListener("click", myClock.stop);
+      })();
+      // =========================================================================
+      // 3.4-А. Автоматичний симулятор Event Loop (el-btn-1, el-btn-2, el-btn-3)
+      // =========================================================================
+      (() => {
+        const elStackBox = document.getElementById("el-vis-stack");
+        const elQueueBox = document.getElementById("el-vis-queue");
+        const elConsoleBox = document.getElementById("el-vis-console");
+        const elExplainBox = document.getElementById("el-vis-explain");
 
-      document
-        .getElementById("demo-interval-stop")
-        ?.addEventListener("click", () => {
-          if (repeatIntervalId !== null) {
-            clearInterval(repeatIntervalId);
-            intervalCard.style.borderColor = "#dc2626";
-            intervalCard.style.backgroundColor = "#fee2e2";
-            intervalDot.textContent = "🔴";
-            intervalStatus.style.color = "#991b1b";
-            intervalStatus.textContent = `⏹ Зупинено через clearInterval(${repeatIntervalId}) на ударі #${repeatCount}!`;
-            repeatIntervalId = null;
-          } else {
-            intervalStatus.textContent = "⚠️ Метроном зараз не запущений.";
-          }
-        });
+        if (!elStackBox || !elQueueBox || !elConsoleBox) return;
 
-      // 3. Покроковий симулятор Event Loop для кожного з 3 прикладів зі слайдів
-      const elStackBox = document.getElementById("el-vis-stack");
-      const elQueueBox = document.getElementById("el-vis-queue");
-      const elConsoleBox = document.getElementById("el-vis-console");
-      const elExplainBox = document.getElementById("el-vis-explain");
-      let activeSimTimers = [];
+        let activeSimTimers = [];
 
-      function resetEventLoopSimulator() {
-        activeSimTimers.forEach((id) => clearTimeout(id));
-        activeSimTimers = [];
-        elStackBox.textContent = "(порожній)";
-        elQueueBox.textContent = "(порожньо)";
-        elConsoleBox.textContent = "";
-        elExplainBox.textContent = "";
-      }
+        function runEventLoopDemo(steps) {
+          activeSimTimers.forEach((id) => clearTimeout(id));
+          activeSimTimers = [];
+          elStackBox.textContent = "(порожній)";
+          elQueueBox.textContent = "(порожньо)";
+          elConsoleBox.textContent = "";
 
-      // КНОПКА 1: Суто синхронний код (Start -> 1 -> 2 -> 3 -> End)
-      document.getElementById("el-btn-1").addEventListener("click", () => {
-        resetEventLoopSimulator();
-        const steps = [
-          {
-            t: 0,
-            stack: "console.log('Start')",
-            queue: "(порожньо)",
-            log: "1) Start",
-            note: "Крок 1: 'Start' зайшов у Call Stack і одразу вивівся.",
-          },
-          {
-            t: 500,
-            stack: "console.log(1)",
-            queue: "(порожньо)",
-            log: "2) 1",
-            note: "Крок 2: '1' зайшов у Call Stack і вивівся.",
-          },
-          {
-            t: 1000,
-            stack: "console.log(2)",
-            queue: "(порожньо)",
-            log: "3) 2",
-            note: "Крок 3: '2' зайшов у Call Stack і вивівся.",
-          },
-          {
-            t: 1500,
-            stack: "console.log(3)",
-            queue: "(порожньо)",
-            log: "4) 3",
-            note: "Крок 4: '3' зайшов у Call Stack і вивівся.",
-          },
-          {
-            t: 2000,
-            stack: "console.log('End')",
-            queue: "(порожньо)",
-            log: "5) End",
-            note: "Крок 5: 'End' вивівся.",
-          },
-          {
-            t: 2500,
-            stack: "(порожній)",
-            queue: "(порожньо)",
-            log: null,
-            note: "✅ Готово! Весь код був синхронним, Web APIs та черга взагалі не знадобилися.",
-          },
-        ];
+          steps.forEach((step) => {
+            const id = setTimeout(() => {
+              elStackBox.textContent = step.stack;
+              elQueueBox.textContent = step.queue;
+              if (elExplainBox) elExplainBox.textContent = step.note;
+              if (step.log) {
+                elConsoleBox.textContent +=
+                  (elConsoleBox.textContent ? "\n" : "") + step.log;
+              }
+            }, step.t);
+            activeSimTimers.push(id);
+          });
+        }
 
-        steps.forEach((s) => {
-          const id = setTimeout(() => {
-            elStackBox.textContent = s.stack;
-            elQueueBox.textContent = s.queue;
-            if (s.log) elConsoleBox.textContent += s.log + "\n";
-            elExplainBox.textContent = s.note;
-          }, s.t);
-          activeSimTimers.push(id);
-        });
-      });
-
-      // КНОПКА 2: Синхронний код + setTimeout(..., 2000)
-      document.getElementById("el-btn-2").addEventListener("click", () => {
-        resetEventLoopSimulator();
-        const steps = [
-          {
-            t: 0,
-            stack: "console.log('Start')",
-            queue: "(порожньо)",
-            log: "1) Start",
-            note: "Крок 1: Синхронний 'Start' виконується одразу в Call Stack.",
-          },
-          {
-            t: 700,
-            stack: "setTimeout(cb, 2000)",
-            queue: "⏳ Web APIs: таймер 2с...",
-            log: null,
-            note: "Крок 2: setTimeout віддав колбек у Web APIs і пішов зі стека (не блокує код!).",
-          },
-          {
-            t: 1400,
-            stack: "console.log('End')",
-            queue: "⏳ Web APIs: таймер ще цокає...",
-            log: "2) End",
-            note: "Крок 3: Синхронний 'End' вивівся РАНІШЕ за таймер!",
-          },
-          {
-            t: 2000,
-            stack: "(порожній — чекаємо)",
-            queue: "📥 Callback Queue: [cb]",
-            log: null,
-            note: "Крок 4: Таймер доцокав! Колбек перейшов у Callback Queue, а Event Loop бачить порожній стек.",
-          },
-          {
-            t: 2600,
-            stack: "cb() → console.log('setTimeout')",
-            queue: "(порожньо)",
-            log: "3) setTimeout",
-            note: "Крок 5: Event Loop переніс колбек у Call Stack і виконав його!",
-          },
-          {
-            t: 3200,
-            stack: "(порожній)",
-            queue: "(порожньо)",
-            log: null,
-            note: "✅ Готово! Порядок: Start → End → setTimeout.",
-          },
-        ];
-
-        steps.forEach((s) => {
-          const id = setTimeout(() => {
-            elStackBox.textContent = s.stack;
-            elQueueBox.textContent = s.queue;
-            if (s.log) elConsoleBox.textContent += s.log + "\n";
-            elExplainBox.textContent = s.note;
-          }, s.t);
-          activeSimTimers.push(id);
-        });
-      });
-
-      // КНОПКА 3: Вкладена функція test() із setTimeout
-      document.getElementById("el-btn-3").addEventListener("click", () => {
-        resetEventLoopSimulator();
-        const steps = [
-          {
-            t: 0,
-            stack: "console.log('Start 0 LVL')",
-            queue: "(порожньо)",
-            log: "1) Start 0 LVL",
-            note: "Крок 1: Зовнішній синхронний 'Start 0 LVL' виконався.",
-          },
-          {
-            t: 700,
-            stack: "test()\n └─ console.log('Start')",
-            queue: "(порожньо)",
-            log: "2) Start",
-            note: "Крок 2: Зайшли у функцію test(), виконався 'Start'.",
-          },
-          {
-            t: 1400,
-            stack: "test()\n └─ setTimeout(cb, 2000)",
-            queue: "⏳ Web APIs: таймер 2с...",
-            log: null,
-            note: "Крок 3: Таймер усередині test() полетів у Web APIs.",
-          },
-          {
-            t: 2100,
-            stack: "test()\n └─ console.log('End')",
-            queue: "⏳ Web APIs: таймер цокає...",
-            log: "3) End",
-            note: "Крок 4: Завершується функція test() — вивівся 'End'.",
-          },
-          {
-            t: 2800,
-            stack: "console.log('End 0 LVL')",
-            queue: "📥 Callback Queue: [cb]",
-            log: "4) End 0 LVL",
-            note: "Крок 5: Вийшли з test(), виконався зовнішній 'End 0 LVL'. Таймер уже в черзі!",
-          },
-          {
-            t: 3500,
-            stack: "cb() → console.log('setTimeout')",
-            queue: "(порожньо)",
-            log: "5) setTimeout",
-            note: "Крок 6: Тепер Call Stack порожній — Event Loop запустив колбек із черги!",
-          },
-          {
-            t: 4100,
-            stack: "(порожній)",
-            queue: "(порожньо)",
-            log: null,
-            note: "✅ Готово! Порядок: Start 0 LVL → Start → End → End 0 LVL → setTimeout.",
-          },
-        ];
-
-        steps.forEach((s) => {
-          const id = setTimeout(() => {
-            elStackBox.textContent = s.stack;
-            elQueueBox.textContent = s.queue;
-            if (s.log) elConsoleBox.textContent += s.log + "\n";
-            elExplainBox.textContent = s.note;
-          }, s.t);
-          activeSimTimers.push(id);
-        });
-      });
-      // 3. Покроковий візуалізатор Event Loop для чайників (ручне керування кроками)
-      const elScenarios = {
-        1: {
-          lines: [
-            "1. console.log('Start');",
-            "2. console.log(1);",
-            "3. console.log(2);",
-            "4. console.log('End');",
-          ],
-          steps: [
+        document.getElementById("el-btn-1")?.addEventListener("click", () => {
+          runEventLoopDemo([
             {
-              activeLine: 0,
-              stack: "Виконує рядок 1: console.log('Start')",
-              queue: "Порожньо",
-              log: "Start",
-              text: "Бариста (JS) бере перший рядок і одразу друкує 'Start'.",
+              t: 0,
+              stack: "console.log('Start')",
+              queue: "(порожньо)",
+              log: "1) Start",
+              note: "Крок 1: 'Start' зайшов у Call Stack і одразу вивівся.",
             },
             {
-              activeLine: 1,
-              stack: "Виконує рядок 2: console.log(1)",
-              queue: "Порожньо",
-              log: "1",
-              text: "Рядок 1 завершено. Бариста бере наступний рядок і друкує '1'.",
+              t: 550,
+              stack: "console.log(1)",
+              queue: "(порожньо)",
+              log: "2) 1",
+              note: "Крок 2: '1' зайшов у Call Stack і вивівся.",
             },
             {
-              activeLine: 2,
-              stack: "Виконує рядок 3: console.log(2)",
-              queue: "Порожньо",
-              log: "2",
-              text: "Рядок 2 завершено. Бариста друкує '2'.",
+              t: 1100,
+              stack: "console.log(2)",
+              queue: "(порожньо)",
+              log: "3) 2",
+              note: "Крок 3: '2' зайшов у Call Stack і вивівся.",
             },
             {
-              activeLine: 3,
-              stack: "Виконує рядок 4: console.log('End')",
-              queue: "Порожньо",
-              log: "End",
-              text: "Бариста друкує останній рядок 'End'.",
+              t: 1650,
+              stack: "console.log(3)",
+              queue: "(порожньо)",
+              log: "4) 3",
+              note: "Крок 4: '3' зайшов у Call Stack і вивівся.",
             },
             {
-              activeLine: -1,
-              stack: "Стіл порожній (роботу закінчено)",
-              queue: "Порожньо",
+              t: 2200,
+              stack: "(порожній)",
+              queue: "(порожньо)",
+              log: "5) End",
+              note: "✅ Готово! Весь синхронний код виконався строго зверху вниз.",
+            },
+          ]);
+        });
+
+        document.getElementById("el-btn-2")?.addEventListener("click", () => {
+          runEventLoopDemo([
+            {
+              t: 0,
+              stack: "console.log('Start')",
+              queue: "(порожньо)",
+              log: "1) Start",
+              note: "Крок 1: Вивели синхронний 'Start'.",
+            },
+            {
+              t: 700,
+              stack: "setTimeout(..., 2000)",
+              queue: "⏳ Таймер 2с тікає у Web APIs",
               log: null,
-              text: "🎉 Усе! Код був повністю синхронним — усе виконалося строго зверху вниз.",
-            },
-          ],
-        },
-        2: {
-          lines: [
-            "1. console.log('Start');",
-            "2. setTimeout(() => console.log('setTimeout'), 2000);",
-            "3. console.log('End');",
-          ],
-          steps: [
-            {
-              activeLine: 0,
-              stack: "Виконує рядок 1: console.log('Start')",
-              queue: "Порожньо",
-              log: "Start",
-              text: "Звичайна команда — JS миттєво друкує 'Start'.",
+              note: "Крок 2: Передали таймер у браузер (Web APIs) і НЕ чекаємо його!",
             },
             {
-              activeLine: 1,
-              stack: "Читає рядок 2: setTimeout(...)",
-              queue: "⏳ Помічник (Web API) засік 2 сек",
+              t: 1400,
+              stack: "console.log('End')",
+              queue: "⏳ Таймер 2с тікає у Web APIs",
+              log: "2) End",
+              note: "Крок 3: Вивели 'End'! Тепер Call Stack став порожнім.",
+            },
+            {
+              t: 2300,
+              stack: "(порожній)",
+              queue: "🚶‍♂️ Колбек у Callback Queue",
               log: null,
-              text: "JS бачить таймер! Він НЕ чекає 2 секунди, а віддає таймер помічнику (Web API) і одразу йде далі.",
+              note: "Крок 4: Минули 2 секунди — таймер перейшов у чергу Callback Queue.",
             },
             {
-              activeLine: 2,
-              stack: "Виконує рядок 3: console.log('End')",
-              queue: "⏳ Таймер ще цокає у помічника...",
-              log: "End",
-              text: "Поки таймер цокає в стороні, JS уже дійшов до 3-го рядка і надрукував 'End'!",
+              t: 2900,
+              stack: "(порожній)",
+              queue: "(порожньо)",
+              log: "3) setTimeout",
+              note: "✅ Крок 5: Event Loop побачив порожній стек, переніс колбек і вивів 'setTimeout'!",
+            },
+          ]);
+        });
+
+        document.getElementById("el-btn-3")?.addEventListener("click", () => {
+          runEventLoopDemo([
+            {
+              t: 0,
+              stack: "console.log('Start 0 LVL')",
+              queue: "(порожньо)",
+              log: "1) Start 0 LVL",
+              note: "Крок 1: Головний код вивів 'Start 0 LVL'.",
             },
             {
-              activeLine: -1,
-              stack: "Стіл порожній (JS вільний!)",
-              queue: "📥 Таймер готовий! Стоїть у Черзі",
-              log: null,
-              text: "2 секунди минули! Помічник поклав функцію в Чергу. Диспетчер (Event Loop) бачить, що стіл JS вільний, і несе її на стіл.",
-            },
-            {
-              activeLine: 1,
-              stack: "Виконує функцію з таймера!",
-              queue: "Порожньо",
-              log: "setTimeout",
-              text: "🎉 Тільки тепер виконався код усередині setTimeout! Тому 'setTimeout' вивівся ПІСЛЯ 'End'.",
-            },
-          ],
-        },
-        3: {
-          lines: [
-            "1. console.log('Start 0 LVL');",
-            "2. function test() {",
-            "3.   console.log('Start');",
-            "4.   setTimeout(() => console.log('setTimeout'), 5000);",
-            "5.   console.log('End');",
-            "6. }",
-            "7. test();",
-            "8. console.log('End 0 LVL');",
-          ],
-          steps: [
-            {
-              activeLine: 0,
-              stack: "Рядок 1: console.log('Start 0 LVL')",
-              queue: "Порожньо",
-              log: "Start 0 LVL",
-              text: "Починаємо з першого рядка: друкуємо 'Start 0 LVL'.",
-            },
-            {
-              activeLine: 6,
-              stack: "Рядок 7: зайшли всередину test()",
-              queue: "Порожньо",
-              log: null,
-              text: "Рядки 2-6 — це просто опис функції. На рядку 7 ми її викликаємо і заходимо всередину!",
-            },
-            {
-              activeLine: 2,
+              t: 650,
               stack: "test() → console.log('Start')",
-              queue: "Порожньо",
-              log: "Start",
-              text: "Усередині test() друкуємо 'Start'.",
+              queue: "(порожньо)",
+              log: "2) Start",
+              note: "Крок 2: Зайшли всередину функції test() і вивели 'Start'.",
             },
             {
-              activeLine: 3,
-              stack: "test() → setTimeout(..., 5000)",
-              queue: "⏳ Помічник (Web API) засік 5 сек",
+              t: 1300,
+              stack: "test() → setTimeout(...)",
+              queue: "⏳ Таймер тікає у Web APIs",
               log: null,
-              text: "Знову таймер! Віддаємо його помічнику в сторону і НЕ чекаємо 5 секунд.",
+              note: "Крок 3: Відправили setTimeout із test() у фоновий Web APIs.",
             },
             {
-              activeLine: 4,
+              t: 1950,
               stack: "test() → console.log('End')",
-              queue: "⏳ Таймер ще цокає...",
-              log: "End",
-              text: "Друкуємо 'End' і виходимо з функції test().",
+              queue: "⏳ Таймер тікає у Web APIs",
+              log: "3) End",
+              note: "Крок 4: Завершили функцію test(), вивівши 'End'.",
             },
             {
-              activeLine: 7,
-              stack: "Рядок 8: console.log('End 0 LVL')",
-              queue: "⏳ Таймер ще цокає...",
-              log: "End 0 LVL",
-              text: "Повернулися на головний рівень і надрукували 'End 0 LVL'. Весь основний код закінчився!",
+              t: 2600,
+              stack: "console.log('End 0 LVL')",
+              queue: "⏳ Таймер тікає у Web APIs",
+              log: "4) End 0 LVL",
+              note: "Крок 5: Вийшли з test() і вивели 'End 0 LVL'. Стек нарешті порожній!",
             },
             {
-              activeLine: 3,
-              stack: "Виконує функцію з таймера!",
-              queue: "Порожньо",
-              log: "setTimeout",
-              text: "🎉 Коли 5 секунд минули і стіл JS став повністю порожнім, Event Loop запустив таймер. Фінал!",
+              t: 3500,
+              stack: "(порожній)",
+              queue: "(порожньо)",
+              log: "5) setTimeout",
+              note: "✅ Крок 6: Тільки тепер Event Loop забрав колбек із черги і вивів 'setTimeout'!",
             },
-          ],
-        },
-      };
+          ]);
+        });
+      })();
+      // =========================================================================
+      // 3.4-Б. Покроковий візуалізатор Event Loop ("Стіл баристи")
+      // =========================================================================
+      (() => {
+        const elPick1 = document.getElementById("el-pick-1");
+        const elPick2 = document.getElementById("el-pick-2");
+        const elPick3 = document.getElementById("el-pick-3");
+        const elNextBtn = document.getElementById("el-next-step-btn");
+        const elStepCounter = document.getElementById("el-step-counter");
+        const elBoxStack = document.getElementById("el-box-stack");
+        const elBoxQueue = document.getElementById("el-box-queue");
+        const elBoxConsole = document.getElementById("el-box-console");
+        const elHumanExplain = document.getElementById("el-human-explain");
 
-      let currentScenarioId = 2;
-      let currentStepIndex = 0;
+        if (
+          !elNextBtn ||
+          !elBoxStack ||
+          !elBoxQueue ||
+          !elBoxConsole ||
+          !elHumanExplain
+        )
+          return;
 
-      function renderCodeLines(scenarioId, highlightIndex) {
-        const viewer = document.getElementById("el-code-viewer");
-        const lines = elScenarios[scenarioId].lines;
-        viewer.innerHTML = lines
-          .map((line, idx) => {
-            const isCurrent = idx === highlightIndex;
-            const bg = isCurrent
-              ? "background: #facc15; color: #0f172a; font-weight: bold; padding: 2px 6px; border-radius: 4px;"
-              : "padding: 2px 6px;";
-            const arrow = isCurrent ? "👉 " : "   ";
-            return `<div style="${bg}">${arrow}${line.replace(/</g, "&lt;")}</div>`;
-          })
-          .join("");
-      }
+        const elScenarios = {
+          1: {
+            lines: [
+              "console.log('Start');",
+              "console.log(1);",
+              "console.log(2);",
+              "console.log(3);",
+              "console.log('End');",
+            ],
+            steps: [
+              {
+                activeLine: 0,
+                stack: "console.log('Start')",
+                queue: "Нікого немає",
+                log: "Start",
+                text: "1) Синхронний код іде зверху вниз: вивели 'Start'.",
+              },
+              {
+                activeLine: 1,
+                stack: "console.log(1)",
+                queue: "Нікого немає",
+                log: "1",
+                text: "2) Вивели 1.",
+              },
+              {
+                activeLine: 2,
+                stack: "console.log(2)",
+                queue: "Нікого немає",
+                log: "2",
+                text: "3) Вивели 2.",
+              },
+              {
+                activeLine: 3,
+                stack: "console.log(3)",
+                queue: "Нікого немає",
+                log: "3",
+                text: "4) Вивели 3.",
+              },
+              {
+                activeLine: 4,
+                stack: "console.log('End')",
+                queue: "Нікого немає",
+                log: "End",
+                text: "5) Вивели 'End'. Усе виконалось суворо по черзі!",
+              },
+            ],
+          },
+          2: {
+            lines: [
+              "console.log('Start');",
+              "setTimeout(() => console.log('setTimeout'), 2000);",
+              "console.log('End');",
+            ],
+            steps: [
+              {
+                activeLine: 0,
+                stack: "console.log('Start')",
+                queue: "Нікого немає",
+                log: "Start",
+                text: "1) Вивели синхронний 'Start'.",
+              },
+              {
+                activeLine: 1,
+                stack: "setTimeout(..., 2000)",
+                queue: "⏳ Таймер 2с у Web API",
+                log: null,
+                text: "2) Передали таймер 2с помічнику браузера (Web API) і пішли далі без зупинки.",
+              },
+              {
+                activeLine: 2,
+                stack: "console.log('End')",
+                queue: "⏳ Таймер 2с у Web API",
+                log: "End",
+                text: "3) Вивели 'End'! Стіл Call Stack став порожнім.",
+              },
+              {
+                activeLine: 1,
+                stack: "() => console.log('setTimeout')",
+                queue: "Нікого немає",
+                log: "setTimeout",
+                text: "4) Минули 2с: Event Loop побачив порожній стіл, переніс колбек і вивів 'setTimeout'!",
+              },
+            ],
+          },
+          3: {
+            lines: [
+              "console.log('Start 0 LVL');",
+              "function test() {",
+              "  console.log('Start');",
+              "  setTimeout(() => console.log('setTimeout'), 5000);",
+              "  console.log('End');",
+              "}",
+              "test();",
+              "console.log('End 0 LVL');",
+            ],
+            steps: [
+              {
+                activeLine: 0,
+                stack: "console.log('Start 0 LVL')",
+                queue: "Нікого немає",
+                log: "Start 0 LVL",
+                text: "1) Головний код вивів 'Start 0 LVL'.",
+              },
+              {
+                activeLine: 6,
+                stack: "test()",
+                queue: "Нікого немає",
+                log: null,
+                text: "2) Заходимо всередину функції test().",
+              },
+              {
+                activeLine: 2,
+                stack: "test() → console.log('Start')",
+                queue: "Нікого немає",
+                log: "Start",
+                text: "3) Усередині test() вивели 'Start'.",
+              },
+              {
+                activeLine: 3,
+                stack: "test() → setTimeout(..., 5000)",
+                queue: "⏳ Таймер 5с у Web API",
+                log: null,
+                text: "4) Передали setTimeout із test() помічнику Web API.",
+              },
+              {
+                activeLine: 4,
+                stack: "test() → console.log('End')",
+                queue: "⏳ Таймер 5с у Web API",
+                log: "End",
+                text: "5) Завершили test(), вивівши 'End'.",
+              },
+              {
+                activeLine: 7,
+                stack: "console.log('End 0 LVL')",
+                queue: "⏳ Таймер 5с у Web API",
+                log: "End 0 LVL",
+                text: "6) Вийшли з test() і вивели 'End 0 LVL'. Стіл порожній!",
+              },
+              {
+                activeLine: 3,
+                stack: "() => console.log('setTimeout')",
+                queue: "Нікого немає",
+                log: "setTimeout",
+                text: "7) Тільки тепер Event Loop забрав колбек із черги і вивів 'setTimeout'!",
+              },
+            ],
+          },
+        };
 
-      function selectScenario(id) {
-        currentScenarioId = id;
-        currentStepIndex = 0;
-        renderCodeLines(id, -1);
-        document.getElementById("el-step-counter").textContent =
-          `Крок 0 із ${elScenarios[id].steps.length}`;
-        document.getElementById("el-box-stack").textContent =
-          "Стіл порожній (готовий до старту)";
-        document.getElementById("el-box-queue").textContent = "Нікого немає";
-        document.getElementById("el-box-console").textContent =
-          "(поки порожньо)";
-        document.getElementById("el-human-explain").textContent =
-          `Обрано Приклад ${id}. Тисни кнопку «▶ Зробити 1 крок вперед»!`;
-      }
+        let currentScenarioId = 2;
+        let currentStepIndex = 0;
 
-      document
-        .getElementById("el-pick-1")
-        .addEventListener("click", () => selectScenario(1));
-      document
-        .getElementById("el-pick-2")
-        .addEventListener("click", () => selectScenario(2));
-      document
-        .getElementById("el-pick-3")
-        .addEventListener("click", () => selectScenario(3));
+        function renderCodeLines(id, activeLine) {
+          const container = document.getElementById("el-code-lines");
+          if (!container) return;
+          container.innerHTML = elScenarios[id].lines
+            .map((line, idx) => {
+              const bg =
+                idx === activeLine
+                  ? "background:#3f3f46;color:#fde047;font-weight:bold;border-left:3px solid #eab308;padding-left:6px;"
+                  : "padding-left:9px;";
+              return `<div style="${bg}">${idx + 1}. ${line}</div>`;
+            })
+            .join("");
+        }
 
-      document
-        .getElementById("el-next-step-btn")
-        .addEventListener("click", () => {
+        function selectScenario(id) {
+          currentScenarioId = id;
+          currentStepIndex = 0;
+          renderCodeLines(id, -1);
+          if (elStepCounter) {
+            elStepCounter.textContent = `Крок 0 із ${elScenarios[id].steps.length}`;
+          }
+          elBoxStack.textContent = "Стіл порожній (готовий до старту)";
+          elBoxQueue.textContent = "Нікого немає";
+          elBoxConsole.textContent = "(поки порожньо)";
+          elHumanExplain.textContent = `Обрано Приклад ${id}. Тисни кнопку «▶ Зробити 1 крок вперед»!`;
+        }
+
+        elPick1?.addEventListener("click", () => selectScenario(1));
+        elPick2?.addEventListener("click", () => selectScenario(2));
+        elPick3?.addEventListener("click", () => selectScenario(3));
+
+        elNextBtn.addEventListener("click", () => {
           const scenario = elScenarios[currentScenarioId];
           if (currentStepIndex >= scenario.steps.length) {
-            selectScenario(currentScenarioId); // якщо дійшли до кінця — починаємо спочатку
+            selectScenario(currentScenarioId);
             return;
           }
 
           const step = scenario.steps[currentStepIndex];
           renderCodeLines(currentScenarioId, step.activeLine);
 
-          document.getElementById("el-box-stack").textContent = step.stack;
-          document.getElementById("el-box-queue").textContent = step.queue;
-          document.getElementById("el-human-explain").textContent = step.text;
+          elBoxStack.textContent = step.stack;
+          elBoxQueue.textContent = step.queue;
+          elHumanExplain.textContent = step.text;
 
-          const consoleBox = document.getElementById("el-box-console");
-          if (currentStepIndex === 0) consoleBox.textContent = "";
+          if (currentStepIndex === 0) elBoxConsole.textContent = "";
           if (step.log) {
-            consoleBox.textContent += `> ${step.log}\n`;
+            elBoxConsole.textContent +=
+              (elBoxConsole.textContent ? "\n" : "") + `> ${step.log}`;
           }
 
           currentStepIndex++;
-          document.getElementById("el-step-counter").textContent =
-            currentStepIndex >= scenario.steps.length
-              ? `Завершено! (Натисни ще раз, щоб повторити)`
-              : `Крок ${currentStepIndex} із ${scenario.steps.length}`;
+          if (elStepCounter) {
+            elStepCounter.textContent =
+              currentStepIndex >= scenario.steps.length
+                ? "Завершено! (Натисни ще раз, щоб повторити)"
+                : `Крок ${currentStepIndex} із ${scenario.steps.length}`;
+          }
         });
 
-      // Ініціалізуємо Приклад 2 при відкритті сторінки
-      selectScenario(2);
+        selectScenario(2);
+      })();
+
       // =========================================================================
-      // 4 & 5. Живі приклади для Callback та Promise (resolve / reject)
+      // 5. Візуалізатор станів Promise ("Реліз синглу суперзірки")
       // =========================================================================
+      (() => {
+        const cardPending = document.getElementById("card-state-pending");
+        const cardFulfilled = document.getElementById("card-state-fulfilled");
+        const cardRejected = document.getElementById("card-state-rejected");
+        const visPromiseMsg = document.getElementById("vis-promise-message");
+        let isStudioBusy = false;
 
-      // 4. Callback: greeting та goodbye
-      function greetingDemo(name) {
-        return "Hello, " + name + "!";
-      }
+        if (!cardPending || !cardFulfilled || !cardRejected || !visPromiseMsg)
+          return;
 
-      function goodbyeDemo(name) {
-        return "Bye, " + name + "!";
-      }
-
-      function processUserInputDemo(callback) {
-        const input = document.getElementById("cb-user-name");
-        const name = input.value.trim() || "Гість";
-        const result = callback(name);
-        document.getElementById("callback-demo-log").textContent =
-          `✅ Спрацював переданий callback (${callback.name}): "${result}"`;
-      }
-
-      document.getElementById("cb-btn-greet").addEventListener("click", () => {
-        processUserInputDemo(greetingDemo);
-      });
-
-      document.getElementById("cb-btn-bye").addEventListener("click", () => {
-        processUserInputDemo(goodbyeDemo);
-      });
-
-      // 5. Promise: демонстрація станів pending -> fulfilled / rejected
-      const promiseLog = document.getElementById("promise-demo-log");
-
-      document
-        .getElementById("promise-btn-resolve")
-        .addEventListener("click", () => {
-          promiseLog.style.color = "#b45309";
-          promiseLog.textContent =
-            "⏳ Стан зараз: Promise {<pending>} (очікуємо 2 секунди...)";
-
-          const promise = new Promise(function (resolve, reject) {
-            setTimeout(() => {
-              resolve("Done");
-            }, 2000);
+        function highlightPromiseCard(activeState) {
+          [cardPending, cardFulfilled, cardRejected].forEach((card) => {
+            card.style.opacity = "0.45";
+            card.style.borderColor = "#cbd5e1";
+            card.style.backgroundColor = "#f8fafc";
+            card.style.transform = "scale(1)";
           });
 
-          promise.then(
-            (result) => {
-              promiseLog.style.color = "#15803d";
-              promiseLog.textContent = `✅ Стан змінився на: Promise {<fulfilled>: "${result}"}\nРезультат у .then(): ${result}`;
-            },
-            (error) => {
-              promiseLog.style.color = "#dc2626";
-              promiseLog.textContent = `❌ Помилка: ${error.message}`;
-            },
-          );
-        });
+          const map = {
+            pending: { el: cardPending, border: "#eab308", bg: "#fef9c3" },
+            fulfilled: { el: cardFulfilled, border: "#16a34a", bg: "#dcfce7" },
+            rejected: { el: cardRejected, border: "#dc2626", bg: "#fee2e2" },
+          };
 
-      document
-        .getElementById("promise-btn-reject")
-        .addEventListener("click", () => {
-          promiseLog.style.color = "#b45309";
-          promiseLog.textContent =
-            "⏳ Стан зараз: Promise {<pending>} (очікуємо 2 секунди...)";
-
-          const promise = new Promise(function (resolve, reject) {
-            setTimeout(() => {
-              reject(new Error("ups!!"));
-            }, 2000);
-          });
-
-          promise.then(
-            (result) => {
-              promiseLog.style.color = "#15803d";
-              promiseLog.textContent = `✅ Результат: ${result}`;
-            },
-            (error) => {
-              promiseLog.style.color = "#dc2626";
-              promiseLog.textContent = `❌ Стан змінився на: Promise {<rejected>: ${error}}\nСпрацював обробник помилки: ${error}`;
-            },
-          );
-        });
-      // 5. Візуалізатор станів Promise для чайників ("Замовлення кави")
-      const cardPending = document.getElementById("card-state-pending");
-      const cardFulfilled = document.getElementById("card-state-fulfilled");
-      const cardRejected = document.getElementById("card-state-rejected");
-      const visPromiseMsg = document.getElementById("vis-promise-message");
-
-      function highlightPromiseCard(activeState) {
-        // Скидаємо всі картки в сірий неактивний стан
-        [cardPending, cardFulfilled, cardRejected].forEach((card) => {
-          card.style.opacity = "0.45";
-          card.style.borderColor = "#cbd5e1";
-          card.style.backgroundColor = "#f8fafc";
-          card.style.transform = "scale(1)";
-        });
-
-        // Підсвічуємо активну картку
-        if (activeState === "pending") {
-          cardPending.style.opacity = "1";
-          cardPending.style.borderColor = "#eab308";
-          cardPending.style.backgroundColor = "#fef9c3";
-          cardPending.style.transform = "scale(1.03)";
-        } else if (activeState === "fulfilled") {
-          cardFulfilled.style.opacity = "1";
-          cardFulfilled.style.borderColor = "#16a34a";
-          cardFulfilled.style.backgroundColor = "#dcfce7";
-          cardFulfilled.style.transform = "scale(1.03)";
-        } else if (activeState === "rejected") {
-          cardRejected.style.opacity = "1";
-          cardRejected.style.borderColor = "#dc2626";
-          cardRejected.style.backgroundColor = "#fee2e2";
-          cardRejected.style.transform = "scale(1.03)";
+          const target = map[activeState];
+          if (target && target.el) {
+            target.el.style.opacity = "1";
+            target.el.style.borderColor = target.border;
+            target.el.style.backgroundColor = target.bg;
+            target.el.style.transform = "scale(1.03)";
+          }
         }
-      }
 
-      // Кнопка 1: Успішний Promise (resolve)
-      document
-        .getElementById("vis-promise-ok")
-        .addEventListener("click", () => {
-          highlightPromiseCard("pending");
-          visPromiseMsg.style.borderLeftColor = "#eab308";
-          visPromiseMsg.style.color = "#854d0e";
-          visPromiseMsg.textContent =
-            "🟡 Крок 1: Ти отримав чек (Promise {<pending>}). Чекаємо 2 секунди, поки готується кава...";
+        // Кнопка 1: Успішний реліз (resolve через 1.5 сек)
+        document
+          .getElementById("vis-star-ok")
+          ?.addEventListener("click", () => {
+            if (isStudioBusy) return;
+            isStudioBusy = true;
 
-          const coffeePromise = new Promise((resolve, reject) => {
-            setTimeout(() => {
-              resolve("Твій капучино готовий! ☕");
-            }, 2000);
+            highlightPromiseCard("pending");
+            visPromiseMsg.style.borderLeftColor = "#eab308";
+            visPromiseMsg.style.color = "#854d0e";
+            visPromiseMsg.textContent =
+              "🟡 Співак у студії! state: 'pending', result: undefined. Фанати чекають на розсилку...";
+
+            new Promise((resolve) => {
+              setTimeout(
+                () => resolve("Новий трек 'JS Symphony.mp3' 🎵"),
+                1500,
+              );
+            })
+              .then((song) => {
+                highlightPromiseCard("fulfilled");
+                visPromiseMsg.style.borderLeftColor = "#16a34a";
+                visPromiseMsg.style.color = "#166534";
+                visPromiseMsg.textContent = `🟢 Спрацював resolve()! state став 'fulfilled', а фанати в .then() отримали: "${song}"`;
+              })
+              .finally(() => {
+                isStudioBusy = false;
+              });
           });
 
-          coffeePromise.then((result) => {
-            highlightPromiseCard("fulfilled");
-            visPromiseMsg.style.borderLeftColor = "#16a34a";
-            visPromiseMsg.style.color = "#166534";
-            visPromiseMsg.textContent = `🟢 Крок 2: Викликано resolve()! Спрацював .then() і приніс результат: "${result}"`;
+        // Кнопка 2: Пожежа в студії (reject(new Error) через 1.5 сек)
+        document
+          .getElementById("vis-star-fail")
+          ?.addEventListener("click", () => {
+            if (isStudioBusy) return;
+            isStudioBusy = true;
+
+            highlightPromiseCard("pending");
+            visPromiseMsg.style.borderLeftColor = "#eab308";
+            visPromiseMsg.style.color = "#854d0e";
+            visPromiseMsg.textContent =
+              "🟡 Співак у студії! state: 'pending', result: undefined...";
+
+            new Promise((_, reject) => {
+              setTimeout(
+                () => reject(new Error("Ооооой! Пожежа в студії!")),
+                1500,
+              );
+            })
+              .catch((err) => {
+                highlightPromiseCard("rejected");
+                visPromiseMsg.style.borderLeftColor = "#dc2626";
+                visPromiseMsg.style.color = "#991b1b";
+                visPromiseMsg.textContent = `🔴 Спрацював reject(new Error)! state став 'rejected', а фанати в .catch() отримали сповіщення: "${err.message}"`;
+              })
+              .finally(() => {
+                isStudioBusy = false;
+              });
           });
-        });
 
-      // Кнопка 2: Promise з помилкою (reject)
-      document
-        .getElementById("vis-promise-fail")
-        .addEventListener("click", () => {
-          highlightPromiseCard("pending");
-          visPromiseMsg.style.borderLeftColor = "#eab308";
-          visPromiseMsg.style.color = "#854d0e";
-          visPromiseMsg.textContent =
-            "🟡 Крок 1: Ти отримав чек (Promise {<pending>}). Чекаємо 2 секунди...";
+        // Кнопка 3: Миттєвий resolve(123) з кешу
+        document
+          .getElementById("vis-star-instant")
+          ?.addEventListener("click", () => {
+            if (isStudioBusy) return;
 
-          const brokenCoffeePromise = new Promise((resolve, reject) => {
-            setTimeout(() => {
-              reject(new Error("Закінчилося молоко! 🚫"));
-            }, 2000);
+            new Promise((resolve) => {
+              resolve(123);
+            }).then((cachedVal) => {
+              highlightPromiseCard("fulfilled");
+              visPromiseMsg.style.borderLeftColor = "#2563eb";
+              visPromiseMsg.style.color = "#1e3a8a";
+              visPromiseMsg.textContent = `⚡ Миттєвий resolve(${cachedVal}) без таймера! Результат уже був у кеші, проміс одразу перейшов у стан settled (fulfilled).`;
+            });
           });
+      })();
+      // =========================================================================
+      // 6.2. Візуалізатор незворотності Promise (хто перший — той і переміг)
+      // =========================================================================
+      (() => {
+        const raceFirstCard = document.getElementById("race-first-call-card");
+        const raceFirstText = document.getElementById("race-first-call-text");
+        const raceSecondCard = document.getElementById("race-second-call-card");
+        const raceSecondText = document.getElementById("race-second-call-text");
+        const raceVerdict = document.getElementById("race-verdict-explain");
 
-          brokenCoffeePromise.then(
-            (result) => {
-              // Цей блок не спрацює
-            },
-            (error) => {
-              highlightPromiseCard("rejected");
-              visPromiseMsg.style.borderLeftColor = "#dc2626";
-              visPromiseMsg.style.color = "#991b1b";
-              visPromiseMsg.textContent = `🔴 Крок 2: Викликано reject()! Спрацював обробник помилки: "${error.message}"`;
-            },
-          );
-        });
-      // 4. Візуалізатор Callback та Callback Hell для чайників
-      const cbStep1 = document.getElementById("cb-step-1");
-      const cbStep2 = document.getElementById("cb-step-2");
-      const cbStep3 = document.getElementById("cb-step-3");
-      const cbStep3Text = document.getElementById("cb-step-3-text");
-      const visCbExplain = document.getElementById("vis-cb-explain");
+        if (
+          !raceFirstCard ||
+          !raceFirstText ||
+          !raceSecondCard ||
+          !raceSecondText ||
+          !raceVerdict
+        )
+          return;
 
-      function runCallbackVisual(type) {
-        const name =
-          document.getElementById("vis-cb-name").value.trim() || "Антон";
-        const cards = [cbStep1, cbStep2, cbStep3];
-
-        // Скидаємо картки
-        cards.forEach((c) => {
-          c.style.opacity = "0.45";
-          c.style.borderColor = "#cbd5e1";
-          c.style.backgroundColor = "#f8fafc";
-        });
-        cbStep3Text.textContent = "Очікування...";
-
-        // Крок 1: Отримали ім'я
-        cbStep1.style.opacity = "1";
-        cbStep1.style.borderColor = "#eab308";
-        cbStep1.style.backgroundColor = "#fef9c3";
-        visCbExplain.textContent = `Крок 1: Функція processUserInput отримала ім'я "${name}"...`;
-
-        // Крок 2: Викликаємо переданий callback
-        setTimeout(() => {
-          cbStep2.style.opacity = "1";
-          cbStep2.style.borderColor = "#2563eb";
-          cbStep2.style.backgroundColor = "#dbeafe";
-          visCbExplain.textContent = `Крок 2: Тепер вона викликає переданий всередину callback: ${type}("${name}")!`;
-        }, 700);
-
-        // Крок 3: Виводимо результат
-        setTimeout(() => {
-          const message =
-            type === "greeting" ? `Hello, ${name}! 👋` : `Bye, ${name}! 🚪`;
-          cbStep3.style.opacity = "1";
-          cbStep3.style.borderColor = "#16a34a";
-          cbStep3.style.backgroundColor = "#dcfce7";
-          cbStep3Text.textContent = message;
-          visCbExplain.textContent = `✅ Готово! Одна й та сама функція processUserInput виконала різну дію завдяки колбеку ${type}().`;
-        }, 1400);
-      }
-
-      document
-        .getElementById("vis-cb-greet")
-        .addEventListener("click", () => runCallbackVisual("greeting"));
-      document
-        .getElementById("vis-cb-bye")
-        .addEventListener("click", () => runCallbackVisual("goodbye"));
-
-      // Візуалізація сходинок Callback Hell
-      document.getElementById("vis-hell-btn").addEventListener("click", () => {
-        const levels = [
-          document.getElementById("hell-lvl-1"),
-          document.getElementById("hell-lvl-2"),
-          document.getElementById("hell-lvl-3"),
-          document.getElementById("hell-lvl-4"),
-        ];
-        const notes = [
-          "Крок 1: Запитали дані. Наступний крок мусимо писати ВСЕРЕДИНІ цього колбека...",
-          "Крок 2: Обробляємо дані. Код зсунувся вправо на 2-й рівень вкладеності...",
-          "Крок 3: Оновлюємо інтерфейс. Вже 3-й рівень вкладеності — стає важко читати!",
-          "🔥 Фінал: 4 рівні вкладеності! Саме цю «піраміду» називають Callback Hell — і саме від неї рятує Promise!",
-        ];
-
-        levels.forEach((lvl) => {
-          lvl.style.opacity = "0.45";
-          lvl.style.borderColor = "#cbd5e1";
-          lvl.style.backgroundColor = "#f8fafc";
-        });
-
-        levels.forEach((lvl, idx) => {
-          setTimeout(() => {
-            lvl.style.opacity = "1";
-            lvl.style.borderColor = idx === 3 ? "#dc2626" : "#d97706";
-            lvl.style.backgroundColor = idx === 3 ? "#fee2e2" : "#fef3c7";
-            visCbExplain.textContent = notes[idx];
-          }, idx * 750);
-        });
-      });
-      // 6. Візуалізатор незворотності Promise (хто перший — той і переміг)
-      const raceFirstCard = document.getElementById("race-first-call-card");
-      const raceFirstText = document.getElementById("race-first-call-text");
-      const raceSecondCard = document.getElementById("race-second-call-card");
-      const raceSecondText = document.getElementById("race-second-call-text");
-      const raceVerdict = document.getElementById("race-verdict-explain");
-
-      document
-        .getElementById("vis-race-resolve-first")
-        ?.addEventListener("click", () => {
-          new Promise((resolve, reject) => {
-            resolve("resolve");
-            reject(new Error("ups!!"));
-          }).then(
-            (res) => {
+        document
+          .getElementById("vis-race-resolve-first")
+          ?.addEventListener("click", () => {
+            new Promise((resolve, reject) => {
+              resolve("resolve");
+              reject(new Error("ups!!"));
+            }).then((res) => {
               raceFirstCard.style.borderColor = "#16a34a";
               raceFirstCard.style.backgroundColor = "#dcfce7";
               raceFirstText.style.color = "#166534";
@@ -3168,21 +3105,19 @@ fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json")
               raceSecondText.innerHTML =
                 '<s>reject(Error("ups!!"))</s> → Проігноровано браузером!';
 
+              raceVerdict.style.borderLeftColor = "#16a34a";
+              raceVerdict.style.color = "#166534";
               raceVerdict.textContent = `🎉 Підсумок у .then(): отримано "${res}". Другий виклик reject() не спрацював!`;
-            },
-            () => {},
-          );
-        });
+            });
+          });
 
-      document
-        .getElementById("vis-race-reject-first")
-        ?.addEventListener("click", () => {
-          new Promise((resolve, reject) => {
-            reject(new Error("ups!!"));
-            resolve("resolve");
-          }).then(
-            () => {},
-            (err) => {
+        document
+          .getElementById("vis-race-reject-first")
+          ?.addEventListener("click", () => {
+            new Promise((resolve, reject) => {
+              reject(new Error("ups!!"));
+              resolve("resolve");
+            }).catch((err) => {
               raceFirstCard.style.borderColor = "#dc2626";
               raceFirstCard.style.backgroundColor = "#fee2e2";
               raceFirstText.style.color = "#991b1b";
@@ -3194,213 +3129,364 @@ fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json")
               raceSecondText.innerHTML =
                 '<s>resolve("resolve")</s> → Проігноровано браузером!';
 
-              raceVerdict.textContent = `🚨 Підсумок у .then(): зловлено помилку "${err.message}". Другий виклик resolve() проігноровано!`;
-            },
-          );
-        });
+              raceVerdict.style.borderLeftColor = "#dc2626";
+              raceVerdict.style.color = "#991b1b";
+              raceVerdict.textContent = `🚨 Підсумок у .catch(): зловлено помилку "${err.message}". Другий виклик resolve() проігноровано!`;
+            });
+          });
+      })();
 
       // =========================================================================
-      // 7. Візуалізатор ланцюжка Promise (.then -> .then -> .catch -> .finally)
+      // 4. Візуалізатор Callback та Callback Hell
       // =========================================================================
-      function runChainVisualizer(hasError) {
-        const steps = [1, 2, 3, 4, 5].map((n) =>
-          document.getElementById(`chain-step-${n}`),
-        );
-        const explain = document.getElementById("chain-vis-explain");
+      (() => {
+        const cbStep1 = document.getElementById("cb-step-1");
+        const cbStep2 = document.getElementById("cb-step-2");
+        const cbStep3 = document.getElementById("cb-step-3");
+        const cbStep3Text = document.getElementById("cb-step-3-text");
+        const visCbExplain = document.getElementById("vis-cb-explain");
 
-        steps.forEach((s) => {
-          s.style.opacity = "0.4";
-          s.style.borderColor = "#cbd5e1";
-          s.style.backgroundColor = "#f8fafc";
-        });
+        if (!cbStep1 || !cbStep2 || !cbStep3 || !visCbExplain) return;
 
-        // Крок 1: getMoney
-        steps[0].style.opacity = "1";
-        steps[0].style.borderColor = "#16a34a";
-        steps[0].style.backgroundColor = "#dcfce7";
-        explain.textContent = "Крок 1: getMoney() видав 1000$ у ланцюжок...";
+        function runCallbackVisual(type) {
+          const nameInput = document.getElementById("vis-cb-name");
+          const name = (nameInput && nameInput.value.trim()) || "Антон";
 
-        // Крок 2: Shop 1
-        setTimeout(() => {
-          steps[1].style.opacity = "1";
-          steps[1].style.borderColor = "#16a34a";
-          steps[1].style.backgroundColor = "#dcfce7";
+          [cbStep1, cbStep2, cbStep3].forEach((c) => {
+            c.style.opacity = "0.45";
+            c.style.borderColor = "#cbd5e1";
+            c.style.backgroundColor = "#f8fafc";
+          });
+          cbStep3Text.textContent = "Очікування...";
+
+          cbStep1.style.opacity = "1";
+          cbStep1.style.borderColor = "#eab308";
+          cbStep1.style.backgroundColor = "#fef9c3";
+          visCbExplain.textContent = `Крок 1: Функція processUserInput отримала ім'я "${name}"...`;
+
+          setTimeout(() => {
+            cbStep2.style.opacity = "1";
+            cbStep2.style.borderColor = "#2563eb";
+            cbStep2.style.backgroundColor = "#dbeafe";
+            visCbExplain.textContent = `Крок 2: Тепер вона викликає переданий всередину callback: ${type}("${name}")!`;
+          }, 700);
+
+          setTimeout(() => {
+            const message =
+              type === "greeting" ? `Hello, ${name}! 👋` : `Bye, ${name}! 🚪`;
+            cbStep3.style.opacity = "1";
+            cbStep3.style.borderColor = "#16a34a";
+            cbStep3.style.backgroundColor = "#dcfce7";
+            cbStep3Text.textContent = message;
+            visCbExplain.textContent = `✅ Готово! Одна й та сама функція processUserInput виконала різну дію завдяки колбеку ${type}().`;
+          }, 1400);
+        }
+
+        document
+          .getElementById("vis-cb-greet")
+          ?.addEventListener("click", () => runCallbackVisual("greeting"));
+        document
+          .getElementById("vis-cb-bye")
+          ?.addEventListener("click", () => runCallbackVisual("goodbye"));
+
+        document
+          .getElementById("vis-hell-btn")
+          ?.addEventListener("click", () => {
+            const levels = [
+              document.getElementById("hell-lvl-1"),
+              document.getElementById("hell-lvl-2"),
+              document.getElementById("hell-lvl-3"),
+              document.getElementById("hell-lvl-4"),
+            ];
+            const notes = [
+              "Крок 1: Запитали дані. Наступний крок мусимо писати ВСЕРЕДИНІ цього колбека...",
+              "Крок 2: Обробляємо дані. Код зсунувся вправо на 2-й рівень вкладеності...",
+              "Крок 3: Оновлюємо інтерфейс. Вже 3-й рівень вкладеності — стає важко читати!",
+              "🔥 Фінал: 4 рівні вкладеності! Саме цю «піраміду» називають Callback Hell — і саме від неї рятує Promise!",
+            ];
+
+            levels.forEach((lvl) => {
+              if (!lvl) return;
+              lvl.style.opacity = "0.45";
+              lvl.style.borderColor = "#cbd5e1";
+              lvl.style.backgroundColor = "#f8fafc";
+            });
+
+            levels.forEach((lvl, idx) => {
+              if (!lvl) return;
+              setTimeout(() => {
+                lvl.style.opacity = "1";
+                lvl.style.borderColor = idx === 3 ? "#dc2626" : "#d97706";
+                lvl.style.backgroundColor = idx === 3 ? "#fee2e2" : "#fef3c7";
+                visCbExplain.textContent = notes[idx];
+              }, idx * 750);
+            });
+          });
+      })();
+      // =========================================================================
+      // 7. Візуалізатор .then(), .catch(), .finally() та пізньої підписки
+      // =========================================================================
+      (() => {
+        function runFinallyVisual(mode) {
+          const b1 = document.getElementById("fin-box-1");
+          const b2 = document.getElementById("fin-box-2");
+          const b3 = document.getElementById("fin-box-3");
+          const v1 = document.getElementById("fin-val-1");
+          const v2 = document.getElementById("fin-val-2");
+          const v3 = document.getElementById("fin-val-3");
+          const explain = document.getElementById("fin-vis-explain");
+
+          if (!b1 || !b2 || !b3 || !explain) return;
+
+          [b1, b2, b3].forEach((b) => {
+            b.style.opacity = "0.45";
+            b.style.borderColor = "#cbd5e1";
+            b.style.backgroundColor = "#f8fafc";
+          });
+
+          if (mode === "late") {
+            const alreadyDone = Promise.resolve("Готовий кеш 123!");
+            alreadyDone.then((res) => {
+              b1.style.opacity = "1";
+              b1.style.borderColor = "#2563eb";
+              b1.style.backgroundColor = "#dbeafe";
+              v1.textContent = "Уже був settled!";
+
+              b3.style.opacity = "1";
+              b3.style.borderColor = "#16a34a";
+              b3.style.backgroundColor = "#dcfce7";
+              v3.textContent = `.then() → "${res}"`;
+
+              explain.textContent =
+                "⚡ Навіть якщо проміс завершився раніше, новий .then(), доданий пізніше, запускається НЕГАЙНО!";
+            });
+            return;
+          }
+
+          const isError = mode === "err";
+
+          b1.style.opacity = "1";
+          b1.style.borderColor = isError ? "#dc2626" : "#16a34a";
+          b1.style.backgroundColor = isError ? "#fee2e2" : "#dcfce7";
+          v1.textContent = isError
+            ? 'reject("Збій мережі")'
+            : 'resolve("Дані профілю")';
           explain.textContent =
-            "Крок 2: Перший .then(Shopping) витратив 100$ і передав далі 900$...";
-        }, 600);
+            "Крок 1: Проміс завершився (settled). Тепер черга за .finally()...";
 
-        // Крок 3: Shop 2 (або помилка!)
-        setTimeout(() => {
-          if (hasError) {
-            steps[2].style.opacity = "1";
-            steps[2].style.borderColor = "#dc2626";
-            steps[2].style.backgroundColor = "#fee2e2";
-            document.getElementById("chain-val-3").textContent =
-              "❌ Помилка оплати!";
+          setTimeout(() => {
+            b2.style.opacity = "1";
+            b2.style.borderColor = "#d97706";
+            b2.style.backgroundColor = "#fef9c3";
+            v2.textContent = "Спінер вимкнено! (0 аргументів)";
             explain.textContent =
-              "🚨 Крок 3: Виникла помилка! Крок 4 (.then(moreBack)) ПЕРЕСТРИБУЄТЬСЯ, летимо одразу в .catch()!";
-          } else {
-            steps[2].style.opacity = "1";
-            steps[2].style.borderColor = "#16a34a";
-            steps[2].style.backgroundColor = "#dcfce7";
-            document.getElementById("chain-val-3").textContent = "-100$ → 800$";
-            explain.textContent =
-              "Крок 3: Другий .then(Shopping) витратив ще 100$ і передав далі 800$...";
-          }
-        }, 1200);
+              "Крок 2: .finally() вимкнув спінер і ПРОЗОРО пропустив результат/помилку далі!";
+          }, 750);
 
-        // Крок 4: moreBack (виконується лише якщо не було помилки)
-        setTimeout(() => {
-          if (!hasError) {
-            steps[3].style.opacity = "1";
-            steps[3].style.borderColor = "#2563eb";
-            steps[3].style.backgroundColor = "#dbeafe";
-            explain.textContent =
-              "Крок 4: .then(moreBack) подвоїв залишок → 1600$!";
-          }
-        }, 1800);
+          setTimeout(() => {
+            b3.style.opacity = "1";
+            b3.style.borderColor = isError ? "#dc2626" : "#16a34a";
+            b3.style.backgroundColor = isError ? "#fee2e2" : "#dcfce7";
+            v3.textContent = isError
+              ? '.catch(err) → "Збій мережі"'
+              : '.then(res) → "Дані профілю"';
+            explain.textContent = isError
+              ? "🏁 Крок 3: Помилка пройшла крізь .finally() і потрапила прямо в .catch()!"
+              : "🏁 Крок 3: Результат пройшов крізь .finally() і потрапив прямо в .then()!";
+          }, 1500);
+        }
 
-        // Крок 5: .finally() — спрацьовує ЗАВЖДИ!
-        setTimeout(() => {
-          steps[4].style.opacity = "1";
-          steps[4].style.borderColor = "#d97706";
-          steps[4].style.backgroundColor = "#fef9c3";
-          explain.textContent = hasError
-            ? "🏁 Крок 5: Спрацював .catch(), а потім ОБОВ'ЯЗКОВИЙ .finally() — спінер вимкнено!"
-            : "🏁 Крок 5: Успішний фініш! Спрацював .finally() — спінер завантаження вимкнено!";
-        }, 2400);
-      }
-
-      document
-        .getElementById("vis-chain-ok")
-        ?.addEventListener("click", () => runChainVisualizer(false));
-      document
-        .getElementById("vis-chain-err")
-        ?.addEventListener("click", () => runChainVisualizer(true));
+        document
+          .getElementById("vis-fin-ok")
+          ?.addEventListener("click", () => runFinallyVisual("ok"));
+        document
+          .getElementById("vis-fin-err")
+          ?.addEventListener("click", () => runFinallyVisual("err"));
+        document
+          .getElementById("vis-late-sub")
+          ?.addEventListener("click", () => runFinallyVisual("late"));
+      })();
 
       // =========================================================================
       // 8. Візуалізатор групових методів Promise (all, allSettled, race)
       // =========================================================================
-      function runGroupRace(mode) {
-        const cards = [1, 2, 3].map((n) =>
-          document.getElementById(`runner-card-${n}`),
-        );
-        const statuses = [1, 2, 3].map((n) =>
-          document.getElementById(`runner-status-${n}`),
-        );
-        const verdict = document.getElementById("group-race-verdict");
+      (() => {
+        let raceTimers = [];
 
-        cards.forEach((c, idx) => {
-          c.style.borderColor = "#eab308";
-          c.style.backgroundColor = "#fef9c3";
-          statuses[idx].textContent = "🏃 Біжить...";
-        });
-        verdict.textContent = "⏳ Усі 3 проміси стартували одночасно!";
+        function runGroupRace(mode) {
+          // Очищаємо попередні таймери, якщо користувач швидко натиснув іншу кнопку
+          raceTimers.forEach((id) => clearTimeout(id));
+          raceTimers = [];
 
-        // Бігун 1 фінішує за 500 мс
-        setTimeout(() => {
-          cards[0].style.borderColor = "#16a34a";
-          cards[0].style.backgroundColor = "#dcfce7";
-          statuses[0].textContent = "✅ Фініш: 'one' (500 мс)";
+          const cards = [
+            document.getElementById("runner-card-1"),
+            document.getElementById("runner-card-2"),
+            document.getElementById("runner-card-3"),
+          ];
+          const statuses = [
+            document.getElementById("runner-status-1"),
+            document.getElementById("runner-status-2"),
+            document.getElementById("runner-status-3"),
+          ];
+          const verdict = document.getElementById("group-race-verdict");
 
-          if (mode === "race") {
-            verdict.textContent =
-              "🏆 Promise.race завершено! Переміг Бігун 1 ('one'), бо прибіг найпершим!";
-          }
-        }, 500);
+          if (!cards[0] || !cards[1] || !cards[2] || !verdict) return;
 
-        // Бігун 2 фінішує або падає за 1000 мс
-        setTimeout(() => {
-          const shouldFail = mode === "all-fail" || mode === "settled";
-          if (shouldFail) {
-            cards[1].style.borderColor = "#dc2626";
-            cards[1].style.backgroundColor = "#fee2e2";
-            statuses[1].textContent = "❌ Впав: reject (1000 мс)";
+          cards.forEach((c, idx) => {
+            c.style.borderColor = "#eab308";
+            c.style.backgroundColor = "#fef9c3";
+            statuses[idx].style.color = "#854d0e";
+            statuses[idx].textContent = "🏃 Біжить...";
+          });
 
-            if (mode === "all-fail") {
-              verdict.textContent =
-                "💥 Promise.all МИТТЄВО впав з помилкою на 1000 мс! (Але Бігун 3 все одно добіжить у фоні до кінця!)";
-            }
-          } else {
-            cards[1].style.borderColor = "#16a34a";
-            cards[1].style.backgroundColor = "#dcfce7";
-            statuses[1].textContent = "✅ Фініш: 'two' (1000 мс)";
-          }
-        }, 1000);
+          verdict.style.borderLeftColor = "#eab308";
+          verdict.style.color = "#854d0e";
+          verdict.textContent = "⏳ Усі 3 проміси стартували одночасно!";
 
-        // Бігун 3 завжди добігає у фоні за 1800 мс
-        setTimeout(() => {
-          cards[2].style.borderColor = "#16a34a";
-          cards[2].style.backgroundColor = "#dcfce7";
-          statuses[2].textContent = "✅ Фініш у фоні: 'three' (1800 мс)";
+          // Бігун 1 фінішує за 500 мс
+          raceTimers.push(
+            setTimeout(() => {
+              cards[0].style.borderColor = "#16a34a";
+              cards[0].style.backgroundColor = "#dcfce7";
+              statuses[0].style.color = "#166534";
+              statuses[0].textContent = "✅ Фініш: 'one' (500 мс)";
 
-          if (mode === "all-ok") {
-            verdict.textContent =
-              "🎉 Promise.all успішний! Отримано масив усіх 3 результатів: ['one', 'two', 'three'].";
-          } else if (mode === "settled") {
-            verdict.textContent =
-              "📋 Promise.allSettled дочекався ВСІХ і повернув звіт: 2 fulfilled та 1 rejected (без падіння!).";
-          }
-        }, 1800);
-      }
+              if (mode === "race") {
+                verdict.style.borderLeftColor = "#d97706";
+                verdict.style.color = "#92400e";
+                verdict.textContent =
+                  "🏆 Promise.race завершено! Переміг Бігун 1 ('one'), бо прибіг найпершим! (Бігуни 2 і 3 добігають у фоні).";
+              }
+            }, 500),
+          );
 
-      document
-        .getElementById("vis-group-all-ok")
-        ?.addEventListener("click", () => runGroupRace("all-ok"));
-      document
-        .getElementById("vis-group-all-fail")
-        ?.addEventListener("click", () => runGroupRace("all-fail"));
-      document
-        .getElementById("vis-group-settled")
-        ?.addEventListener("click", () => runGroupRace("settled"));
-      document
-        .getElementById("vis-group-race")
-        ?.addEventListener("click", () => runGroupRace("race"));
+          // Бігун 2 фінішує або падає за 1000 мс
+          raceTimers.push(
+            setTimeout(() => {
+              const shouldFail = mode === "all-fail" || mode === "settled";
+              if (shouldFail) {
+                cards[1].style.borderColor = "#dc2626";
+                cards[1].style.backgroundColor = "#fee2e2";
+                statuses[1].style.color = "#991b1b";
+                statuses[1].textContent = "❌ Впав: reject (1000 мс)";
 
+                if (mode === "all-fail") {
+                  verdict.style.borderLeftColor = "#dc2626";
+                  verdict.style.color = "#991b1b";
+                  verdict.textContent =
+                    "💥 Promise.all МИТТЄВО впав з помилкою на 1000 мс! (Але дивись на Бігуна 3 — він усе одно добіжить у фоні до кінця!).";
+                }
+              } else {
+                cards[1].style.borderColor = "#16a34a";
+                cards[1].style.backgroundColor = "#dcfce7";
+                statuses[1].style.color = "#166534";
+                statuses[1].textContent = "✅ Фініш: 'two' (1000 мс)";
+              }
+            }, 1000),
+          );
+
+          // Бігун 3 завжди добігає у фоні за 1800 мс
+          raceTimers.push(
+            setTimeout(() => {
+              cards[2].style.borderColor = "#16a34a";
+              cards[2].style.backgroundColor = "#dcfce7";
+              statuses[2].style.color = "#166534";
+              statuses[2].textContent = "✅ Фініш у фоні: 'three' (1800 мс)";
+
+              if (mode === "all-ok") {
+                verdict.style.borderLeftColor = "#16a34a";
+                verdict.style.color = "#166534";
+                verdict.textContent =
+                  "🎉 Promise.all успішний! Отримано масив усіх 3 результатів: ['one', 'two', 'three'].";
+              } else if (mode === "settled") {
+                verdict.style.borderLeftColor = "#2563eb";
+                verdict.style.color = "#1e3a8a";
+                verdict.textContent =
+                  "📋 Promise.allSettled дочекався ВСІХ і повернув звіт: 2 fulfilled та 1 rejected (без падіння!).";
+              }
+            }, 1800),
+          );
+        }
+
+        document
+          .getElementById("vis-group-all-ok")
+          ?.addEventListener("click", () => runGroupRace("all-ok"));
+        document
+          .getElementById("vis-group-all-fail")
+          ?.addEventListener("click", () => runGroupRace("all-fail"));
+        document
+          .getElementById("vis-group-settled")
+          ?.addEventListener("click", () => runGroupRace("settled"));
+        document
+          .getElementById("vis-group-race")
+          ?.addEventListener("click", () => runGroupRace("race"));
+      })();
       // =========================================================================
       // 9. Практика: Реальний запит fetch() до API Національного банку України
       // =========================================================================
-      document
-        .getElementById("nbu-fetch-btn")
-        ?.addEventListener("click", () => {
-          const card = document.getElementById("nbu-rate-card");
-          const statusText = document.getElementById("nbu-status-text");
-          const ratesOutput = document.getElementById("nbu-rates-output");
+      (() => {
+        const fetchBtn = document.getElementById("nbu-fetch-btn");
+        const card = document.getElementById("nbu-rate-card");
+        const statusText = document.getElementById("nbu-status-text");
+        const ratesOutput = document.getElementById("nbu-rates-output");
 
+        if (!fetchBtn || !card || !statusText || !ratesOutput) return;
+
+        function renderNbuRates(usd, eur, pln, isFallback, errorMsg) {
+          if (isFallback) {
+            card.style.borderColor = "#2563eb";
+            card.style.backgroundColor = "#dbeafe";
+            statusText.style.color = "#1e3a8a";
+            statusText.textContent = `ℹ️ Локальний запуск обмежив запит (${errorMsg}), показуємо дані з JSON-відповіді НБУ (дата: ${usd.exchangedate}):`;
+          } else {
+            card.style.borderColor = "#16a34a";
+            card.style.backgroundColor = "#dcfce7";
+            statusText.style.color = "#166534";
+            statusText.textContent = `🟢 Успішно отримано дані від НБУ (дата курсу: ${usd.exchangedate}):`;
+          }
+
+          ratesOutput.innerHTML =
+            `💵 <strong>1 USD (Долар США):</strong> ${usd.rate.toFixed(4)} грн (100$ = <strong>${(usd.rate * 100).toFixed(2)} грн</strong>)<br>` +
+            `💶 <strong>1 EUR (Євро):</strong> ${eur.rate.toFixed(4)} грн (100€ = <strong>${(eur.rate * 100).toFixed(2)} грн</strong>)<br>` +
+            `🇵🇱 <strong>1 PLN (Злотий):</strong> ${pln.rate.toFixed(4)} грн (100 zł = <strong>${(pln.rate * 100).toFixed(2)} грн</strong>)`;
+        }
+
+        fetchBtn.addEventListener("click", () => {
           card.style.borderColor = "#eab308";
           card.style.backgroundColor = "#fef9c3";
+          statusText.style.color = "#854d0e";
           statusText.textContent =
-            "🟡 Promise {<pending>} — відправляємо fetch() на server bank.gov.ua...";
+            "🟡 Promise {<pending>} — відправляємо fetch() на сервер bank.gov.ua...";
           ratesOutput.textContent = "";
 
           fetch(
             "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",
           )
             .then((res) => {
-              if (!res.ok) throw new Error("HTTP помилка: " + res.status);
+              if (!res.ok) throw new Error(`HTTP статус ${res.status}`);
               return res.json();
             })
             .then((exchange) => {
               const usd = exchange.find((c) => c.cc === "USD");
               const eur = exchange.find((c) => c.cc === "EUR");
-
-              card.style.borderColor = "#16a34a";
-              card.style.backgroundColor = "#dcfce7";
-              statusText.textContent = `🟢 Успішно отримано дані від НБУ (дата курсу: ${usd.exchangedate}):`;
-              ratesOutput.innerHTML =
-                `💵 <strong>1 USD (Долар США):</strong> ${usd.rate.toFixed(4)} грн (100$ = <strong>${(usd.rate * 100).toFixed(2)} грн</strong>)<br>` +
-                `💶 <strong>1 EUR (Євро):</strong> ${eur.rate.toFixed(4)} грн (100€ = <strong>${(eur.rate * 100).toFixed(2)} грн</strong>)`;
+              const pln = exchange.find((c) => c.cc === "PLN");
+              renderNbuRates(usd, eur, pln, false);
             })
             .catch((error) => {
-              // Запасний вивід на випадок відсутності інтернету або локального блокування CORS
-              card.style.borderColor = "#2563eb";
-              card.style.backgroundColor = "#dbeafe";
-              statusText.textContent = `ℹ️ Браузер обмежив мережевий запит (${error.message}), показуємо актуальні дані НБУ (на 01.12.2026):`;
-              ratesOutput.innerHTML =
-                `💵 <strong>1 USD (Долар США):</strong> 45.0744 грн (100$ = <strong>4507.44 грн</strong>)<br>` +
-                `💶 <strong>1 EUR (Євро):</strong> 49.1686 грн (100€ = <strong>4916.86 грн</strong>)`;
+              // Дані зі свіжої відповіді НБУ (07.12.2026) на випадок блокування file://
+              const fallbackUsd = { rate: 45.1116, exchangedate: "07.12.2026" };
+              const fallbackEur = { rate: 48.7376, exchangedate: "07.12.2026" };
+              const fallbackPln = { rate: 10.9555, exchangedate: "07.12.2026" };
+              renderNbuRates(
+                fallbackUsd,
+                fallbackEur,
+                fallbackPln,
+                true,
+                error.message,
+              );
             });
         });
+      })();
     </script>
 
     <footer>
