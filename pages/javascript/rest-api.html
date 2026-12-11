@@ -753,6 +753,186 @@ const response = await fetch("https://example.org/post", {
 fetchData();</code></pre>
           </div>
         </div>
+        <!-- Підрозділ 4.2: Як await ставить функцію на паузу (Приклад із статті Лідії Хеллі) -->
+        <h3>
+          4.2. Під капотом <code>await</code>: чому
+          <code>After function!</code> виводиться раніше за <code>One!</code>?
+        </h3>
+        <p>
+          Ключове слово <code>async</code> перетворює звичайний
+          <code>return 'Hello!'</code> на
+          <code>Promise.resolve('Hello!')</code>. А ключове слово
+          <strong><code>await</code></strong> буквально
+          <strong>ставить тіло <code>async</code>-функції на паузу</strong>,
+          вистрибує назовні доробляти головний код, а «хвіст» функції після
+          <code>await</code> відправляє у <strong>Microtask Queue</strong>!
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Класична загадка зі статті: у якому порядку спрацює console.log?
+          </div>
+          <pre><code>const one = () =&gt; Promise.resolve("One!");
+
+async function myFunc() {
+  console.log("In function!"); // 2. Виконується синхронно (до await)
+  const res = await one();     // ⏸️ ПАУЗА! Хвіст функції летить у Microtask Queue
+  console.log(res);            // 4. Виконається лише після глобального коду!
+}
+
+console.log("Before function!"); // 1. Синхронний старт
+myFunc();
+console.log("After function!");  // 3. Виконується, поки myFunc() на паузі!
+
+// Результат: Before function! → In function! → After function! → One!</code></pre>
+        </div>
+
+        <!-- Інтерактивний покроковий симулятор паузи await -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Покроковий тренажер паузи <code>await</code> — тисни «Наступний
+            крок»:</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 10px 0 14px 0;
+            "
+          >
+            <button
+              id="aw-step-btn"
+              style="
+                background: linear-gradient(135deg, #7c3aed, #5b21b6);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 700;
+                box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);
+                cursor: pointer;
+              "
+            >
+              ▶ Зробити 1 крок виконання
+            </button>
+            <button
+              id="aw-reset-btn"
+              style="
+                background: #64748b;
+                color: #ffffff;
+                border: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              🔄 Спочатку
+            </button>
+            <span
+              id="aw-counter"
+              style="
+                align-self: center;
+                font-weight: bold;
+                color: #475569;
+                margin-left: 6px;
+              "
+            >
+              Крок 0 із 5
+            </span>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              style="
+                border: 2px solid #dc2626;
+                background: #fef2f2;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>⚙️ Call Stack (Активний код)</strong>
+              <div
+                id="aw-stack"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                  color: #991b1b;
+                "
+              >
+                (готовий до старту)
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #7c3aed;
+                background: #f5f3ff;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>⏸️ Microtask Queue (Хвіст після await)</strong>
+              <div
+                id="aw-micro"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                  color: #5b21b6;
+                "
+              >
+                (порожньо)
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #16a34a;
+                background: #1e1b1c;
+                color: #f5ecef;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong style="color: #4ade80">🖥️ Console (Результат)</strong>
+              <div
+                id="aw-console"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  white-space: pre-line;
+                "
+              >
+                (поки порожньо)
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="aw-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 12px;
+              border-radius: 4px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Тисни «▶ Зробити 1 крок виконання», щоб побачити момент призупинення
+            функції на слові await!
+          </div>
+        </div>
       </section>
       <!-- Секція 5: Обробка помилок try...catch та типова помилка зі слайду -->
       <section id="try-catch" class="conversion-topic">
@@ -1076,6 +1256,108 @@ fetchData();</code></pre>
             </tr>
           </tbody>
         </table>
+        <!-- Підрозділ 6.3: Правильний паралельний fetch + Promise.all (еталон від викладача) -->
+        <h3>
+          6.3. Еталон від викладача: справжній паралельний
+          <code>fetch()</code> через <code>Promise.all</code>
+        </h3>
+        <p>
+          Щоб два запити (<code>/todos</code> та <code>/posts</code>) дійсно
+          полетіли на сервер <strong>одночасно (паралельно)</strong>, ми
+          зберігаємо самі проміси викликів <code>fetch()</code>
+          <strong>без слова <code>await</code></strong
+          >, а чекаємо їх разом в одному
+          <strong><code>await Promise.all([response1, response2])</code></strong
+          >!
+        </p>
+
+        <div class="explanation">
+          <strong>Типова помилка, на яку звернув увагу викладач:</strong>
+          <ul>
+            <li>
+              <b>❌ Неправильно (послідовно):</b>
+              <code
+                >const r1 = await fetch(url1); const r2 = await fetch(url2);
+                await Promise.all([r1, r2]);</code
+              >
+              — тут <code>await</code> змушує другий запит чекати завершення
+              першого, і <code>Promise.all</code> втрачає сенс!
+            </li>
+            <li>
+              <b>✅ Правильно (паралельно):</b> викликаємо обидва
+              <code>fetch()</code> <b>без <code>await</code></b
+              >, передаємо їх у <code>await Promise.all([r1, r2])</code>, а
+              потім так само паралельно викликаємо <code>.json()</code>!
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код зі слайду: паралельні fetch() + Promise.all
+          </div>
+          <pre><code>async function getData() {
+  try {
+    // 1. Запускаємо обидва запити одночасно (БЕЗ await перед fetch!):
+    const response1 = fetch("https://jsonplaceholder.typicode.com/todos");
+    const response2 = fetch("https://jsonplaceholder.typicode.com/posts");
+
+    // 2. Чекаємо, поки обидва сервери дадуть відповідь:
+    const responses = await Promise.all([response1, response2]);
+
+    // 3. Паралельно розпаковуємо JSON з обох відповідей:
+    const [todos, posts] = await Promise.all(
+      responses.map((res) =&gt; res.json())
+    );
+
+    console.log("Todos:", todos.length, "Posts:", posts.length);
+  } catch (error) {
+    console.error("Помилка завантаження:", error);
+  }
+}
+
+getData();</code></pre>
+        </div>
+        <!-- Жива інтерактивна перевірка паралельного Promise.all з жовтим виділенням -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Живий тест еталонного коду викладача (<code
+              >Promise.all([fetch(todos), fetch(posts)])</code
+            >):</strong
+          >
+          <div style="margin: 10px 0 12px 0">
+            <button
+              id="et-parallel-btn"
+              type="button"
+              style="
+                background: linear-gradient(135deg, #16a34a, #15803d);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+                cursor: pointer;
+              "
+            >
+              ⚡ Запустити 2 паралельні запити (Todos + Posts)
+            </button>
+          </div>
+
+          <div
+            id="et-parallel-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+              transition: all 0.25s;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як обидва масиви приходять
+            одночасно і поєднуються по <code>id</code>!
+          </div>
+        </div>
       </section>
 
       <!-- Фінальний блок: Запам'ятай -->
@@ -1486,6 +1768,249 @@ fetchData();</code></pre>
             }
           }
         });
+      // =========================================================================
+      // 4.2. Покроковий симулятор призупинення async-функції на слові await
+      // =========================================================================
+      (() => {
+        const stepBtn = document.getElementById("aw-step-btn");
+        const resetBtn = document.getElementById("aw-reset-btn");
+        const counterEl = document.getElementById("aw-counter");
+        const stackEl = document.getElementById("aw-stack");
+        const microEl = document.getElementById("aw-micro");
+        const consoleEl = document.getElementById("aw-console");
+        const explainEl = document.getElementById("aw-explain");
+
+        if (!stepBtn || !stackEl || !microEl || !consoleEl || !explainEl)
+          return;
+
+        const steps = [
+          {
+            stack: "console.log('Before function!')",
+            micro: "(порожньо)",
+            log: "1> Before function!",
+            note: "Крок 1: Виконується перший синхронний рядок у головному потоці → вивели 'Before function!'.",
+          },
+          {
+            stack: "myFunc() → console.log('In function!')",
+            micro: "(порожньо)",
+            log: "2> In function!",
+            note: "Крок 2: Зайшли всередину myFunc(). До слова await код іде синхронно → вивели 'In function!'.",
+          },
+          {
+            stack: "await one() → ⏸️ ПАУЗА myFunc()!",
+            micro: "⏸️ Хвіст myFunc: console.log(res)",
+            log: null,
+            note: "Крок 3: Зустріли await! Функція myFunc() поставлена на ПАУЗУ, її хвіст полетів у Microtask Queue, а рушій вистрибнув назовні!",
+          },
+          {
+            stack: "console.log('After function!')",
+            micro: "⏸️ Хвіст myFunc: console.log(res)",
+            log: "3> After function!",
+            note: "Крок 4: Поки myFunc() на паузі, виконується наступний рядок зовні → вивели 'After function!'.",
+          },
+          {
+            stack: "myFunc() (продовження) → console.log('One!')",
+            micro: "(порожньо)",
+            log: "4> One!",
+            note: "✅ Крок 5: Глобальний стек порожній! Event Loop повернув хвіст myFunc() із Microtask Queue і вивів 'One!'.",
+          },
+        ];
+
+        let idx = 0;
+
+        function resetAwaitDemo() {
+          idx = 0;
+          if (counterEl) counterEl.textContent = `Крок 0 із ${steps.length}`;
+          stackEl.textContent = "(готовий до старту)";
+          microEl.textContent = "(порожньо)";
+          consoleEl.textContent = "(поки порожньо)";
+          explainEl.textContent =
+            "Тисни «▶ Зробити 1 крок виконання», щоб побачити момент призупинення функції на слові await!";
+        }
+
+        stepBtn.addEventListener("click", () => {
+          if (idx >= steps.length) {
+            resetAwaitDemo();
+            return;
+          }
+
+          const current = steps[idx];
+          stackEl.textContent = current.stack;
+          microEl.textContent = current.micro;
+          explainEl.textContent = current.note;
+
+          if (idx === 0) consoleEl.textContent = "";
+          if (current.log) {
+            consoleEl.textContent +=
+              (consoleEl.textContent ? "\n" : "") + current.log;
+          }
+
+          idx++;
+          if (counterEl) {
+            counterEl.textContent =
+              idx >= steps.length
+                ? "Завершено! (Натисни ще раз для повтору)"
+                : `Крок ${idx} із ${steps.length}`;
+          }
+        });
+
+        resetBtn?.addEventListener("click", resetAwaitDemo);
+      })();
+      // =========================================================================
+      // 6.3. Паралельне завантаження Posts + Todos через Promise.all
+      // =========================================================================
+      (() => {
+        const btn = document.getElementById("parallel-fetch-btn");
+        const out = document.getElementById("parallel-fetch-output");
+        if (!btn || !out) return;
+
+        btn.addEventListener("click", async () => {
+          out.style.borderColor = "#eab308";
+          out.style.backgroundColor = "#fef9c3";
+          out.textContent =
+            "⏳ Виконуємо 2 паралельні запити через Promise.all([fetch(posts), fetch(todos)])...";
+
+          try {
+            const [resPosts, resTodos] = await Promise.all([
+              fetch("https://typicode.com"),
+              fetch("https://typicode.com"),
+            ]);
+
+            if (!resPosts.ok || !resTodos.ok) {
+              throw new Error(
+                `HTTP статус: ${resPosts.status} / ${resTodos.status}`,
+              );
+            }
+
+            const [posts, todos] = await Promise.all([
+              resPosts.json(),
+              resTodos.json(),
+            ]);
+
+            out.style.borderColor = "#16a34a";
+            out.style.backgroundColor = "#dcfce7";
+            out.innerHTML = posts
+              .map((post) => {
+                const todo = todos.find((item) => item.id === post.id);
+                return `<p style="margin: 6px 0;"><strong>Post #${post.id}:</strong> ${post.title}<br><span style="color:#166534;">✅ <strong>Todo #${todo.id}:</strong> ${todo.title}</span></p>`;
+              })
+              .join("");
+          } catch (error) {
+            out.style.borderColor = "#2563eb";
+            out.style.backgroundColor = "#dbeafe";
+            out.innerHTML =
+              `<strong>ℹ️ Локальний запуск обмежив мережу (${error.message}), приклад об'єднаного результату:</strong>` +
+              `<p style="margin: 6px 0;"><strong>Post #1:</strong> sunt aut facere repellat provident<br><span style="color:#1e3a8a;">✅ <strong>Todo #1:</strong> delectus aut autem</span></p>` +
+              `<p style="margin: 6px 0;"><strong>Post #2:</strong> qui est esse<br><span style="color:#1e3a8a;">✅ <strong>Todo #2:</strong> quis ut nam facilis et officia qui</span></p>`;
+          }
+        });
+      })();
+
+      // =========================================================================
+      // 6.3. Еталон від викладача: паралельний fetch(todos) + fetch(posts)
+      // =========================================================================
+      (() => {
+        const btn = document.getElementById("et-parallel-btn");
+        const out = document.getElementById("et-parallel-out");
+        if (!btn || !out) return;
+
+        function renderMergedCards(todos, posts, isOfflineCache, errMsg) {
+          out.style.borderColor = isOfflineCache ? "#2563eb" : "#16a34a";
+          out.style.backgroundColor = isOfflineCache ? "#dbeafe" : "#dcfce7";
+
+          const header = isOfflineCache
+            ? `ℹ️ <b>Локальний запуск обмежив мережу (${errMsg})</b>, показуємо точні дані з ваших JSON-файлів (всього <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">200 todos</mark> та <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">100 posts</mark>):`
+            : `✅ <b>Обидва запити виконались ПАРАЛЕЛЬНО через <code>Promise.all</code>!</b> Отримано <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">${todos.length} todos</mark> та <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">${posts.length} posts</mark>:`;
+
+          const previewItems = posts.slice(0, 3).map((post) => {
+            const todo = todos.find((t) => t.id === post.id);
+            const badge = todo?.completed
+              ? `<span style="background:#16a34a;color:#fff;padding:1px 6px;border-radius:4px;font-size:0.8em;">виконано</span>`
+              : `<span style="background:#eab308;color:#1e293b;padding:1px 6px;border-radius:4px;font-size:0.8em;">в процесі</span>`;
+
+            return (
+              `<div style="margin-top:8px;padding:8px 10px;background:#ffffff;border-radius:6px;border:1px solid #cbd5e1;">` +
+              `📝 <b>Post #${post.id}:</b> ${post.title}<br>` +
+              `☑️ <b>Todo #${todo?.id}:</b> <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">${todo?.title}</mark> ${badge}` +
+              `</div>`
+            );
+          });
+
+          out.innerHTML = header + previewItems.join("");
+        }
+
+        btn.addEventListener("click", async () => {
+          out.style.borderColor = "#eab308";
+          out.style.backgroundColor = "#fef9c3";
+          out.innerHTML =
+            "⏳ Запускаємо <code>fetch(todos)</code> та <code>fetch(posts)</code> <b>одночасно без await</b>...";
+
+          try {
+            // Еталон від викладача: 2 запити стартують паралельно!
+            const response1 = fetch(
+              "https://jsonplaceholder.typicode.com/todos",
+            );
+            const response2 = fetch(
+              "https://jsonplaceholder.typicode.com/posts",
+            );
+
+            const responses = await Promise.all([response1, response2]);
+            if (!responses[0].ok || !responses[1].ok) {
+              throw new Error(
+                `HTTP статус: ${responses[0].status} / ${responses[1].status}`,
+              );
+            }
+
+            const [todos, posts] = await Promise.all(
+              responses.map((res) => res.json()),
+            );
+            renderMergedCards(todos, posts, false);
+          } catch (error) {
+            // Точні дані з ваших файлів todos.json та posts.json (на випадок file://)
+            const fallbackTodos = [
+              {
+                userId: 1,
+                id: 1,
+                title: "delectus aut autem",
+                completed: false,
+              },
+              {
+                userId: 1,
+                id: 2,
+                title: "quis ut nam facilis et officia qui",
+                completed: false,
+              },
+              {
+                userId: 1,
+                id: 3,
+                title: "fugiat veniam minus",
+                completed: false,
+              },
+            ];
+            const fallbackPosts = [
+              {
+                userId: 1,
+                id: 1,
+                title:
+                  "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+              },
+              { userId: 1, id: 2, title: "qui est esse" },
+              {
+                userId: 1,
+                id: 3,
+                title:
+                  "ea molestias quasi exercitationem repellat qui ipsa sit aut",
+              },
+            ];
+            renderMergedCards(
+              fallbackTodos,
+              fallbackPosts,
+              true,
+              error.message,
+            );
+          }
+        });
+      })();
     </script>
   </body>
 </html>

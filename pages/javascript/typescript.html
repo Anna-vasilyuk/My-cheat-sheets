@@ -1,0 +1,3743 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypeScript Fundamentals — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+      <h1>TypeScript Fundamentals</h1>
+      <p>
+        Статична типізація, базові типи, Interface, Type, Enums, Tuples та
+        Generics
+      </p>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Що таке TypeScript, переваги та підключення -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Що таке TypeScript, навіщо він потрібен та як підключити</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>TypeScript (TS)</strong> — це суворо типізована мова
+          програмування від Microsoft, яка розширює можливості JavaScript (<em
+            >«JavaScript with syntax for types»</em
+          >). Будь-який валідний JavaScript-код є водночас валідним
+          TypeScript-кодом.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >3 головні факти під капотом у TypeScript (зі слайдів та офіційної
+            документації):</strong
+          >
+          <ul>
+            <li>
+              <b>1. Працює лише на етапі розробки (Compile Time):</b> TypeScript
+              знаходить помилки ще під час написання коду в редакторі (VS Code),
+              до того як користувач відкриє сайт.
+            </li>
+            <li>
+              <b>2. Браузери НЕ розуміють <code>.ts</code> напряму:</b> браузер
+              або Node.js вміють виконувати лише чистий JavaScript.
+            </li>
+            <li>
+              <b>3. Компіляція в JS («магія клавіші Delete»):</b> компілятор
+              <code>tsc</code> перевіряє всі типи, а потім просто
+              <b>видаляє анотації типів</b> і створює звичайний файл
+              <code>script.js</code>, який працює всюди!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Переваги TS та коли його використовувати -->
+        <h3>1.1. Чому команди обирають TypeScript у великих проєктах?</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Перевага</th>
+              <th>Як це допомагає розробнику на практиці</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Статична типізація</strong></td>
+              <td>
+                Миттєво ловить одруківки (наприклад,
+                <code>user.name</code> замість <code>user.firstName</code> або
+                <code>orr</code> замість <code>arr</code>) ще до запуску коду
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Розумна IDE (Автодоповнення)</strong></td>
+              <td>
+                Редактор точно знає всі поля об'єкта та методи масиву й підказує
+                їх без заглядання в документацію
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Підтримка ООП</strong></td>
+              <td>
+                Повноцінні інтерфейси (<code>interface</code>), класи,
+                модифікатори доступу (<code>public</code>, <code>private</code>,
+                <code>protected</code>) та абстрактні класи
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Безпечний рефакторинг</strong></td>
+              <td>
+                Якщо змінити назву поля або тип параметра функції, TS одразу
+                підсвітить усі місця в проєкті, які потрібно оновити
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Покрокове підключення TS у проєкт (із вашого скріншоту VS Code) -->
+        <h3>
+          1.2. Як підключити TypeScript у проєкт та налаштувати
+          <code>package.json</code>
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Термінал та package.json: встановлення TS і запуск компілятора
+          </div>
+          <pre><code># 1. Глобальне встановлення (опціонально, щоб команда tsc працювала всюди):
+npm install -g typescript
+
+# 2. Ініціалізація локального проєкту та встановлення TypeScript як dev-залежності:
+npm init -y
+npm i -D typescript
+
+# 3. Створення файлу налаштувань компілятора tsconfig.json:
+npx tsc --init
+
+# 4. Запуск компіляції в режимі спостереження (автоматично оновлює .js при збереженні .ts):
+npx tsc -w</code></pre>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад scripts у вашому package.json (зі скріншоту)
+          </div>
+          <pre><code>{
+  "name": "lesson11",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc ---w"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}</code></pre>
+        </div>
+
+        <!-- Візуалізатор 1 для чайників: Як TS ловить помилку в редакторі та перетворюється на JS -->
+        <h3>
+          1.3. Візуалізатор для чайників: JS проти TS («Знайди баг до запуску»
+          та компіляція в JS)
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="ts-s1-bug-btn"
+              type="button"
+              style="background: #dc2626"
+            >
+              ❌ 1. Звичайний JS (баг ховається до запуску)
+            </button>
+            <button
+              id="ts-s1-check-btn"
+              type="button"
+              style="background: #2563eb"
+            >
+              🛡️ 2. Перевірка в TypeScript (ловить баг миттєво!)
+            </button>
+            <button
+              id="ts-s1-compile-btn"
+              type="button"
+              style="background: #15803d"
+            >
+              ⚙️ 3. Компіляція .ts ➡️ чистий .js
+            </button>
+          </div>
+
+          <div
+            id="ts-s1-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку 1, 2 або 3 вище, щоб побачити, як TypeScript захищає
+            код від помилок!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 2: Налаштування tsconfig.json та Базові типи TS -->
+      <section id="basic-types" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              2. Налаштування <code>tsconfig.json</code> та Базові типи
+              TypeScript
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Файл <strong><code>tsconfig.json</code></strong> вказує компілятору
+          <code>tsc</code>, де брати <code>.ts</code>-файли, куди складати
+          готовий JavaScript і наскільки суворо перевіряти помилки. А за
+          допомогою двокрапки <strong><code>змінна: тип</code></strong> ми
+          задаємо правила для кожної змінної.
+        </p>
+
+        <!-- Підрозділ 2.1: Головні налаштування tsconfig.json -->
+        <h3>
+          2.1. Ключові параметри <code>tsconfig.json</code> (зі скріншоту VS
+          Code та TSConfig Reference)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Параметр у <code>tsconfig.json</code></th>
+              <th>Що робить</th>
+              <th>Рекомендоване значення</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>"rootDir"</code></td>
+              <td>Папка, у якій лежать вихідні файли <code>.ts</code></td>
+              <td><code>"./src"</code></td>
+            </tr>
+            <tr>
+              <td><code>"outDir"</code></td>
+              <td>
+                Папка, куди компілятор <code>tsc</code> зберігає скомпільовані
+                <code>.js</code>
+              </td>
+              <td><code>"./build"</code> або <code>"./dist"</code></td>
+            </tr>
+            <tr>
+              <td><code>"target"</code></td>
+              <td>
+                У яку версію JavaScript перетворювати код (для старих чи нових
+                браузерів)
+              </td>
+              <td><code>"es2022"</code> або <code>"esnext"</code></td>
+            </tr>
+            <tr>
+              <td><code>"strict"</code></td>
+              <td>
+                Вмикає повний пакет суворих перевірок (включно зі
+                <code>strictNullChecks</code> та <code>noImplicitAny</code>)
+              </td>
+              <td><code>true</code> (обов'язково для надійності!)</td>
+            </tr>
+            <tr>
+              <td><code>"noEmitOnError"</code></td>
+              <td>
+                Забороняє створювати <code>.js</code>-файл, якщо в
+                <code>.ts</code> є хоча б одна помилка типів
+              </td>
+              <td><code>true</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2.2: Таблиця базових типів зі слайду -->
+        <h3>
+          2.2. Базові типи, Масиви, Кортежі (<code>Tuple</code>) та
+          <code>any</code> проти <code>unknown</code>
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Тип</th>
+              <th>Приклад запису</th>
+              <th>Що дозволяє зберігати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>boolean</code></td>
+              <td><code>const isLoaded: boolean = true;</code></td>
+              <td>Тільки <code>true</code> або <code>false</code></td>
+            </tr>
+            <tr>
+              <td><code>number</code></td>
+              <td><code>const balance: number = 1000;</code></td>
+              <td>
+                Будь-які числа (цілі, дробові, від'ємні, <code>NaN</code>,
+                <code>Infinity</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>string</code></td>
+              <td><code>const userName: string = "User";</code></td>
+              <td>
+                Будь-які текстові рядки (у одинарних, подвійних або зворотних
+                лапках)
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>number[]</code> або <code>Array&lt;number&gt;</code>
+              </td>
+              <td><code>const sizes: number[] = [186, 20];</code></td>
+              <td>Масив, у якому <b>кожен елемент</b> має бути числом</td>
+            </tr>
+            <tr>
+              <td><code>Tuple</code> (Кортеж)</td>
+              <td><code>const card: [string, number] = ["John", 26];</code></td>
+              <td>
+                Масив із
+                <b>фіксованою довжиною та суворим порядком типів</b> (1-й —
+                рядок, 2-й — число)
+              </td>
+            </tr>
+            <tr>
+              <td><code>any</code> ⚠️</td>
+              <td><code>let a: any = 1; a = "sad";</code></td>
+              <td>
+                Вимикає перевірку типів (небезпечно — помилки спливуть лише в
+                браузері!)
+              </td>
+            </tr>
+            <tr>
+              <td><code>unknown</code> 🛡️</td>
+              <td><code>let value: unknown = "Hello";</code></td>
+              <td>
+                Безпечний аналог <code>any</code>: змушує перевірити
+                <code>typeof</code> перед викликом методів
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Аудит помилки зі скріншоту -->
+        <div class="explanation">
+          <strong>🔍 Аудит коду зі скріншоту VS Code:</strong>
+          <ul>
+            <li>
+              <b>Помилка масиву:</b> якщо написати
+              <code>const array: number = [123, 345]</code>, TS видасть помилку,
+              бо <code>number</code> — це одне число, а для масиву потрібно
+              писати <code>number[]</code> або <code>Array&lt;number&gt;</code>.
+            </li>
+            <li>
+              <b>Чому <code>unknown</code> краще за <code>any</code>:</b> для
+              <code>unknown</code> виклик
+              <code>value.toUpperCase()</code> напряму заборонений, але
+              всередині блоку
+              <code>if (typeof value === "string")</code> TypeScript точно знає,
+              що це рядок, і дозволяє викликати <code>toUpperCase()</code>!
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: базові типи, кортеж та безпечна перевірка unknown
+          </div>
+          <pre><code>const isLoaded: boolean = true;
+let balance: number = 1000;
+const userName: string = "User";
+
+// Два рівнозначні способи типізувати масив чисел:
+const array1: number[] =;
+const array2: Array&lt;number&gt; =;
+
+// Кортеж (Tuple) — фіксований порядок [рядок, число]:
+const card: [string, number] = ["John", 26];
+
+// Безпечний unknown із звуженням типу (Type Narrowing):
+let value: unknown = "Hello";
+if (typeof value === "string") {
+  console.log(value.toUpperCase()); // "HELLO" — безпечно!
+}</code></pre>
+        </div>
+
+        <!-- Візуалізатор 2 для чайників: Інтерактивний інспектор базових типів та Tuple -->
+        <h3>
+          2.3. Візуалізатор для чайників: перевір, як TypeScript контролює типи
+          та кортеж <code>[string, number]</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="ts-s2-tuple-ok"
+              type="button"
+              style="background: #15803d"
+            >
+              ✅ 1. Валідний Tuple ["John", 26]
+            </button>
+            <button
+              id="ts-s2-tuple-err"
+              type="button"
+              style="background: #dc2626"
+            >
+              ❌ 2. Зламаний Tuple [26, "John"]
+            </button>
+            <button
+              id="ts-s2-unknown-btn"
+              type="button"
+              style="background: #7c3aed"
+            >
+              🛡️ 3. Як unknown захищає від крашу
+            </button>
+          </div>
+
+          <div
+            id="ts-s2-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити реакцію TypeScript на правильні та
+            помилкові типи!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 3: Типізація функцій та тип void -->
+      <section id="functions-generics" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              3. Типізація функцій: параметри, результат та <code>void</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У TypeScript функція має чіткий контракт:
+          <strong>що заходить</strong> у дужках і
+          <strong>що виходить</strong> після двокрапки <code>): тип</code>. Якщо
+          передати рядок замість числа або забути аргумент, редактор зупинить
+          вас ще до запуску в браузері.
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у типізованої функції?</strong>
+          <ul>
+            <li>
+              <b>1. Перевірка кількості аргументів:</b> на відміну від JS, у TS
+              усі параметри без <code>?</code> або значення за замовчуванням
+              <b>обов'язкові</b> — <code>getSum(2)</code> одразу дасть помилку.
+            </li>
+            <li>
+              <b>2. Захист від склеювання рядків:</b> із
+              <code>a: number, b: number</code> виклик
+              <code>getSum("2", 3)</code> не пройде, тож
+              <code>"23"</code> замість <code>5</code> не прослизне.
+            </li>
+            <li>
+              <b>3. <code>: void</code> — «нічого корисного не повертаю»:</b>
+              ставимо, коли функція робить побічну дію
+              (<code>console.log</code>, запис у DOM), а не віддає обчислене
+              значення.
+            </li>
+            <li>
+              <b>4. Типи зникають у <code>.js</code>:</b> після
+              <code>tsc</code> залишається звичайна
+              <code>function getSum(a, b)</code> — перевірки працюють лише під
+              час розробки.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          3.1. Коли писати <code>: number</code>, <code>: void</code>,
+          <code>?</code> та значення за замовчуванням
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис</th>
+              <th>Що означає</th>
+              <th>Коли використовувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>(a: number, b: number): number</code></td>
+              <td>Приймає 2 числа і повертає число</td>
+              <td>Обчислення, форматування, перетворення даних</td>
+            </tr>
+            <tr>
+              <td><code>(a: number, b: number): void</code></td>
+              <td>Приймає 2 числа, результат не повертає</td>
+              <td>Логування, оновлення DOM, відправка події</td>
+            </tr>
+            <tr>
+              <td><code>(a: number, b?: number)</code></td>
+              <td>
+                <code>b</code> необов'язковий (<code>number | undefined</code>)
+              </td>
+              <td>Коли другий аргумент можуть не передати</td>
+            </tr>
+            <tr>
+              <td><code>(a: number, b = 0)</code></td>
+              <td>
+                За замовчуванням <code>0</code>, TS сам виведе
+                <code>number</code>
+              </td>
+              <td>
+                Зручніше за <code>b?</code>, бо не треба перевіряти
+                <code>undefined</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду:</strong>
+          <ul>
+            <li>
+              <b>Без типів (<code>function getSum(a, b)</code>):</b> у режимі
+              <code>strict: true</code> отримаєте помилку
+              <code>TS7006</code> (неявний <code>any</code>).
+            </li>
+            <li>
+              <b>Пробіл у назві:</b> <code>num 1: number</code> — синтаксична
+              помилка, правильно <code>num1: number</code>.
+            </li>
+            <li>
+              <b>Неймінг для <code>void</code>:</b> якщо функція лише пише в
+              консоль, краще назвати її <code>logSum</code>, а не
+              <code>getSum</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: повернення значення проти void та стрілочна функція
+          </div>
+          <pre><code>// 1. Повертає число:
+function getSum(a: number, b: number): number {
+  return a + b;
+}
+const total = getSum(2, 3); // total має тип number (5)
+
+// 2. Побічна дія без повернення — тип void:
+function logSum(a: number, b: number): void {
+  console.log(a + b);
+}
+
+// 3. Стрілочна функція + значення за замовчуванням:
+const addTax = (price: number, tax = 0.2): number =&gt; price * (1 + tax);</code></pre>
+        </div>
+
+        <h3>
+          3.2. Візуалізатор для чайників: перевір виклик
+          <code>getSum(a, b)</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s3-ok" type="button" style="background: #15803d">
+              ✅ 1. getSum(2, 3)
+            </button>
+            <button id="ts-s3-str" type="button" style="background: #dc2626">
+              ❌ 2. getSum("2", 3)
+            </button>
+            <button id="ts-s3-miss" type="button" style="background: #d97706">
+              ❌ 3. getSum(2)
+            </button>
+            <button id="ts-s3-void" type="button" style="background: #7c3aed">
+              ℹ️ 4. logSum(2, 3): void
+            </button>
+          </div>
+
+          <div
+            id="ts-s3-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як TypeScript перевіряє аргументи
+            та <code>void</code>!
+          </div>
+        </div>
+        <!-- Підрозділ 3.3: Пастка з тесту — void vs undefined vs null vs never -->
+        <h3>
+          3.3. Пастка з тесту: «нічого не повертає» — це <code>void</code>, не
+          <code>undefined</code> і не <code>never</code>
+        </h3>
+        <p>
+          У браузері функція без <code>return</code> усе одно віддає
+          <code>undefined</code>, але в TypeScript ці типи означають різне: чи
+          функція <strong>нормально закінчується</strong> і чи потрібен явний
+          <code>return</code>.
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Тип повернення</th>
+              <th>Чи доходить до кінця</th>
+              <th>Що вимагає TS</th>
+              <th>Чому не плутати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>void</code></td>
+              <td>Так</td>
+              <td><code>return</code> не обов'язковий</td>
+              <td><b>Правильна відповідь:</b> результат не використовують</td>
+            </tr>
+            <tr>
+              <td><code>undefined</code></td>
+              <td>Так</td>
+              <td>
+                Потрібен <code>return;</code> або <code>return undefined;</code>
+              </td>
+              <td>
+                У звичайній функції без <code>return</code> дасть
+                <code>TS2355</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>null</code></td>
+              <td>Так</td>
+              <td>Потрібен <code>return null;</code></td>
+              <td>Це конкретне значення, а не «порожній вихід»</td>
+            </tr>
+            <tr>
+              <td><code>never</code></td>
+              <td>Ні</td>
+              <td><code>throw</code> або нескінченний цикл</td>
+              <td>Не «повернула пусто», а «взагалі не повернула керування»</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит пастки після тесту:</strong>
+          <ul>
+            <li>
+              <b
+                >Колбек <code>() => void</code> не забороняє
+                <code>return</code>:</b
+              >
+              <code>items.forEach((x) => out.push(x))</code> працює, хоча
+              <code>push()</code> повертає <code>number</code> —
+              <code>forEach</code> просто ігнорує результат.
+            </li>
+            <li>
+              <b>Пряме оголошення <code>function f(): void</code> суворіше:</b>
+              там <code>return 123;</code> одразу підкреслиться помилкою.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Де void, де undefined, а де () =&gt; void у колбеку
+          </div>
+          <pre><code>function logHi(): void {
+  console.log("Hi"); // ✅ без return
+}
+
+function explicitUndef(): undefined {
+  return undefined;  // без return буде TS2355
+}
+
+function crash(): never {
+  throw new Error("Boom"); // до кінця не доходить
+}
+
+const out: number[] = [];
+[1, 2].forEach((x) =&gt; out.push(x)); // ✅ push -&gt; number, але () =&gt; void ігнорує</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s33-void" type="button" style="background: #15803d">
+              1. void
+            </button>
+            <button id="ts-s33-undef" type="button" style="background: #d97706">
+              2. undefined
+            </button>
+            <button id="ts-s33-null" type="button" style="background: #64748b">
+              3. null
+            </button>
+            <button id="ts-s33-never" type="button" style="background: #7c3aed">
+              4. never
+            </button>
+          </div>
+
+          <div
+            id="ts-s33-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни варіант із тесту — побачиш, чому проходить саме
+            <code>void</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: Власні типи (type alias) та Union (|) -->
+      <section id="interfaces-types" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              4. Власні типи (<code>type</code>) та об'єднання (<code>|</code>)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Коли один і той самий тип повторюється в десятках місць, не пишіть
+          щоразу <code>number | string</code>. Дайте йому коротке ім'я через
+          <strong><code>type ID = number | string</code></strong> — вертикальна
+          риска <code>|</code> читається як <strong>«АБО»</strong>.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у <code>type</code> та union
+            (<code>|</code>)?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Псевдонім, а не новий клас:</b> <code>type ID</code> не
+              створює об'єкт у пам'яті — після <code>tsc</code> він зникає без
+              сліду.
+            </li>
+            <li>
+              <b>2. Дозволено лише перелічене:</b> для <code>ID</code> підходять
+              <code>22</code> і <code>"22"</code>, але <code>true</code> чи
+              <code>null</code> (у <code>strict</code>) зупинить компілятор.
+            </li>
+            <li>
+              <b>3. Правило спільного знаменника:</b> поки не перевірили
+              <code>typeof</code>, доступні лише методи, які є і в
+              <code>number</code>, і в <code>string</code> (наприклад,
+              <code>toString()</code>).
+            </li>
+            <li>
+              <b>4. Літеральні union:</b> <code>|</code> працює і з конкретними
+              значеннями — наприклад,
+              <code>type Status = "loading" | "ok" | "error"</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>4.1. Коли що обирати</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис</th>
+              <th>Що дозволяє</th>
+              <th>Коли зручно</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>type ID = number | string</code></td>
+              <td>Число або рядок</td>
+              <td>Ідентифікатори з бази, URL-параметрів чи форми</td>
+            </tr>
+            <tr>
+              <td><code>type Status = "idle" | "ok" | "error"</code></td>
+              <td>Лише 3 конкретні рядки</td>
+              <td>Стани запиту, ролі, теми без зайвого <code>enum</code></td>
+            </tr>
+            <tr>
+              <td><code>typeof id === "string"</code></td>
+              <td>Звужує <code>ID</code> до <code>string</code></td>
+              <td>
+                Перед <code>toUpperCase()</code>, <code>trim()</code> чи
+                <code>slice()</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду:</strong>
+          <ul>
+            <li>
+              <b>Незакрита лапка:</b> <code>22'</code> ламає парсер — правильно
+              <code>'22'</code>.
+            </li>
+            <li>
+              <b>Велика літера:</b> <code>Let</code> TS сприйме як ім'я змінної,
+              а не оголошення — правильно <code>let</code>.
+            </li>
+            <li>
+              <b>Типова помилка новачка:</b> <code>id.toUpperCase()</code> без
+              <code>if (typeof id === "string")</code> дасть
+              <code>TS2339</code>, бо в <code>number</code> такого методу немає.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: type ID та звуження типу у функції
+          </div>
+          <pre><code>type ID = number | string;
+
+const id1: ID = 22;
+const id2: ID = "22";
+
+let currentId: ID = "22";
+currentId = 22; // Можна змінити рядок на число
+
+function formatId(id: ID): string {
+  if (typeof id === "string") {
+    return id.trim().toUpperCase(); // Тут id точно string
+  }
+  return `#${id.toFixed(0)}`; // А тут id точно number
+}</code></pre>
+        </div>
+
+        <h3>
+          4.2. Візуалізатор для чайників: перевір значення для
+          <code>type ID = number | string</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s4-num" type="button" style="background: #15803d">
+              1. id = 22
+            </button>
+            <button id="ts-s4-str" type="button" style="background: #2563eb">
+              2. id = "ab-22"
+            </button>
+            <button id="ts-s4-bool" type="button" style="background: #dc2626">
+              3. id = true
+            </button>
+            <button id="ts-s4-narrow" type="button" style="background: #7c3aed">
+              4. id.toUpperCase()
+            </button>
+          </div>
+
+          <div
+            id="ts-s4-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, що пропускає
+            <code>ID = number | string</code> і навіщо потрібен
+            <code>typeof</code>.
+          </div>
+        </div>
+        <!-- Підрозділ 4.3: Пастка з тесту — union vs any vs mixed vs never -->
+        <h3>
+          4.3. Пастка з тесту: «кілька типів» — це <code>union</code>, а не
+          <code>any</code>
+        </h3>
+        <p>
+          У коді немає слова <code>union</code> — так називають сам запис через
+          <code>|</code>. Решта варіантів із тесту б'ють по типовій плутанині:
+          «дозволити 2–3 варіанти» ≠ «вимкнути контроль».
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Варіант</th>
+              <th>Чи є в TS</th>
+              <th>Що означає насправді</th>
+              <th>Чому не плутати з <code>|</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>union</code> (<code>A | B</code>)</td>
+              <td>Так (як <code>|</code>)</td>
+              <td>Конкретний список дозволених типів</td>
+              <td>
+                <b>Правильна відповідь:</b> страховка в редакторі лишається
+              </td>
+            </tr>
+            <tr>
+              <td><code>any</code></td>
+              <td>Так</td>
+              <td>Знімає перевірку типів</td>
+              <td>
+                Пустить і <code>{}</code>, і <code>null</code> — одруківки не
+                зловить
+              </td>
+            </tr>
+            <tr>
+              <td><code>mixed</code></td>
+              <td>Ні</td>
+              <td>Із Flow / PHP, не з TS</td>
+              <td>
+                Без вашого <code>type mixed = ...</code> буде
+                <code>TS2304</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>never</code></td>
+              <td>Так</td>
+              <td>Жодного можливого значення</td>
+              <td>
+                Антонім до вибору: <code>throw</code> або глухий кут після всіх
+                <code>if</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">Де в коді union, а де never</div>
+          <pre><code>type Input = number | string; // union: у коді пишемо "|", не слово "union"
+
+function fail(message: string): never {
+  throw new Error(message); // сюди return не дійде
+}
+
+function describe(x: Input): string {
+  if (typeof x === "number") return `#${x}`;
+  if (typeof x === "string") return x.trim();
+  const check: never = x; // якщо додасте boolean у Input, TS підсвітить тут
+  return check;
+}</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s43-union" type="button" style="background: #15803d">
+              1. union (|)
+            </button>
+            <button id="ts-s43-any" type="button" style="background: #d97706">
+              2. any
+            </button>
+            <button id="ts-s43-mixed" type="button" style="background: #64748b">
+              3. mixed
+            </button>
+            <button id="ts-s43-never" type="button" style="background: #7c3aed">
+              4. never
+            </button>
+          </div>
+
+          <div
+            id="ts-s43-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни варіант із тесту — побачиш, чому проходить тільки
+            <code>union</code>.
+          </div>
+        </div>
+        <!-- Підрозділ 4.4: Пастка з тесту — тип | null -->
+        <h3>
+          4.4. Пастка з тесту: «значення або <code>null</code>» — це
+          <code>тип | null</code>
+        </h3>
+        <p>
+          У TypeScript немає окремого знака «nullable», як у деяких інших мовах:
+          додаєте <code>| null</code> через union. Захист працює по-справжньому
+          лише зі <strong><code>strictNullChecks: true</code></strong> (входить
+          у <code>"strict": true</code>).
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Варіант</th>
+              <th>Чи пустить <code>null</code></th>
+              <th>Що означає</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>тип | null</code></td>
+              <td>Так</td>
+              <td><b>Правильна відповідь:</b> значення або свідомо порожньо</td>
+            </tr>
+            <tr>
+              <td><code>undefined</code></td>
+              <td>Ні (у <code>strict</code>)</td>
+              <td>Окремий тип «не задано», не замінник <code>null</code></td>
+            </tr>
+            <tr>
+              <td><code>void</code></td>
+              <td>Ні</td>
+              <td>Результат функції не використовують (не «nullable»)</td>
+            </tr>
+            <tr>
+              <td><code>never</code></td>
+              <td>Ні</td>
+              <td>Жодного значення (<code>throw</code> або глухий кут)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит пастки після тесту:</strong>
+          <ul>
+            <li>
+              <b>Без <code>strictNullChecks</code> сенс зникає:</b>
+              <code>null</code> пролазить навіть у звичайний
+              <code>string</code>, і баг доїжджає до браузера.
+            </li>
+            <li>
+              <b><code>??</code> проти <code>||</code>:</b>
+              <code>??</code> підставляє запасне значення лише для
+              <code>null</code> і <code>undefined</code>, а
+              <code>||</code> переб'є ще й <code>""</code> або <code>0</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">Безпечна робота з string | null</div>
+          <pre><code>let selectedUser: string | null = null;
+
+// selectedUser.toUpperCase(); // TS18047: може бути null
+const label: string = selectedUser?.toUpperCase() ?? "Гість";
+
+selectedUser = "";
+const withNullish = selectedUser ?? "Гість"; // "" лишається
+const withOr = selectedUser || "Гість";      // "Гість" — затерло порожній рядок!</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s44-null" type="button" style="background: #15803d">
+              1. null + ??
+            </button>
+            <button
+              id="ts-s44-direct"
+              type="button"
+              style="background: #dc2626"
+            >
+              2. user.toUpperCase()
+            </button>
+            <button id="ts-s44-empty" type="button" style="background: #d97706">
+              3. "" з ?? проти ||
+            </button>
+            <button id="ts-s44-undef" type="button" style="background: #64748b">
+              4. null у | undefined
+            </button>
+          </div>
+
+          <div
+            id="ts-s44-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку — побачиш, як <code>тип | null</code> поводиться з
+            <code>??</code> і <code>||</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Інтерфейси (interface) та Enum -->
+      <section id="enums-tuples" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              5. Інтерфейси (<code>interface</code>) та переліки
+              (<code>enum</code>)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong><code>interface</code></strong> задає креслення об'єкта: які
+          поля обов'язкові, які не можна перезаписувати (<code>readonly</code>)
+          і які можна пропустити (<code>?</code>).
+          <strong><code>enum</code></strong> збирає іменовані константи під
+          одним дахом — але, на відміну від інтерфейсу, потрапляє у фінальний
+          <code>.js</code>.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у <code>interface</code> та
+            <code>enum</code>?</strong
+          >
+          <ul>
+            <li>
+              <b>1. <code>interface</code> = 0 байтів у браузері:</b> після
+              <code>tsc</code> інтерфейси зникають повністю, як і
+              <code>type</code>.
+            </li>
+            <li>
+              <b>2. <code>readonly</code> захищає лише в редакторі:</b>
+              <code>user.id = 2</code> підкреслить TS, але в рантаймі JS це не
+              <code>Object.freeze()</code>.
+            </li>
+            <li>
+              <b>3. <code>extends</code> нарощує контракт:</b>
+              <code>interface Admin extends User</code> забирає всі поля
+              <code>User</code> і додає свої — без дублювання.
+            </li>
+            <li>
+              <b>4. <code>enum</code> лишається в <code>.js</code>:</b> рядковий
+              <code>enum</code> компілюється в об'єкт, тому його не стирає
+              «клавіша Delete» (важливо, якщо ввімкнено
+              <code>erasableSyntaxOnly</code>).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          5.1. Інструменти інтерфейсів та альтернатива для <code>enum</code>
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Конструкція</th>
+              <th>Що робить</th>
+              <th>На що звернути увагу</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>readonly id: number</code></td>
+              <td>Забороняє змінювати <code>id</code> після створення</td>
+              <td>Працює під час перевірки типів, не в рантаймі</td>
+            </tr>
+            <tr>
+              <td><code>age?: number</code></td>
+              <td>Поле можна не вказувати</td>
+              <td>При читанні тип <code>number | undefined</code></td>
+            </tr>
+            <tr>
+              <td><code>[key: string]: string</code></td>
+              <td>
+                Дозволяє будь-які рядкові ключі зі значенням <code>string</code>
+              </td>
+              <td>
+                Усі інші поля інтерфейсу теж мають бути сумісні з
+                <code>string</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>extends User</code></td>
+              <td>Наслідує поля іншого інтерфейсу</td>
+              <td>
+                Можна наслідувати навіть кілька: <code>extends A, B</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>enum</code> vs union</td>
+              <td>Іменований набір значень</td>
+              <td>
+                Для простих рядків часто легший
+                <code>"UP" | "DOWN" | "LEFT" | "RIGHT"</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайдів:</strong>
+          <ul>
+            <li>
+              <b>Чужий <code>user.age</code> в <code>admin</code>:</b> копіпаста
+              повертає <code>18</code> замість <code>30</code> — у методі
+              об'єкта безпечніше <code>this.age</code>.
+            </li>
+            <li>
+              <b>Регістр ключів:</b> <code>Languages</code> і
+              <code>languages</code> — різні властивості.
+            </li>
+            <li>
+              <b>Помилки в <code>enum</code>:</b> не змішуйте
+              <code>Direction</code> і <code>EDirection</code>, і пишіть
+              <code>===</code> замість <code>=</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: interface, extends, динамічні ключі та рядковий enum
+          </div>
+          <pre><code>interface Languages {
+  [key: string]: string;
+}
+
+interface User {
+  readonly id: number;
+  name: string;
+  age?: number;
+  getAge(): number | undefined;
+  languages?: Languages;
+}
+
+interface Admin extends User {
+  isAdmin: boolean;
+}
+
+const admin: Admin = {
+  id: 2,
+  name: "Admin",
+  age: 30,
+  getAge() {
+    return this.age; // 30, а не user.age!
+  },
+  languages: { ua: "ua", en: "en" },
+  isAdmin: true
+};
+
+enum Direction {
+  Up = "UP",
+  Down = "DOWN",
+  Left = "LEFT",
+  Right = "RIGHT"
+}
+
+function goTo(direction: Direction): string {
+  if (direction === Direction.Up) return "Go to up!";
+  return `Move: ${direction}`;
+}</code></pre>
+        </div>
+
+        <h3>
+          5.2. Візуалізатор для чайників: перевір
+          <code>interface Admin</code> та <code>enum Direction</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="ts-s5-readonly"
+              type="button"
+              style="background: #dc2626"
+            >
+              1. admin.id = 99
+            </button>
+            <button id="ts-s5-this" type="button" style="background: #15803d">
+              2. admin.getAge()
+            </button>
+            <button id="ts-s5-index" type="button" style="background: #2563eb">
+              3. [key: string]: string
+            </button>
+            <button id="ts-s5-enum" type="button" style="background: #7c3aed">
+              4. enum vs .js
+            </button>
+          </div>
+
+          <div
+            id="ts-s5-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, де працює <code>interface</code>,
+            а де <code>enum</code> лишає слід у JS.
+          </div>
+        </div>
+        <!-- Підрозділ 5.3: Пастка з тесту — ? vs ! vs ~ vs # -->
+        <h3>
+          5.3. Пастка з тесту: необов'язкова властивість — це <code>?</code>, не
+          плутайте з <code>| undefined</code>
+        </h3>
+        <p>
+          Знак <code>?</code> після назви поля дозволяє
+          <strong>не писати ключ</strong>
+          в об'єкті взагалі. Решта символів із тесту — з різних поверхів JS і
+          TS.
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Символ</th>
+              <th>Де працює</th>
+              <th>Що робить</th>
+              <th>Чому не плутати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>?</code> (<code>age?: number</code>)</td>
+              <td>Типи TS</td>
+              <td>Ключ можна пропустити</td>
+              <td><b>Правильна відповідь:</b> у <code>.js</code> зникає</td>
+            </tr>
+            <tr>
+              <td><code>!</code> (<code>val!</code>)</td>
+              <td>Вирази TS</td>
+              <td>Обіцяє «тут не <code>null | undefined</code>»</td>
+              <td>Не робить поле опціональним і не перевіряє в браузері</td>
+            </tr>
+            <tr>
+              <td><code>~</code> (<code>~5</code>)</td>
+              <td>Рантайм JS</td>
+              <td>Побітове НЕ (<code>~5 === -6</code>)</td>
+              <td>У типах властивостей так не пишуть</td>
+            </tr>
+            <tr>
+              <td><code>#</code> (<code>#type</code>)</td>
+              <td>Класи JS</td>
+              <td>Справжнє приватне поле</td>
+              <td>Ховає доступ ззовні, а не дозволяє пропустити ключ</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит пастки після тесту:</strong>
+          <ul>
+            <li>
+              <b
+                ><code>age?: number</code> ≠
+                <code>age: number | undefined</code>:</b
+              >
+              у другому варіанті ключ <code>age</code> усе одно
+              <b>мусить бути</b> в об'єкті (хоч як <code>age: undefined</code>).
+            </li>
+            <li>
+              <b><code>exactOptionalPropertyTypes: true</code>:</b> із цим
+              прапорцем <code>age?: number</code> дозволяє пропустити ключ, але
+              забороняє явно писати <code>age: undefined</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">Різниця між ? та | undefined</div>
+          <pre><code>interface UserA {
+  name: string;
+  age?: number;
+}
+
+interface UserB {
+  name: string;
+  age: number | undefined;
+}
+
+const a: UserA = { name: "Olya" };             // ✅ ключ age можна не писати
+const b: UserB = { name: "Olya", age: undefined }; // ключ мусить бути!</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s53-q" type="button" style="background: #15803d">
+              1. ? (age?: number)
+            </button>
+            <button id="ts-s53-bang" type="button" style="background: #d97706">
+              2. ! (val!)
+            </button>
+            <button id="ts-s53-tilde" type="button" style="background: #64748b">
+              3. ~ (~5)
+            </button>
+            <button id="ts-s53-hash" type="button" style="background: #7c3aed">
+              4. # (#type)
+            </button>
+          </div>
+
+          <div
+            id="ts-s53-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни символ із тесту — побачиш, чому необов'язковість задає саме
+            <code>?</code>.
+          </div>
+        </div>
+        <!-- Підрозділ 5.4: Пастка з тесту — «додаткові властивості» (LMS vs реальний TS) -->
+        <h3>
+          5.4. Пастка з тесту: «додаткові властивості» — що тиснути в LMS і як
+          насправді в TS
+        </h3>
+        <p>
+          У питанні
+          <em
+            >«об'єкт, який може містити додаткові властивості крім заданих»</em
+          >
+          <strong>чесної відповіді серед 4 варіантів немає</strong>: для балу в
+          LMS виставлений ключ <strong><code>unknown</code></strong
+          >, але в реальному коді «задані + додаткові» пишуть через
+          <strong>індексну сигнатуру <code>[key: string]: ...</code></strong>
+          або <strong><code>&amp; Record&lt;string, unknown&gt;</code></strong
+          >.
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Варіант</th>
+              <th>Що кажуть у тесті</th>
+              <th>Як насправді в TypeScript</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>[key: string]: ...</code> або
+                <code>&amp; Record&lt;string, unknown&gt;</code>
+              </td>
+              <td>Немає в списку</td>
+              <td>
+                <b>Правильно на практиці:</b> фіксовані поля + довільні
+                додаткові ключі
+              </td>
+            </tr>
+            <tr>
+              <td><code>unknown</code></td>
+              <td><b>Ключ у LMS</b> (для балу)</td>
+              <td>
+                Будь-яке невідоме значення (навіть <code>42</code> чи
+                <code>null</code>), не «об'єкт із полями»
+              </td>
+            </tr>
+            <tr>
+              <td><code>exact</code></td>
+              <td>Іноді згадують як ідею</td>
+              <td>
+                Немає в TS — і це якраз <b>заборона</b> зайвих полів, а не
+                дозвіл
+              </td>
+            </tr>
+            <tr>
+              <td><code>Record&lt;K, V&gt;</code></td>
+              <td>Плутають із «додатковими»</td>
+              <td>
+                Словник ключів і значень; фіксовані поля додає лише в парі з
+                <code>&amp;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Partial&lt;T&gt;</code></td>
+              <td>Дистрактор</td>
+              <td>
+                Робить <b>наявні</b> поля необов'язковими (<code>?</code>),
+                нових ключів не додає
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Чому <code>type User = { name: string; age: number }</code> — не
+            «exact»:</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Помилка на <code>email</code> буває лише на свіжому
+                літералі:</b
+              >
+              це <em>excess property checking</em> (захист від одруківки), а не
+              сувора заборона зайвих полів.
+            </li>
+            <li>
+              <b>Структурна типізація TS:</b> покладіть той самий об'єкт у
+              змінну <code>raw</code> і присвойте
+              <code>const user: User = raw</code> — помилки не буде, бо TS
+              перевіряє «чи є потрібне», а не «чи немає зайвого».
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як дозволити додаткові поля і чому User не «exact»
+          </div>
+          <pre><code>// 1. Правильно для «задані + додаткові властивості»:
+type UserWithExtra = {
+  name: string;
+  age: number;
+} &amp; Record&lt;string, unknown&gt;;
+
+const full: UserWithExtra = { name: "Alex", age: 25, email: "alex@gmail.com" };
+
+// 2. Чому звичайний type User — не exact:
+type User = { name: string; age: number };
+const raw = { name: "Alex", age: 25, email: "alex@gmail.com" };
+const user: User = raw; // ✅ проходить! Помилка була б лише на свіжому { ... }</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s54-real" type="button" style="background: #15803d">
+              1. Як правильно в коді
+            </button>
+            <button id="ts-s54-lms" type="button" style="background: #2563eb">
+              2. Що тиснути в LMS
+            </button>
+            <button id="ts-s54-exact" type="button" style="background: #d97706">
+              3. Чому User не exact
+            </button>
+            <button id="ts-s54-part" type="button" style="background: #64748b">
+              4. Record і Partial
+            </button>
+          </div>
+
+          <div
+            id="ts-s54-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку — розкладемо окремо бал у тесті й робочий код.
+          </div>
+        </div>
+        <!-- Підрозділ 5.5: Пастка з тесту — тип | undefined проти тип & undefined -->
+        <h3>
+          5.5. Пастка з тесту: «тип або <code>undefined</code>» — це
+          <code>|</code>, а <code>&amp;</code> дає <code>never</code>
+        </h3>
+        <p>
+          Як і з <code>| null</code> у <code>4.4</code>, тут працює union
+          <strong><code>тип | undefined</code></strong> (різницю з
+          <code>?</code> уже розібрали в <code>5.3</code>). Головна пастка
+          питання — переплутати <code>|</code> («АБО») з перетином
+          <code>&amp;</code> («І»).
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Варіант</th>
+              <th>Що вийде в TS</th>
+              <th>Чому так</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>тип | undefined</code></td>
+              <td>Значення або <code>undefined</code></td>
+              <td>
+                <b>Правильна відповідь:</b> «АБО» для <code>undefined</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>тип | null</code></td>
+              <td>Значення або <code>null</code></td>
+              <td>
+                У <code>strictNullChecks</code> не пустить
+                <code>undefined</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>тип &amp; undefined</code></td>
+              <td><code>never</code> (для примітивів)</td>
+              <td>
+                Неможливо бути одночасно і <code>string</code>, і
+                <code>undefined</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>тип &amp; null</code></td>
+              <td><code>never</code> (для примітивів)</td>
+              <td>Те саме: перетин несумісних значень схлопується</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Де <code>&amp;</code> справді потрібен:</strong>
+          <ul>
+            <li>
+              <b>Склеювати об'єкти, не примітиви:</b>
+              <code>User &amp; { updatedAt: string }</code> об'єднує набори
+              полів — ми вже робили це з
+              <code>&amp; Record&lt;string, unknown&gt;</code> у
+              <code>5.4</code>.
+            </li>
+            <li>
+              <b><code>string &amp; number</code> теж <code>never</code>:</b> «і
+              рядок, і число одночасно» не існує.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Чому | працює, а &amp; схлопується в never
+          </div>
+          <pre><code>type Ok = { nickname: string | undefined };
+const user: Ok = { nickname: undefined }; // ✅ ключ є, значення undefined
+
+type Impossible = string &amp; undefined;     // never — не влізе навіть undefined!
+type Merged = { id: number } &amp; { role: string }; // ✅ для об'єктів "&amp;" працює</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="ts-s55-or-undef"
+              type="button"
+              style="background: #15803d"
+            >
+              1. тип | undefined
+            </button>
+            <button
+              id="ts-s55-or-null"
+              type="button"
+              style="background: #64748b"
+            >
+              2. тип | null
+            </button>
+            <button
+              id="ts-s55-and-undef"
+              type="button"
+              style="background: #dc2626"
+            >
+              3. тип &amp; undefined
+            </button>
+            <button
+              id="ts-s55-and-obj"
+              type="button"
+              style="background: #2563eb"
+            >
+              4. об'єкт &amp; об'єкт
+            </button>
+          </div>
+
+          <div
+            id="ts-s55-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку — побачиш, чому <code>&amp;</code> ламає примітиви,
+            але зшиває об'єкти.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 6: Перевантаження функцій (Function Overloads) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>6. Перевантаження функцій (Function Overloads)</h2>
+          </div>
+        </div>
+
+        <p>
+          Коли одна функція по-різному відповідає залежно від аргументів,
+          звичайний union <code>number | string</code> змушує щоразу робити
+          <code>typeof</code>. <strong>Перевантаження</strong> дають точний тип
+          результату для кожного варіанта виклику.
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у перевантажень?</strong>
+          <ul>
+            <li>
+              <b>1. Зверху — «меню» (overload signatures):</b> без тіла
+              <code>{ ... }</code>, саме їх бачить той, хто викликає функцію.
+            </li>
+            <li>
+              <b>2. Знизу — одна реалізація:</b> її параметри й результат мають
+              охоплювати всі рядки зверху, але напряму вона
+              <b>не викликається</b>.
+            </li>
+            <li>
+              <b>3. TS вірить вам на слово:</b> якщо всередині реалізації
+              схибити з умовою, компілятор не завжди врятує — контракт
+              тримається на вашій логіці.
+            </li>
+            <li>
+              <b>4. У <code>.js</code> лишається одна функція:</b> усі верхні
+              рядки зникають після <code>tsc</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>6.1. Порівняння підходів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Підхід</th>
+              <th>Що отримає виклик <code>helloWorld("test")</code></th>
+              <th>Коли брати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Без перевантажень (<code>number | string</code>)</td>
+              <td>
+                <code>number | string</code> — треба знову перевіряти
+                <code>typeof</code>
+              </td>
+              <td>Коли результат справді непередбачуваний</td>
+            </tr>
+            <tr>
+              <td>Перевантаження (overloads)</td>
+              <td>
+                Точно <code>string</code>, а без аргументів —
+                <code>number</code>
+              </td>
+              <td>Тип виходу залежить від комбінації аргументів</td>
+            </tr>
+            <tr>
+              <td>Generic <code>&lt;T&gt;</code></td>
+              <td>Зберігає зв'язок між типами без списку сигнатур</td>
+              <td>Коли логіка однакова для будь-якого типу</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду:</strong>
+          <ul>
+            <li>
+              <b>Злиплі назви:</b> <code>helloWorlds: string)</code> — помилка
+              розпізнавання, правильно <code>helloWorld(s: string)</code>.
+            </li>
+            <li>
+              <b>Пастка <code>if (!s)</code>:</b> для порожнього рядка
+              <code>""</code> умова <code>!s</code> спрацює як «немає аргументу»
+              — TS чекає <code>string</code>, а прилетить число. Пишіть
+              <code>s === undefined</code>.
+            </li>
+            <li>
+              <b>Закритий список:</b> <code>helloWorld(undefined)</code> не
+              пройде, бо такого перевантаження немає.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: перевантаження + безпечна перевірка undefined
+          </div>
+          <pre><code>function helloWorld(): number;
+function helloWorld(s: string): string;
+function helloWorld(s?: string): number | string {
+  if (s === undefined) {
+    return Math.random();
+  }
+  return s;
+}
+
+const n = helloWorld();       // тип: number
+const text = helloWorld("test"); // тип: string
+const empty = helloWorld("");    // тип: string (і справді ""!)</code></pre>
+        </div>
+
+        <h3>
+          6.2. Візуалізатор для чайників: перевір виклик
+          <code>helloWorld(...)</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s6-none" type="button" style="background: #2563eb">
+              1. helloWorld()
+            </button>
+            <button id="ts-s6-str" type="button" style="background: #15803d">
+              2. helloWorld("test")
+            </button>
+            <button id="ts-s6-empty" type="button" style="background: #d97706">
+              3. helloWorld("") — !s vs undefined
+            </button>
+            <button id="ts-s6-undef" type="button" style="background: #dc2626">
+              4. helloWorld(undefined)
+            </button>
+          </div>
+
+          <div
+            id="ts-s6-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, яке перевантаження спрацьовує і
+            де ховається баг із <code>!s</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 7: Класи, модифікатори доступу та абстрактні класи -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              7. Класи, модифікатори доступу та <code>abstract class</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У TypeScript поля класу оголошують наперед і закривають модифікаторами
+          доступу. А <strong><code>abstract class</code></strong> працює як
+          незавершений шаблон: сам по собі не створюється через
+          <code>new</code>, зате змушує нащадків дописати обов'язкові частини.
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у класів TS?</strong>
+          <ul>
+            <li>
+              <b>1. <code>public</code> за замовчуванням:</b> якщо нічого не
+              написати перед полем або методом, він відкритий усім.
+            </li>
+            <li>
+              <b>2. <code>private</code> vs <code>protected</code>:</b>
+              <code>private</code> бачить лише сам клас;
+              <code>protected</code> — ще й нащадки через <code>extends</code>,
+              але не зовнішній код.
+            </li>
+            <li>
+              <b
+                >3. <code>private</code> зникає,
+                <code>#field</code> лишається:</b
+              >
+              TS-модифікатор стирається після <code>tsc</code>, а решітка
+              <code>#</code> — стандарт JS із реальним захистом у браузері.
+            </li>
+            <li>
+              <b>4. <code>super()</code> обов'язковий:</b> у конструкторі
+              нащадка викличте <code>super()</code> до першого звернення до
+              <code>this</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>7.1. Порівняння доступності та конструкцій</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис</th>
+              <th>Де видно</th>
+              <th>Чи лишається в <code>.js</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>public</code></td>
+              <td>Усюди</td>
+              <td>Ні (лишається саме поле)</td>
+            </tr>
+            <tr>
+              <td><code>protected</code></td>
+              <td>У класі та в нащадках</td>
+              <td>Ні</td>
+            </tr>
+            <tr>
+              <td><code>private</code></td>
+              <td>Лише всередині цього класу</td>
+              <td>Ні (перевірка тільки в TS)</td>
+            </tr>
+            <tr>
+              <td><code>#type</code></td>
+              <td>Лише всередині цього класу</td>
+              <td>Так (справжня приватність JS)</td>
+            </tr>
+            <tr>
+              <td><code>abstract class</code></td>
+              <td>Лише як база для <code>extends</code></td>
+              <td>Так (як звичайний <code>class</code> без перевірок)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайдів:</strong>
+          <ul>
+            <li>
+              <b>Параметр без типу:</b> <code>constructor(model)</code> дає
+              <code>TS7006</code> у <code>strict</code>.
+            </li>
+            <li>
+              <b>Скорочення <code>constructor(private model: string)</code>:</b>
+              зручне, але заборонене під <code>erasableSyntaxOnly</code> — явне
+              оголошення полів універсальніше.
+            </li>
+            <li>
+              <b>Зайве <code>| undefined</code>:</b>
+              <code>type?: string</code> уже допускає відсутнє значення.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: Car з #type та abstract class Animal
+          </div>
+          <pre><code>class Car {
+  private readonly model: string;
+  #type?: string;
+
+  constructor(model: string, type?: string) {
+    this.model = model;
+    this.#type = type;
+  }
+
+  getInfo(): string {
+    return this.#type ? `${this.model} (${this.#type})` : this.model;
+  }
+}
+
+const car = new Car("Test", "SUV");
+
+abstract class Animal {
+  abstract name: string;
+  abstract eat(): void;
+}
+
+class Dog extends Animal {
+  name: string;
+
+  constructor(name: string) {
+    super();
+    this.name = name;
+  }
+
+  eat(): void {
+    console.log(this.name, "is eating");
+  }
+}</code></pre>
+        </div>
+
+        <h3>
+          7.2. Візуалізатор для чайників: перевір доступ до полів
+          <code>Car</code> та <code>Animal</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s7-info" type="button" style="background: #15803d">
+              1. car.getInfo()
+            </button>
+            <button id="ts-s7-priv" type="button" style="background: #d97706">
+              2. car.model (private)
+            </button>
+            <button id="ts-s7-hash" type="button" style="background: #dc2626">
+              3. car.#type (JS)
+            </button>
+            <button id="ts-s7-abs" type="button" style="background: #7c3aed">
+              4. new Animal() vs Dog
+            </button>
+          </div>
+
+          <div
+            id="ts-s7-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити різницю між <code>private</code>,
+            <code>#field</code> та <code>abstract class</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 8: Оператори типів (keyof, Exclude, Pick, !, ?.) та Type Guards -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              8. Оператори <code>keyof</code>, <code>!</code> vs
+              <code>?.</code>, <code>Exclude / Pick</code> та Type Guards
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У TypeScript легко змішати дві різні речі: те, що
+          <strong>працює в браузері</strong> (<code>?.</code>, <code>??</code>,
+          <code>typeof</code>), і те, що
+          <strong>збирає нові типи з наявних</strong> (<code>keyof</code>,
+          <code>Exclude</code>, <code>Pick</code>).
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом?</strong>
+          <ul>
+            <li>
+              <b>1. <code>keyof User</code> — список назв ключів:</b> перетворює
+              поля об'єкта на union рядків на кшталт
+              <code>"id" | "name" | "age"</code>.
+            </li>
+            <li>
+              <b
+                >2. <code>Exclude</code> ріже union, <code>Pick</code> ріже
+                об'єкт:</b
+              >
+              не плутайте список ключів із новим об'єктом
+              <code>{ name: string }</code>.
+            </li>
+            <li>
+              <b>3. Постфікс <code>!</code> нічого не перевіряє:</b> він лише
+              вимикає скаргу TS, а в <code>.js</code> просто зникає.
+            </li>
+            <li>
+              <b
+                >4. Type guard (<code>typeof</code>, <code>in</code>,
+                <code>instanceof</code>):</b
+              >
+              справжня перевірка в рантаймі, після якої TS звужує тип усередині
+              <code>if</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>8.1. Що зникає в <code>.js</code>, а що лишається</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис</th>
+              <th>Що дає</th>
+              <th>Чи є в <code>.js</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>keyof User</code></td>
+              <td>Union ключів: <code>"id" | "name" | "age"</code></td>
+              <td>Ні</td>
+            </tr>
+            <tr>
+              <td><code>Exclude&lt;"a" | "b" | "c", "b"&gt;</code></td>
+              <td><code>"a" | "c"</code></td>
+              <td>Ні</td>
+            </tr>
+            <tr>
+              <td><code>Pick&lt;User, "name"&gt;</code></td>
+              <td>Об'єктний тип <code>{ name: string }</code></td>
+              <td>Ні</td>
+            </tr>
+            <tr>
+              <td><code>val!</code></td>
+              <td>Прибирає <code>null | undefined</code> лише в редакторі</td>
+              <td>Ні (ризик крашу)</td>
+            </tr>
+            <tr>
+              <td><code>user?.address?.street ?? "—"</code></td>
+              <td>Безпечне читання + запасний рядок</td>
+              <td>Так</td>
+            </tr>
+            <tr>
+              <td><code>typeof x === "number"</code></td>
+              <td>Type guard: звужує <code>string | number</code></td>
+              <td>Так</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайдів:</strong>
+          <ul>
+            <li>
+              <b><code>user?.address?.street!</code>:</b> <code>?.</code> і
+              <code>!</code> сперечаються між собою — безпечніше підставити
+              запасне значення через <code>??</code>.
+            </li>
+            <li>
+              <b>Дублікат <code>UserKeysNoMeta</code>:</b> два
+              <code>type</code> з одним ім'ям дають <code>TS2300</code>, та ще й
+              один — ключі, а інший — об'єкт.
+            </li>
+            <li>
+              <b>Точніший вихід <code>strip</code>:</b>
+              <code>x.toFixed(2)</code> повертає <code>string</code>, тому вся
+              функція повертає <code>string</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: keyof, Exclude, Pick, ?? та type guard
+          </div>
+          <pre><code>interface User {
+  id: number;
+  name: string;
+  address?: { street?: string };
+}
+
+const user: User = { id: 1, name: "Marta" };
+const street: string = user?.address?.street ?? "Не вказано";
+
+type UserKeys = keyof User;                  // "id" | "name" | "address"
+type UserKeyNoId = Exclude&lt;UserKeys, "id"&gt;;  // "name" | "address"
+type UserPreview = Pick&lt;User, "name"&gt;;       // { name: string }
+
+function strip(x: string | number): string {
+  if (typeof x === "number") {
+    return x.toFixed(2); // повертає string!
+  }
+  return x.trim();
+}
+
+type Letter = "a" | "b" | "c";
+type AllowedLetter = Exclude&lt;Letter, "b"&gt;; // "a" | "c"
+const letter: AllowedLetter = "a";          // "b" дасть помилку</code></pre>
+        </div>
+
+        <h3>
+          8.2. Візуалізатор для чайників: перевір <code>?.</code> vs
+          <code>!</code>, <code>Exclude</code> та <code>strip()</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s8-bang" type="button" style="background: #dc2626">
+              1. street! vs ??
+            </button>
+            <button id="ts-s8-keyof" type="button" style="background: #2563eb">
+              2. keyof vs Pick
+            </button>
+            <button id="ts-s8-excl" type="button" style="background: #d97706">
+              3. Exclude: "a" vs "b"
+            </button>
+            <button id="ts-s8-guard" type="button" style="background: #15803d">
+              4. strip(12.345) / strip(" hi ")
+            </button>
+          </div>
+
+          <div
+            id="ts-s8-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити різницю між підказками типів і
+            реальним захистом у браузері.
+          </div>
+        </div>
+        <!-- Підрозділ 8.3: Пастка з тесту — as vs is vs typeof vs instanceof -->
+        <h3>
+          8.3. Пастка з тесту: «приведення типів» — це <code>as</code>, але в
+          браузері воно нічого не змінює
+        </h3>
+        <p>
+          У тестах <strong><code>as</code></strong> називають «приведенням
+          типів», хоча насправді це <strong>type assertion</strong>: ви просите
+          редактор повірити вам на слово. Після <code>tsc</code> оператор
+          <code>as</code> зникає — число не стане рядком, як від
+          <code>String(123)</code>.
+        </p>
+
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Оператор</th>
+              <th>Що робить</th>
+              <th>Чи лишається в <code>.js</code></th>
+              <th>Чому не плутати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>as</code> (<code>el as HTMLInputElement</code>)</td>
+              <td>Просить TS вважати вираз іншим типом</td>
+              <td>Ні</td>
+              <td><b>Правильна відповідь:</b> не конвертує дані</td>
+            </tr>
+            <tr>
+              <td><code>is</code> (<code>x is User</code>)</td>
+              <td>Type predicate у сигнатурі функції-перевірки</td>
+              <td>Ні</td>
+              <td>
+                Пояснює TS, що означає <code>true</code>, але не «приводить»
+                значення
+              </td>
+            </tr>
+            <tr>
+              <td><code>typeof</code> (<code>typeof x === "string"</code>)</td>
+              <td>Перевіряє тип примітиву в рантаймі</td>
+              <td>Так</td>
+              <td>Звужує тип через реальну перевірку, а не наказом</td>
+            </tr>
+            <tr>
+              <td>
+                <code>instanceof</code> (<code>err instanceof Error</code>)
+              </td>
+              <td>Перевіряє ланцюжок прототипів класу</td>
+              <td>Так</td>
+              <td>
+                Працює для екземплярів класів, не для <code>interface</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит пастки після тесту:</strong>
+          <ul>
+            <li>
+              <b><code>as</code> ≠ <code>Number("42")</code>:</b>
+              <code>raw as string</code> не перетворює <code>123</code> на
+              <code>"123"</code> — <code>text.toUpperCase()</code> впаде вже в
+              браузері.
+            </li>
+            <li>
+              <b>Зовсім чужі типи TS не пропустить напряму:</b>
+              <code>123 as string</code> дасть <code>TS2352</code>; обхід через
+              <code>as unknown as string</code> — червоний прапорець.
+            </li>
+            <li>
+              <b><code>instanceof</code> не бачить <code>interface</code>:</b>
+              інтерфейси зникають у <code>.js</code>, тож
+              <code>x instanceof User</code> для
+              <code>interface User</code> зламається.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Де as доречний, а де кращі is, typeof та instanceof
+          </div>
+          <pre><code>// 1. as — коли знаєте вужчий тип DOM-елемента (та перевіряєте null):
+const el = document.querySelector("#email");
+if (el instanceof HTMLInputElement) {
+  console.log(el.value); // ще безпечніше за "el as HTMLInputElement"!
+}
+
+// 2. is — власний type guard для об'єкта з API:
+interface User {
+  name: string;
+}
+
+function isUser(val: unknown): val is User {
+  return typeof val === "object" &amp;&amp; val !== null &amp;&amp; "name" in val;
+}
+
+// 3. Пастка as:
+const raw: unknown = 123;
+const fakeText = raw as string; // TS мовчить, але в браузері raw досі 123!</code></pre>
+        </div>
+
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s83-as" type="button" style="background: #15803d">
+              1. as (пастка 123)
+            </button>
+            <button id="ts-s83-is" type="button" style="background: #2563eb">
+              2. is (x is User)
+            </button>
+            <button
+              id="ts-s83-typeof"
+              type="button"
+              style="background: #d97706"
+            >
+              3. typeof
+            </button>
+            <button id="ts-s83-inst" type="button" style="background: #7c3aed">
+              4. instanceof
+            </button>
+          </div>
+
+          <div
+            id="ts-s83-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни оператор із тесту — побачиш, де працює сам JS, а де лише
+            довіра компілятора.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 9: Generics (<T>) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              9. Generics (<code>&lt;T&gt;</code>) — функції, що не гублять тип
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Якщо написати <code>(value: any): any</code>, функція стане всеїдною,
+          але редактор осліпне. <strong>Generic <code>&lt;T&gt;</code></strong>
+          запам'ятовує, який саме тип зайшов, і повертає його ж — хоч для
+          <code>number</code>, хоч для <code>string</code>.
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом у <code>&lt;T&gt;</code>?</strong>
+          <ul>
+            <li>
+              <b>1. <code>T</code> — змінна для типу:</b> назву обираєте самі
+              (<code>T</code>, <code>Item</code>), головне — зв'язок між входом
+              і виходом.
+            </li>
+            <li>
+              <b>2. Виведення типу (inference):</b> у
+              <code>getValue(10)</code> писати
+              <code>getValue&lt;number&gt;(10)</code> не треба — TS сам
+              підставить <code>T</code>.
+            </li>
+            <li>
+              <b>3. <code>Array&lt;number&gt;</code> — теж generic:</b> це той
+              самий тип, що й <code>number[]</code>, просто записаний як шаблон
+              із параметром.
+            </li>
+            <li>
+              <b>4. У <code>.js</code> усе зникає:</b> після
+              <code>tsc</code> кутові дужки <code>&lt;T&gt;</code> стираються
+              повністю.
+            </li>
+          </ul>
+        </div>
+
+        <h3>9.1. Порівняння підходів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Варіант</th>
+              <th>Тип <code>getValue(10)</code></th>
+              <th>Що скаже на <code>.toUpperCase()</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>any</code></td>
+              <td><code>any</code></td>
+              <td>Промовчить, впаде в браузері</td>
+            </tr>
+            <tr>
+              <td><code>unknown</code></td>
+              <td><code>unknown</code></td>
+              <td>Зупинить, але змусить робити <code>typeof</code></td>
+            </tr>
+            <tr>
+              <td><code>&lt;T&gt;(value: T): T</code></td>
+              <td>Число (не <code>any</code>)</td>
+              <td>Зупинить одразу, а <code>toFixed(2)</code> дозволить</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду:</strong>
+          <ul>
+            <li>
+              <b>Синтаксис <code>multArray</code>:</b> правильно
+              <code>function multArray&lt;T&gt;(arr: T[]): T[]</code>.
+            </li>
+            <li>
+              <b><code>[acc, item, item]</code> без <code>...acc</code>:</b>
+              робить матрьошку з масивів замість подвоєння елементів; плюс
+              початковий <code>[]</code> типізуємо через
+              <code>reduce&lt;T[]&gt;</code>.
+            </li>
+            <li>
+              <b>Зайвий рядок <code>const str: Y = "b"</code>:</b> потрапив із
+              теми <code>Exclude</code>, до дженериків стосунку не має.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Еталонний код: Array&lt;T&gt;, multArray&lt;T&gt; та
+            getValue&lt;T&gt;
+          </div>
+          <pre><code>const arrNum: Array&lt;number&gt; =;
+const arrStr: Array&lt;string&gt; = ["a", "b", "c", "d"];
+
+function multArray&lt;T&gt;(arr: T[]): T[] {
+  return arr.reduce&lt;T[]&gt;((acc, item) =&gt; [...acc, item, item], []);
+}
+
+multArray(arrNum); // number[] -&gt; [1, 1, 2, 2, 3, 3, 4, 4]
+multArray(arrStr); // string[] -&gt; ["a", "a", "b", "b", ...]
+
+function getValue&lt;T&gt;(value: T): T {
+  return value;
+}
+
+const stringValue = getValue("Hello");
+const numberValue = getValue(10);
+const booleanValue = getValue(true);</code></pre>
+        </div>
+
+        <h3>
+          9.2. Візуалізатор для чайників: як
+          <code>&lt;T&gt;</code> підставляється сам
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="ts-s9-nums" type="button" style="background: #2563eb">
+              1. multArray([1, 2, 3])
+            </button>
+            <button id="ts-s9-strs" type="button" style="background: #15803d">
+              2. multArray(["a", "b"])
+            </button>
+            <button id="ts-s9-val" type="button" style="background: #7c3aed">
+              3. getValue(10) vs any
+            </button>
+            <button id="ts-s9-nest" type="button" style="background: #dc2626">
+              4. Баг без ...acc
+            </button>
+          </div>
+
+          <div
+            id="ts-s9-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як <code>T</code> підхоплює тип
+            аргументу й тримає його до результату.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 10: Що реально лишається в build/ після npm run build -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              10. До і після <code>npm run build</code>: що зникає, а що їде в
+              <code>build/</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Найкращий спосіб перестати плутати TS і JS — відкрити поруч
+          <code>script.ts</code> і <code>build/script.js</code>. Частину
+          конструкцій компілятор просто стирає, а частину переписує на реальний
+          JavaScript.
+        </p>
+
+        <div class="function-summary">
+          <strong>Що відбувається під капотом під час <code>tsc</code>?</strong>
+          <ul>
+            <li>
+              <b>1. Зникають без сліду:</b> <code>type</code>,
+              <code>interface</code>, <code>&lt;T&gt;</code>,
+              <code>private</code>, <code>readonly</code>,
+              <code>abstract</code>.
+            </li>
+            <li>
+              <b>2. Лишаються в <code>script.js</code>:</b>
+              <code>enum</code> (стає об'єктом через IIFE), тіло
+              <code>class</code> і <code>abstract class</code>, уся ваша логіка.
+            </li>
+            <li>
+              <b>3. Помилка TS ≠ зупинка збірки:</b> без
+              <code>"noEmitOnError": true</code> файл
+              <code>script.js</code> оновиться навіть із червоним рядком у
+              Problems.
+            </li>
+            <li>
+              <b>4. TS не лагодить логіку:</b> якщо всередині
+              <code>admin</code> написати <code>user.age</code>, у
+              <code>build/script.js</code> поїде саме <code>user.age</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>10.1. Чотири файли в папці <code>build/</code></h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Файл</th>
+              <th>Навіщо потрібен</th>
+              <th>Чи виконує браузер</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>script.js</code></td>
+              <td>Готовий JavaScript без анотацій типів</td>
+              <td>Так</td>
+            </tr>
+            <tr>
+              <td><code>script.js.map</code></td>
+              <td>
+                Прив'язує рядки <code>.js</code> назад до <code>.ts</code> у
+                DevTools
+              </td>
+              <td>Ні (тільки дебагер)</td>
+            </tr>
+            <tr>
+              <td><code>script.d.ts</code></td>
+              <td>
+                Оголошення типів для інших проєктів (<code
+                  >declaration: true</code
+                >)
+              </td>
+              <td>Ні (тільки TS)</td>
+            </tr>
+            <tr>
+              <td><code>script.d.ts.map</code></td>
+              <td>
+                Веде <em>Go to Definition</em> із <code>.d.ts</code> у вихідний
+                <code>.ts</code>
+              </td>
+              <td>Ні (тільки IDE)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Аудит скріншоту <code>script.ts</code> →
+            <code>build/script.js</code>:</strong
+          >
+          <ul>
+            <li>
+              <b><code>Found 1 error</code>, але build пройшов:</b> винен
+              <code>const str: Y = "b"</code>, а
+              <code>script.js</code> з'явився, бо
+              <code>noEmitOnError</code> вимкнений.
+            </li>
+            <li>
+              <b><code>enum EDirection</code> роздувся:</b> у
+              <code>.js</code> з'явився
+              <code>var EDirection; (function (EDirection) { ... })</code>.
+            </li>
+            <li>
+              <b><code>private readonly model</code> → <code>model;</code>:</b>
+              у браузері жодного замка не лишилося.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Порівняння: script.ts проти того, що вийшло в build/script.js
+          </div>
+          <pre><code>// --- script.ts ---
+type Y = Exclude&lt;"a" | "b" | "c", "b"&gt;;
+const str: Y = "c";
+
+function getValue&lt;T&gt;(value: T): T {
+  return value;
+}
+
+enum EDirection {
+  up = "UP",
+}
+
+// --- build/script.js ---
+const str = "c";
+
+function getValue(value) {
+  return value;
+}
+
+var EDirection;
+(function (EDirection) {
+  EDirection["up"] = "UP";
+})(EDirection || (EDirection = {}));</code></pre>
+        </div>
+
+        <h3>
+          10.2. Візуалізатор для чайників: натисни конструкцію — подивись долю в
+          <code>build/</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="ts-s10-erased"
+              type="button"
+              style="background: #15803d"
+            >
+              1. type / interface / &lt;T&gt;
+            </button>
+            <button id="ts-s10-enum" type="button" style="background: #d97706">
+              2. enum EDirection
+            </button>
+            <button id="ts-s10-class" type="button" style="background: #2563eb">
+              3. private + abstract
+            </button>
+            <button id="ts-s10-err" type="button" style="background: #dc2626">
+              4. Чому build пройшов із помилкою
+            </button>
+          </div>
+
+          <div
+            id="ts-s10-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, що <code>tsc</code> стирає, а що
+            лишає в <code>build/script.js</code>.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
+
+    <script>
+      // =========================================================================
+      // Секція 1: Візуалізатор роботи TypeScript (JS баг vs TS перевірка vs Компіляція)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s1-out");
+        if (!out) return;
+
+        document
+          .getElementById("ts-s1-bug-btn")
+          ?.addEventListener("click", () => {
+            out.style.borderColor = "#dc2626";
+            out.style.backgroundColor = "#fee2e2";
+            out.innerHTML =
+              `<strong>❌ Проблема у звичайному JavaScript (<code>script.js</code>):</strong>` +
+              `<pre style="margin:8px 0;background:#1e1b1c;color:#f5ecef;padding:10px;border-radius:6px;">const user = { firstName: "Angela", role: "Professor" };\nconsole.log(user.<mark style="background:#fde047;color:#1e293b;padding:0 4px;border-radius:3px;">name</mark>); // Редактор мовчить!</pre>` +
+              `💥 У браузері виведе <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">undefined</mark> (або впаде з <code>TypeError</code>, якщо викликати <code>user.name.toUpperCase()</code>)!`;
+          });
+
+        document
+          .getElementById("ts-s1-check-btn")
+          ?.addEventListener("click", () => {
+            out.style.borderColor = "#2563eb";
+            out.style.backgroundColor = "#eff6ff";
+            out.innerHTML =
+              `<strong>🛡️ Реакція TypeScript у VS Code ще ДО запуску коду:</strong>` +
+              `<pre style="margin:8px 0;background:#1e1b1c;color:#f5ecef;padding:10px;border-radius:6px;">const user = { firstName: "Angela", role: "Professor" };\nconsole.log(user.<mark style="background:#ef4444;color:#fff;padding:0 4px;border-radius:3px;">name</mark>); // 🛑 Червоне підкреслення!</pre>` +
+              `🚨 <b>Помилка компілятора TS2339:</b> <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">Property 'name' does not exist on type '{ firstName: string; role: string; }'</mark>.`;
+          });
+
+        document
+          .getElementById("ts-s1-compile-btn")
+          ?.addEventListener("click", () => {
+            out.style.borderColor = "#16a34a";
+            out.style.backgroundColor = "#dcfce7";
+            out.innerHTML =
+              `<strong>⚙️ Магія компіляції <code>tsc</code> (типи просто стираються для браузера):</strong>` +
+              `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">` +
+              `<div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #cbd5e1;"><b>📄 Вхід (script.ts):</b><pre style="margin:4px 0 0 0;font-size:0.85em;">function greet(name<mark style="background:#fde047;padding:0 3px;">: string</mark>) {\n  return "Hi, " + name;\n}</pre></div>` +
+              `<div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #16a34a;"><b>🌐 Вихід для браузера (script.js):</b><pre style="margin:4px 0 0 0;font-size:0.85em;">function greet(name) {\n  return "Hi, " + name;\n}</pre></div>` +
+              `</div>`;
+          });
+      })();
+      // =========================================================================
+      // Секція 2: Інтерактивний інспектор базових типів, Tuple та unknown
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s2-out");
+        if (!out) return;
+
+        document
+          .getElementById("ts-s2-tuple-ok")
+          ?.addEventListener("click", () => {
+            out.style.borderColor = "#16a34a";
+            out.style.backgroundColor = "#dcfce7";
+            out.innerHTML =
+              `✅ <b>Контракт кортежу <code>const card: [string, number] = ["John", 26]</code> дотримано!</b><br>` +
+              `• Елемент <code>card[0]</code> має тип <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">string</mark> ("John") — доступні методи рядків (<code>toUpperCase()</code>).<br>` +
+              `• Елемент <code>card[1]</code> має тип <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">number</mark> (26) — доступні математичні операції.`;
+          });
+
+        document
+          .getElementById("ts-s2-tuple-err")
+          ?.addEventListener("click", () => {
+            out.style.borderColor = "#dc2626";
+            out.style.backgroundColor = "#fee2e2";
+            out.innerHTML =
+              `❌ <b>Помилка TS2322 при спробі записати <code>const card: [string, number] = [26, "John"]</code>:</b><br>` +
+              `• На 1-му місці очікувався <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">string</mark>, а передано <code>number</code> (26)!<br>` +
+              `• На 2-му місці очікувався <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">number</mark>, а передано <code>string</code> ("John")!`;
+          });
+
+        document
+          .getElementById("ts-s2-unknown-btn")
+          ?.addEventListener("click", () => {
+            const sample = "Hello";
+            out.style.borderColor = "#7c3aed";
+            out.style.backgroundColor = "#f5f3ff";
+            out.innerHTML =
+              `🛡️ <b>Порівняння <code>any</code> проти <code>unknown</code> для <code>value = "Hello"</code>:</b><br>` +
+              `• Без перевірки <code>value.toUpperCase()</code> на типі <code>unknown</code> — <span style="color:#dc2626;font-weight:bold;">заборонено компілятором!</span><br>` +
+              `• Після <code>if (typeof value === "string")</code> — дозволено! Результат: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${sample.toUpperCase()}"</mark>.`;
+          });
+      })();
+      // =========================================================================
+      // Секція 3: Візуалізатор типізації функцій та void
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s3-out");
+        if (!out) return;
+
+        function showFnCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("ts-s3-ok")?.addEventListener("click", () => {
+          const sum = 2 + 3;
+          showFnCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b><code>getSum(2, 3)</code> пройшов перевірку!</b><br>` +
+              `• Обидва аргументи — <code>number</code>.<br>` +
+              `• Результат: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${sum}</mark> (тип <code>number</code>, можна сміливо робити <code>total.toFixed(2)</code>).`,
+          );
+        });
+
+        document.getElementById("ts-s3-str")?.addEventListener("click", () => {
+          showFnCard(
+            "#dc2626",
+            "#fee2e2",
+            `❌ <b>Помилка TS2345 у <code>getSum("2", 3)</code>:</b><br>` +
+              `• Аргумент типу <code>string</code> не підходить до параметра <code>a: number</code>.<br>` +
+              `• У JS вийшло б <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"23"</mark>, а TS зупинив баг ще в редакторі!`,
+          );
+        });
+
+        document.getElementById("ts-s3-miss")?.addEventListener("click", () => {
+          showFnCard(
+            "#d97706",
+            "#fef9c3",
+            `❌ <b>Помилка TS2554 у <code>getSum(2)</code>:</b><br>` +
+              `• Очікувалося <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">2 аргументи, а отримано 1</mark>.<br>` +
+              `• У JS було б <code>2 + undefined = NaN</code>. Якщо <code>b</code> не обов'язковий — пишіть <code>b = 0</code>.`,
+          );
+        });
+
+        document.getElementById("ts-s3-void")?.addEventListener("click", () => {
+          showFnCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `ℹ️ <b><code>logSum(2, 3): void</code> друкує <code>5</code>, але не віддає значення далі:</b><br>` +
+              `• <code>const x = logSum(2, 3)</code> дасть тип <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">void</mark>.<br>` +
+              `• Спроба <code>x + 1</code> одразу підкреслиться помилкою — для математики потрібен <code>return a + b</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 4: Візуалізатор type alias та union (number | string)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s4-out");
+        if (!out) return;
+
+        function showUnionCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("ts-s4-num")?.addEventListener("click", () => {
+          const id = 22;
+          showUnionCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b><code>let id: ID = 22</code> — підходить!</b><br>` +
+              `• Збіглася гілка <code>number</code>.<br>` +
+              `• Після звуження <code>formatId(id)</code> поверне <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"#${id.toFixed(0)}"</mark>.`,
+          );
+        });
+
+        document.getElementById("ts-s4-str")?.addEventListener("click", () => {
+          const id = "ab-22";
+          showUnionCard(
+            "#2563eb",
+            "#eff6ff",
+            `✅ <b><code>id = "ab-22"</code> — теж підходить!</b><br>` +
+              `• Збіглася гілка <code>string</code> (тому <code>let id: ID</code> може міняти <code>"22"</code> на <code>22</code>).<br>` +
+              `• У гілці <code>typeof id === "string"</code> отримаємо <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${id.toUpperCase()}"</mark>.`,
+          );
+        });
+
+        document.getElementById("ts-s4-bool")?.addEventListener("click", () => {
+          showUnionCard(
+            "#dc2626",
+            "#fee2e2",
+            `❌ <b>Помилка TS2322 для <code>id = true</code>:</b><br>` +
+              `• Тип <code>boolean</code> не входить у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">number | string</mark>.<br>` +
+              `• Якщо <code>boolean</code> справді потрібен — додайте його явно в <code>type ID</code>, а не ховайте за <code>any</code>.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s4-narrow")
+          ?.addEventListener("click", () => {
+            showUnionCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🛡️ <b>Помилка TS2339 при прямому <code>id.toUpperCase()</code>:</b><br>` +
+                `• TS пам'ятає, що всередині може бути <code>number</code>, а в чисел немає <code>toUpperCase()</code>.<br>` +
+                `• Додайте <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">if (typeof id === "string")</mark> — і підказки методів рядка одразу з'являться.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 5: Візуалізатор interface, extends, index signature та enum
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s5-out");
+        if (!out) return;
+
+        function showContractCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        const admin = {
+          id: 2,
+          name: "Admin",
+          age: 30,
+          getAge() {
+            return this.age;
+          },
+          languages: { ua: "ua", en: "en" },
+          isAdmin: true,
+        };
+
+        document
+          .getElementById("ts-s5-readonly")
+          ?.addEventListener("click", () => {
+            showContractCard(
+              "#dc2626",
+              "#fee2e2",
+              `❌ <b>Помилка TS2540 на <code>admin.id = 99</code>:</b><br>` +
+                `• Поле <code>id</code> успадковане від <code>User</code> разом із <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">readonly</mark>.<br>` +
+                `• Захист працює в редакторі; якщо потрібна заборона і в браузері — додайте <code>Object.freeze()</code>.`,
+            );
+          });
+
+        document.getElementById("ts-s5-this")?.addEventListener("click", () => {
+          showContractCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b><code>admin.getAge()</code> через <code>this.age</code>:</b><br>` +
+              `• Повертає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${admin.getAge()}</mark>, а не чужі <code>18</code> із <code>user.age</code>.<br>` +
+              `• Бо <code>age?: number</code>, тип результату — <code>number | undefined</code>.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s5-index")
+          ?.addEventListener("click", () => {
+            const langs = Object.entries(admin.languages)
+              .map(([k, v]) => `${k}: "${v}"`)
+              .join(", ");
+            showContractCard(
+              "#2563eb",
+              "#eff6ff",
+              `🔑 <b>Індексна сигнатура <code>[key: string]: string</code>:</b><br>` +
+                `• Зараз усередині: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">{ ${langs} }</mark>.<br>` +
+                `• Можна додати <code>pl: "pl"</code>, але <code>count: 2</code> зламає правило — значення мусить бути <code>string</code>.`,
+            );
+          });
+
+        document.getElementById("ts-s5-enum")?.addEventListener("click", () => {
+          const Direction = {
+            Up: "UP",
+            Down: "DOWN",
+            Left: "LEFT",
+            Right: "RIGHT",
+          };
+          showContractCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `⚙️ <b><code>enum Direction</code> не зникає після <code>tsc</code>:</b><br>` +
+              `• <code>Direction.Up</code> у рантаймі дає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${Direction.Up}"</mark>.<br>` +
+              `• <code>interface</code> зник без сліду, а для <code>enum</code> компілятор згенерував об'єкт.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 6: Візуалізатор перевантаження функцій (Function Overloads)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s6-out");
+        if (!out) return;
+
+        function showOverloadCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        function helloWorld(s) {
+          if (s === undefined) {
+            return Math.random();
+          }
+          return s;
+        }
+
+        document.getElementById("ts-s6-none")?.addEventListener("click", () => {
+          const val = helloWorld();
+          showOverloadCard(
+            "#2563eb",
+            "#eff6ff",
+            `✅ <b>Спрацювало 1-ше перевантаження <code>helloWorld(): number</code></b><br>` +
+              `• Значення: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${val.toFixed(4)}</mark><br>` +
+              `• TS знає, що це <code>number</code> — можна одразу викликати <code>toFixed(2)</code> без <code>typeof</code>.`,
+          );
+        });
+
+        document.getElementById("ts-s6-str")?.addEventListener("click", () => {
+          const val = helloWorld("test");
+          showOverloadCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b>Спрацювало 2-ге перевантаження <code>helloWorld(s: string): string</code></b><br>` +
+              `• Значення: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${val}"</mark><br>` +
+              `• TS знає, що це <code>string</code> — <code>toUpperCase()</code> доступний одразу.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s6-empty")
+          ?.addEventListener("click", () => {
+            const val = helloWorld("");
+            showOverloadCard(
+              "#d97706",
+              "#fef9c3",
+              `⚠️ <b>Підступний кейс <code>helloWorld("")</code>:</b><br>` +
+                `• Із <code>if (!s)</code> повернулося б число, хоча TS пообіцяв <code>string</code>.<br>` +
+                `• Із <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">s === undefined</mark> чесно повертається <code>"${val}"</code> (рядок).`,
+            );
+          });
+
+        document
+          .getElementById("ts-s6-undef")
+          ?.addEventListener("click", () => {
+            showOverloadCard(
+              "#dc2626",
+              "#fee2e2",
+              `❌ <b>Помилка TS2769 на <code>helloWorld(undefined)</code>:</b><br>` +
+                `• Хоча в реалізації є <code>s?: string</code>, <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">реалізація не входить у список викликів</mark>.<br>` +
+                `• Ззовні доступні лише <code>()</code> та <code>(s: string)</code>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 7: Візуалізатор класів, private vs #field та abstract class
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s7-out");
+        if (!out) return;
+
+        function showClassCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        class CarDemo {
+          #type;
+          constructor(model, type) {
+            this.model = model;
+            this.#type = type;
+          }
+          getInfo() {
+            return this.#type ? `${this.model} (${this.#type})` : this.model;
+          }
+        }
+
+        const car = new CarDemo("Test", "SUV");
+
+        document.getElementById("ts-s7-info")?.addEventListener("click", () => {
+          showClassCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b>Публічний метод <code>car.getInfo()</code>:</b><br>` +
+              `• Повертає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${car.getInfo()}"</mark>.<br>` +
+              `• Усередині класу можна читати і <code>this.model</code>, і <code>this.#type</code>.`,
+          );
+        });
+
+        document.getElementById("ts-s7-priv")?.addEventListener("click", () => {
+          showClassCard(
+            "#d97706",
+            "#fef9c3",
+            `⚠️ <b>Помилка TS2341 на <code>car.model</code>:</b><br>` +
+              `• У редакторі доступ закритий, але після <code>tsc</code> це звичайна властивість: у рантаймі там <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${car.model}"</mark>.<br>` +
+              `• <code>private</code> — домовленість на етапі збірки, не замок у браузері.`,
+          );
+        });
+
+        document.getElementById("ts-s7-hash")?.addEventListener("click", () => {
+          showClassCard(
+            "#dc2626",
+            "#fee2e2",
+            `🔒 <b><code>car.#type</code> не пускає навіть сам JavaScript:</b><br>` +
+              `• Це <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">SyntaxError</mark> поза тілом <code>class Car</code> — і в TS, і в браузері.<br>` +
+              `• Не дублюйте <code>private</code> і <code>#</code> для одного поля: оберіть щось одне.`,
+          );
+        });
+
+        document.getElementById("ts-s7-abs")?.addEventListener("click", () => {
+          const dogName = "Rex";
+          showClassCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🦴 <b><code>new Animal()</code> — помилка TS2511, а <code>new Dog("${dogName}")</code> працює:</b><br>` +
+              `• Нащадок викликав <code>super()</code> і реалізував <code>eat()</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${dogName} is eating"</mark>.<br>` +
+              `• Якщо забути <code>eat()</code> у <code>Dog</code>, TS одразу зупинить збірку.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 8: Візуалізатор keyof, ! vs ??, Exclude/Pick та type guard
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s8-out");
+        if (!out) return;
+
+        function showOpCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        function strip(x) {
+          if (typeof x === "number") {
+            return x.toFixed(2);
+          }
+          return x.trim();
+        }
+
+        document.getElementById("ts-s8-bang")?.addEventListener("click", () => {
+          const user = { id: 1, name: "Marta" };
+          const safeStreet = user?.address?.street ?? "Не вказано";
+          showOpCard(
+            "#dc2626",
+            "#fee2e2",
+            `⚠️ <b><code>!</code> не створює значення — у рантаймі лишиться <code>undefined</code>:</b><br>` +
+              `• <code>street.toUpperCase()</code> впаде з <code>TypeError</code>.<br>` +
+              `• Із <code>??</code> отримаємо <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${safeStreet}"</mark> — чесний <code>string</code>.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s8-keyof")
+          ?.addEventListener("click", () => {
+            showOpCard(
+              "#2563eb",
+              "#eff6ff",
+              `🔑 <b>Не змішуйте список ключів і форму об'єкта:</b><br>` +
+                `• <code>Exclude&lt;keyof User, "id"&gt;</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"name" | "address"</mark> (тільки назви полів).<br>` +
+                `• <code>Pick&lt;User, "name"&gt;</code> → <code>{ name: string }</code> (новий об'єктний тип).`,
+            );
+          });
+
+        document.getElementById("ts-s8-excl")?.addEventListener("click", () => {
+          showOpCard(
+            "#d97706",
+            "#fef9c3",
+            `✂️ <b><code>type Y = Exclude&lt;"a" | "b" | "c", "b"&gt;</code>:</b><br>` +
+              `• <code>"a"</code> і <code>"c"</code> — <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">проходять</mark>.<br>` +
+              `• <code>"b"</code> — <code>TS2322</code>: викреслили з union ще до збірки.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s8-guard")
+          ?.addEventListener("click", () => {
+            const fromNum = strip(12.345);
+            const fromStr = strip("  hi  ");
+            showOpCard(
+              "#16a34a",
+              "#dcfce7",
+              `🛡️ <b>Type guard <code>typeof x === "number"</code> розводить гілки:</b><br>` +
+                `• <code>strip(12.345)</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${fromNum}"</mark> (<code>toFixed(2)</code> дає рядок!).<br>` +
+                `• <code>strip("  hi  ")</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${fromStr}"</mark> (<code>trim()</code> без скарг TS).`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 9: Візуалізатор Generics (<T>)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s9-out");
+        if (!out) return;
+
+        function showGenericCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        function multArray(arr) {
+          return arr.reduce((acc, item) => [...acc, item, item], []);
+        }
+
+        document.getElementById("ts-s9-nums")?.addEventListener("click", () => {
+          const res = multArray([1, 2, 3]);
+          showGenericCard(
+            "#2563eb",
+            "#eff6ff",
+            `🔢 <b>TS сам підставив <code>T = number</code>:</b><br>` +
+              `• Вихідний тип: <code>number[]</code>, значення: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${JSON.stringify(res)}</mark>.<br>` +
+              `• <code>res[0].toFixed(2)</code> працює, а <code>res.push("x")</code> зупинить компілятор.`,
+          );
+        });
+
+        document.getElementById("ts-s9-strs")?.addEventListener("click", () => {
+          const res = multArray(["a", "b"]);
+          showGenericCard(
+            "#16a34a",
+            "#dcfce7",
+            `🔤 <b>Та сама функція, але тепер <code>T = string</code>:</b><br>` +
+              `• Вихідний тип: <code>string[]</code>, значення: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${JSON.stringify(res)}</mark>.<br>` +
+              `• Не треба писати окремі <code>multNumbers</code> і <code>multStrings</code>.`,
+          );
+        });
+
+        document.getElementById("ts-s9-val")?.addEventListener("click", () => {
+          showGenericCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🛡️ <b>Чому <code>getValue(10)</code> краще за <code>any</code>:</b><br>` +
+              `• Із <code>any</code> редактор забув би, що повернулося число.<br>` +
+              `• Із <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;T&gt;(value: T): T</mark> число лишається числом — одруківка <code>toUpperCase()</code> спіймається одразу.`,
+          );
+        });
+
+        document.getElementById("ts-s9-nest")?.addEventListener("click", () => {
+          const broken = [1, 2].reduce((acc, item) => [acc, item, item], []);
+          showGenericCard(
+            "#dc2626",
+            "#fee2e2",
+            `⚠️ <b>Без <code>...acc</code> виходить вкладений масив замість плоского:</b><br>` +
+              `• <code>[acc, item, item]</code> дає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${JSON.stringify(broken)}</mark>.<br>` +
+              `• Розгортайте акумулятор через <code>[...acc, item, item]</code> і вказуйте <code>reduce&lt;T[]&gt;</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 10: Візуалізатор build/ (script.ts -> script.js + .d.ts + .map)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s10-out");
+        if (!out) return;
+
+        function showBuildCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s10-erased")
+          ?.addEventListener("click", () => {
+            showBuildCard(
+              "#16a34a",
+              "#dcfce7",
+              `🧹 <b>Стерто повністю — <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">0 байтів у script.js</mark>:</b><br>` +
+                `• <code>type Y = ...</code> зник, лишилось <code>const str = "c";</code>.<br>` +
+                `• <code>getValue&lt;T&gt;(value: T): T</code> стало <code>function getValue(value)</code>.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s10-enum")
+          ?.addEventListener("click", () => {
+            showBuildCard(
+              "#d97706",
+              "#fef9c3",
+              `📦 <b><code>enum</code> не стирається — генерує <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">реальний об'єкт у .js</mark>:</b><br>` +
+                `• Тому в <code>build/script.js</code> з'явилась обгортка <code>(function (EDirection) { ... })</code>.<br>` +
+                `• Якщо потрібен нульовий слід у бандлі — беріть union рядків.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s10-class")
+          ?.addEventListener("click", () => {
+            showBuildCard(
+              "#2563eb",
+              "#eff6ff",
+              `🏗️ <b>Класи лишаються, а <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">private / readonly / abstract зникають</mark>:</b><br>` +
+                `• <code>private readonly model</code> перетворився на звичайне поле <code>model;</code>.<br>` +
+                `• <code>abstract class Animal</code> став звичайним <code>class Animal {}</code>.`,
+            );
+          });
+
+        document.getElementById("ts-s10-err")?.addEventListener("click", () => {
+          showBuildCard(
+            "#dc2626",
+            "#fee2e2",
+            `⚠️ <b><code>tsc</code> лається, але все одно пише <code>script.js</code>:</b><br>` +
+              `• За замовчуванням перевірка типів не блокує генерацію файлів.<br>` +
+              `• Хочете зупиняти збірку на помилках — увімкніть <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"noEmitOnError": true</mark> у <code>tsconfig.json</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Підрозділ 4.3: Розбір тесту (union vs any vs mixed vs never)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s43-out");
+        if (!out) return;
+
+        function showQuizCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s43-union")
+          ?.addEventListener("click", () => {
+            showQuizCard(
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>Вірно: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">union</mark> (у коді — риска <code>|</code>).</b><br>` +
+                `• <code>number | string</code> пускає тільки ці два типи, а не все підряд.`,
+            );
+          });
+
+        document.getElementById("ts-s43-any")?.addEventListener("click", () => {
+          showQuizCard(
+            "#d97706",
+            "#fef9c3",
+            `⚠️ <b><code>any</code> — це не «кілька типів», а <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">вимкнений охоронець</mark>.</b><br>` +
+              `• Пропустить і <code>true</code>, і <code>undefined</code> — помилка вилізе вже в браузері.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s43-mixed")
+          ?.addEventListener("click", () => {
+            showQuizCard(
+              "#64748b",
+              "#f1f5f9",
+              `🚫 <b><code>mixed</code> у TS <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">не існує</mark> (<code>TS2304</code>).</b><br>` +
+                `• Пастка для тих, хто бачив Flow або PHP; безпечний «будь-що» в TS — це <code>unknown</code>.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s43-never")
+          ?.addEventListener("click", () => {
+            showQuizCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🧱 <b><code>never</code> — навпаки, <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">0 варіантів</mark>.</b><br>` +
+                `• Зручно ловити забуті гілки: коли <code>x</code> доходить до <code>const check: never = x</code>, усі дозволені типи вже розібрані.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 5.3: Розбір тесту (? vs ! vs ~ vs #)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s53-out");
+        if (!out) return;
+
+        function showOptCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("ts-s53-q")?.addEventListener("click", () => {
+          showOptCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b>Вірно: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">?</mark> (<code>age?: number</code>).</b><br>` +
+              `• Дозволяє не писати ключ <code>age</code> взагалі — на відміну від <code>age: number | undefined</code>.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s53-bang")
+          ?.addEventListener("click", () => {
+            showOptCard(
+              "#d97706",
+              "#fef9c3",
+              `⚠️ <b><code>!</code> — це <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">non-null assertion</mark>, не опціональність.</b><br>` +
+                `• Затикає редактор на виразі, але нічого не перевіряє в браузері.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s53-tilde")
+          ?.addEventListener("click", () => {
+            const res = ~5;
+            showOptCard(
+              "#64748b",
+              "#f1f5f9",
+              `🚫 <b><code>~</code> — побітове НЕ в JS: <code>~5 ===</code> <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${res}</mark>.</b><br>` +
+                `• Працює з бітами чисел, до властивостей об'єкта стосунку не має.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s53-hash")
+          ?.addEventListener("click", () => {
+            showOptCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🔒 <b><code>#</code> — <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">приватне поле класу</mark> в JS.</b><br>` +
+                `• Закриває доступ ззовні класу, а не робить ключ необов'язковим.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 3.3: Розбір тесту (void vs undefined vs null vs never)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s33-out");
+        if (!out) return;
+
+        function showReturnCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s33-void")
+          ?.addEventListener("click", () => {
+            const buf = [];
+            [1, 2].forEach((x) => buf.push(x));
+            showReturnCard(
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>Вірно: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">void</mark>.</b><br>` +
+                `• Функція завершується без <code>return</code>, а в колбеках на кшталт <code>forEach</code> (<code>buf = [${buf.join(", ")}]</code>) результат просто ігнорується.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s33-undef")
+          ?.addEventListener("click", () => {
+            showReturnCard(
+              "#d97706",
+              "#fef9c3",
+              `⚠️ <b><code>: undefined</code> вимагає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">явного return</mark>.</b><br>` +
+                `• Навіть якщо в JS без <code>return</code> і так вийде <code>undefined</code>, TS підкреслить тіло без <code>return</code> (<code>TS2355</code>).`,
+            );
+          });
+
+        document
+          .getElementById("ts-s33-null")
+          ?.addEventListener("click", () => {
+            showReturnCard(
+              "#64748b",
+              "#f1f5f9",
+              `🚫 <b><code>: null</code> — це <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">навмисне значення</mark>, не «нічого».</b><br>` +
+                `• Підходить, коли ви свідомо повертаєте <code>null</code> (наприклад, запис не знайдено), а не для побічної дії.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s33-never")
+          ?.addEventListener("click", () => {
+            showReturnCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🧱 <b><code>: never</code> — функція <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">не доходить до кінця</mark>.</b><br>` +
+                `• Якщо функція з <code>: never</code> може нормально завершитися, TS одразу видасть <code>TS2534</code>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 5.4: Розбір тесту («додаткові властивості»: LMS vs реальний TS)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s54-out");
+        if (!out) return;
+
+        function showExtraCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s54-real")
+          ?.addEventListener("click", () => {
+            const full = { name: "Alex", age: 25, email: "alex@gmail.com" };
+            showExtraCard(
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>У реальному TS пишіть <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">[key: string]: ...</mark> або <code>&amp; Record&lt;string, unknown&gt;</code>.</b><br>` +
+                `• <code>full.name</code> = <code>"${full.name}"</code>, а зайвий <code>email</code> = <code>"${full.email}"</code> легально проходить.`,
+            );
+          });
+
+        document.getElementById("ts-s54-lms")?.addEventListener("click", () => {
+          showExtraCard(
+            "#2563eb",
+            "#eff6ff",
+            `📝 <b>Для балу в тесті відмічайте <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">unknown</mark>.</b><br>` +
+              `• Це дивний ключ самої платформи: <code>unknown</code> означає «будь-що невідоме», а не «об'єкт із додатковими полями».`,
+          );
+        });
+
+        document
+          .getElementById("ts-s54-exact")
+          ?.addEventListener("click", () => {
+            const raw = { name: "Alex", age: 25, email: "alex@gmail.com" };
+            const user = raw;
+            showExtraCard(
+              "#d97706",
+              "#fef9c3",
+              `⚠️ <b><code>exact</code> у TS немає — і <code>const user: User = raw</code> <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">пропускає email</mark>.</b><br>` +
+                `• У рантаймі <code>user.email</code> дорівнює <code>"${user.email}"</code>; TS сварився лише на свіжий літерал, а не робив тип «закритим».`,
+            );
+          });
+
+        document
+          .getElementById("ts-s54-part")
+          ?.addEventListener("click", () => {
+            showExtraCard(
+              "#64748b",
+              "#f1f5f9",
+              `🧩 <b>Не плутайте: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Record</mark> — словник, <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Partial</mark> — знак <code>?</code> на наявних полях.</b><br>` +
+                `• Жоден із них сам по собі не означає «ось фіксована схема + ще довільні ключі».`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 8.3: Розбір тесту (as vs is vs typeof vs instanceof)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s83-out");
+        if (!out) return;
+
+        function showCastCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("ts-s83-as")?.addEventListener("click", () => {
+          const raw = 123;
+          showCastCard(
+            "#16a34a",
+            "#dcfce7",
+            `✅ <b>Вірно для тесту: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">as</mark> (type assertion).</b><br>` +
+              `• Але в браузері <code>raw as string</code> нічого не міняє: <code>typeof raw</code> досі <code>"${typeof raw}"</code> — <code>toUpperCase()</code> впаде.`,
+          );
+        });
+
+        document.getElementById("ts-s83-is")?.addEventListener("click", () => {
+          const isUser = (val) =>
+            typeof val === "object" && val !== null && "name" in val;
+          const ok = isUser({ name: "Marta" });
+          showCastCard(
+            "#2563eb",
+            "#eff6ff",
+            `🪪 <b><code>val is User</code> — <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">підпис для type guard</mark>, не приведення.</b><br>` +
+              `• Перевірку пишете самі: <code>isUser({ name: "Marta" })</code> → <code>${ok}</code>; збрешете в <code>return true</code> — TS повірить.`,
+          );
+        });
+
+        document
+          .getElementById("ts-s83-typeof")
+          ?.addEventListener("click", () => {
+            const val = "hello";
+            showCastCard(
+              "#d97706",
+              "#fef9c3",
+              `🔎 <b><code>typeof</code> працює в браузері: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${typeof val}"</mark>.</b><br>` +
+                `• Це реальна перевірка примітиву, а не наказ «стань іншим типом» (для <code>null</code> дасть підступне <code>"object"</code>).`,
+            );
+          });
+
+        document
+          .getElementById("ts-s83-inst")
+          ?.addEventListener("click", () => {
+            const err = new Error("Oops");
+            showCastCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🧬 <b><code>err instanceof Error</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${err instanceof Error}</mark>.</b><br>` +
+                `• Перевіряє клас / прототип у рантаймі — тому працює для <code>Error</code> чи <code>HTMLInputElement</code>, але не для <code>interface</code>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 4.4: Розбір тесту (тип | null та ?? проти ||)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s44-out");
+        if (!out) return;
+
+        function showNullCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s44-null")
+          ?.addEventListener("click", () => {
+            const selectedUser = null;
+            const label = selectedUser?.toUpperCase() ?? "Гість";
+            showNullCard(
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b><code>string | null</code> + <code>?.</code> + <code>??</code>:</b><br>` +
+                `• Для <code>null</code> отримаємо <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${label}"</mark> — чесний <code>string</code> без крашу.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s44-direct")
+          ?.addEventListener("click", () => {
+            showNullCard(
+              "#dc2626",
+              "#fee2e2",
+              `🛑 <b>Помилка <code>TS18047</code>: <code>selectedUser</code> може бути <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">null</mark>.</b><br>` +
+                `• Працює зі <code>strictNullChecks: true</code>; без нього TS промовчить і впаде вже в браузері.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s44-empty")
+          ?.addEventListener("click", () => {
+            const empty = "";
+            const withNullish = empty ?? "Гість";
+            const withOr = empty || "Гість";
+            showNullCard(
+              "#d97706",
+              "#fef9c3",
+              `⚖️ <b>Для <code>""</code> різниця відчутна:</b><br>` +
+                `• <code>"" ?? "Гість"</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"${withNullish}"</mark> (не чіпає порожній рядок).<br>` +
+                `• <code>"" || "Гість"</code> → <code>"${withOr}"</code> (підміняє будь-яке falsy-значення).`,
+            );
+          });
+
+        document
+          .getElementById("ts-s44-undef")
+          ?.addEventListener("click", () => {
+            showNullCard(
+              "#64748b",
+              "#f1f5f9",
+              `🚫 <b><code>null</code> не лізе в <code>string | undefined</code> (<code>TS2322</code>).</b><br>` +
+                `• У TS <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">null ≠ undefined</mark>: потрібен саме <code>| null</code>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 5.5: Розбір тесту (тип | undefined vs тип & undefined)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("ts-s55-out");
+        if (!out) return;
+
+        function showIntersectCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("ts-s55-or-undef")
+          ?.addEventListener("click", () => {
+            const user = { nickname: undefined };
+            showIntersectCard(
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>Вірно: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">тип | undefined</mark>.</b><br>` +
+                `• <code>"nickname" in user</code> → <code>${"nickname" in user}</code>: ключ на місці, значення <code>undefined</code> (проти <code>?</code> дивись <code>5.3</code>).`,
+            );
+          });
+
+        document
+          .getElementById("ts-s55-or-null")
+          ?.addEventListener("click", () => {
+            showIntersectCard(
+              "#64748b",
+              "#f1f5f9",
+              `🚫 <b><code>тип | null</code> чекає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">null</mark>, а не <code>undefined</code>.</b><br>` +
+                `• У <code>strictNullChecks</code> присвоїти <code>undefined</code> у <code>string | null</code> дасть <code>TS2322</code>.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s55-and-undef")
+          ?.addEventListener("click", () => {
+            showIntersectCard(
+              "#dc2626",
+              "#fee2e2",
+              `🧱 <b><code>string &amp; undefined</code> схлопується в <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">never</mark>.</b><br>` +
+                `• Значення не може бути рядком і <code>undefined</code> одночасно — те саме з <code>тип &amp; null</code>.`,
+            );
+          });
+
+        document
+          .getElementById("ts-s55-and-obj")
+          ?.addEventListener("click", () => {
+            const merged = { id: 1, role: "editor" };
+            showIntersectCard(
+              "#2563eb",
+              "#eff6ff",
+              `🧩 <b>Для об'єктів <code>&amp;</code> збирає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">усі поля разом</mark>:</b><br>` +
+                `• <code>{ id: ${merged.id}, role: "${merged.role}" }</code> — має бути і <code>id</code>, і <code>role</code>.`,
+            );
+          });
+      })();
+    </script>
+  </body>
+</html>

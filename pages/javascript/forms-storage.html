@@ -1,0 +1,3262 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forms &amp; Browser Storage — JavaScript</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+      <h1>Forms &amp; Browser Storage</h1>
+      <p>
+        Форми, валідація, регулярні вирази, FormData, localStorage та
+        sessionStorage
+      </p>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Структура HTML-форм та вбудована валідація -->
+      <section id="forms-validation" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. HTML-форми, правила гарного тону та вбудована валідація</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Веб-форма (<code>&lt;form&gt;</code>)</strong> — це головний
+          інструмент збору даних від користувача. Вона складається з полів
+          введення (<code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>,
+          <code>&lt;select&gt;</code>), підписів (<code>&lt;label&gt;</code>) та
+          кнопок відправки (<code>type="submit"</code>).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у формі та чому важливий атрибут
+            <code>name</code>?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Без <code>name</code> поле «невидиме» для відправки:</b>
+              атрибути <code>id</code> та <code>class</code> потрібні для стилів
+              і прив'язки <code>&lt;label for="id"&gt;</code>, але саме атрибут
+              <b><code>name="username"</code></b> стає ключем під час збору
+              даних через <code>FormData</code> або при відправці на сервер.
+            </li>
+            <li>
+              <b>2. Семантика і доступність (гарний тон зі слайду):</b> групуйте
+              пов'язані поля у <code>&lt;fieldset&gt;</code> із заголовком
+              <code>&lt;legend&gt;</code>, завжди прив'язуйте
+              <code>&lt;label&gt;</code>, продумуйте навігацію клавішею
+              <code>Tab</code> (<code>tabindex</code>) та додавайте
+              <code>aria</code>-атрибути.
+            </li>
+            <li>
+              <b>3. Два способи відправити форму (<code>submit</code>):</b>
+              натиснути кнопку <code>&lt;button type="submit"&gt;</code> (або
+              <code>&lt;input type="submit"&gt;</code>) <b>АБО</b> натиснути
+              клавішу <code>Enter</code>, перебуваючи всередині будь-якого
+              текстового поля форми!
+            </li>
+            <li>
+              <b>4. Золоте правило безпеки («Захист від дурня»):</b>
+              HTML-валідація (<code>required</code>, <code>pattern</code>,
+              <code>type="email"</code>) покращує зручність для користувача, але
+              її легко обійти через DevTools (<code>F12</code>). Справжній
+              захист даних <b>завжди має бути на сервері</b>!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Класична розмітка + валідація через pattern, :valid та :invalid -->
+        <h3>
+          1.1. Приклад зі слайдів: семантична форма та валідація через
+          <code>pattern</code>, <code>:valid</code>, <code>:invalid</code>
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            HTML + CSS: автоматичне підсвічування валідних та невалідних полів
+          </div>
+          <pre><code>&lt;style&gt;
+  /* CSS автоматично підсвічує поля за результатами HTML-валідації: */
+  input:valid {
+    background-color: palegreen; /* Поле заповнено правильно! */
+  }
+  input:invalid {
+    background-color: lightpink; /* Помилка або порожній required! */
+  }
+&lt;/style&gt;
+
+&lt;form action="/server-endpoint" method="POST"&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Контактна інформація&lt;/legend&gt;
+
+    &lt;label for="username"&gt;Username (3–16 символів):&lt;/label&gt;
+    &lt;input id="username" name="username" type="text" pattern="\w{3,16}" required /&gt;
+
+    &lt;label for="pin"&gt;PIN (рівно 4 цифри):&lt;/label&gt;
+    &lt;input id="pin" name="pin" type="password" pattern="\d{4}" required /&gt;
+
+    &lt;button type="submit"&gt;Зареєструватися&lt;/button&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</code></pre>
+        </div>
+
+        <!-- Візуалізатор 1 для чайників: Жива перевірка :valid / :invalid -->
+        <h3>
+          1.2. Візуалізатор для чайників: перевір роботу <code>pattern</code> та
+          псевдокласів <code>:valid</code> / <code>:invalid</code> наживо!
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 12px;
+              margin-bottom: 10px;
+            "
+          >
+            <div>
+              <label
+                for="vis-val-user"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+              >
+                👤 Username (3–16 латинських літер/цифр):
+              </label>
+              <input
+                id="vis-val-user"
+                type="text"
+                value="Sasha"
+                placeholder="Напр. Sasha"
+                style="
+                  width: 100%;
+                  padding: 8px 10px;
+                  border: 2px solid #16a34a;
+                  border-radius: 6px;
+                  background: #dcfce7;
+                  font-weight: bold;
+                "
+              />
+              <div
+                id="vis-user-hint"
+                style="
+                  font-size: 0.85em;
+                  margin-top: 4px;
+                  color: #166534;
+                  font-weight: 600;
+                "
+              >
+                ✅ :valid — відповідає шаблону \w{3,16}
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="vis-val-pin"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+              >
+                🔢 PIN-код (рівно 4 цифри <code>\d{4}</code>):
+              </label>
+              <input
+                id="vis-val-pin"
+                type="text"
+                value="12"
+                placeholder="Введи 4 цифри..."
+                style="
+                  width: 100%;
+                  padding: 8px 10px;
+                  border: 2px solid #dc2626;
+                  border-radius: 6px;
+                  background: #fee2e2;
+                  font-weight: bold;
+                "
+              />
+              <div
+                id="vis-pin-hint"
+                style="
+                  font-size: 0.85em;
+                  margin-top: 4px;
+                  color: #991b1b;
+                  font-weight: 600;
+                "
+              >
+                ❌ :invalid — зараз лише 2 цифри, потрібно рівно 4!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 2: Події форм (submit, input, change, focus) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>2. Події форм: submit, input, change, focus та blur</h2>
+          </div>
+        </div>
+
+        <p>
+          Щоб керувати формою в JavaScript, перевіряти поля на льоту та
+          перехоплювати відправку без перезавантаження сторінки, використовують
+          5 ключових подій елементів форми:
+        </p>
+
+        <!-- Таблиця 5 подій форми зі слайду -->
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Подія</th>
+              <th>Коли спрацьовує</th>
+              <th>Типове застосування</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>submit</code></td>
+              <td>
+                При відправці форми (клік по <code>type="submit"</code> або
+                натискання <code>Enter</code> у полі)
+              </td>
+              <td>
+                Виклик <code>event.preventDefault()</code>, фінальна валідація
+                та відправка через <code>fetch()</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>input</code></td>
+              <td>
+                <b>Миттєво</b> при кожній зміні значення (кожна літера,
+                видалення, вставка мишкою)
+              </td>
+              <td>
+                Живий пошук, лічильник символів, миттєва підказка надійності
+                пароля
+              </td>
+            </tr>
+            <tr>
+              <td><code>change</code></td>
+              <td>
+                Після <b>фіксації</b> зміни (для текстових полів — при втраті
+                фокусу; для <code>&lt;select&gt;</code> — одразу при виборі)
+              </td>
+              <td>
+                Фільтри в каталозі, вибір міста зі списку, завантаження файлу
+                <code>&lt;input type="file"&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>focus</code></td>
+              <td>
+                Коли користувач клікнув у поле або перейшов у нього клавішею
+                <code>Tab</code>
+              </td>
+              <td>Підсвічування активного поля, показ підказки формату</td>
+            </tr>
+            <tr>
+              <td><code>blur</code></td>
+              <td>Коли користувач покинув поле (втратив фокус)</td>
+              <td>Перевірка, чи не залишив користувач поле порожнім</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Візуалізатор 2 для чайників: Битва подій input проти change -->
+        <h3>
+          2.1. Візуалізатор для чайників: відчуй різницю між
+          <code>oninput</code> та <code>onchange</code> наживо!
+        </h3>
+        <div class="conversion-result">
+          <p style="margin-bottom: 10px">
+            Почни друкувати текст у полі нижче, а потім клікни кудись за межі
+            поля — і подивися на два лічильники:
+          </p>
+
+          <input
+            type="text"
+            id="vis-ev-field"
+            placeholder="Друкуй тут будь-який текст, а потім клікни поза полем..."
+            style="
+              width: 100%;
+              padding: 10px 12px;
+              border: 2px solid #2563eb;
+              border-radius: 8px;
+              margin-bottom: 12px;
+              font-size: 1rem;
+            "
+          />
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+              gap: 10px;
+            "
+          >
+            <div
+              id="ev-input-box"
+              style="
+                border: 2px solid #16a34a;
+                background: #dcfce7;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>⚡ Подія <code>input</code> (миттєва):</strong>
+              <div
+                id="ev-input-val"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                "
+              >
+                Спрацювань: 0 | Значення: ""
+              </div>
+            </div>
+
+            <div
+              id="ev-change-box"
+              style="
+                border: 2px solid #d97706;
+                background: #fef9c3;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>🐢 Подія <code>change</code> (при втраті фокусу):</strong>
+              <div
+                id="ev-change-val"
+                style="
+                  font-family: monospace;
+                  margin-top: 6px;
+                  font-weight: bold;
+                "
+              >
+                Спрацювань: 0 | Значення: ""
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 3: GET vs POST у формах та перехоплення submit -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>3. GET проти POST у формах та перехоплення події submit</h2>
+          </div>
+        </div>
+
+        <p>
+          Атрибут <strong><code>method</code></strong> у тегу
+          <code>&lt;form&gt;</code> визначає, як саме браузер спакує та
+          передасть введені дані на сервер. А щоб обробити форму через
+          JavaScript без перезавантаження сторінки, ми перехоплюємо подію
+          <strong><code>submit</code></strong> і викликаємо
+          <strong><code>event.preventDefault()</code></strong
+          >.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом при відправці форми через GET та
+            POST?</strong
+          >
+          <ul>
+            <li>
+              <b
+                >1. <code>method="get"</code> (Дані летять прямо в адресному
+                рядку URL):</b
+              >
+              браузер бере пари <code>name=значення</code> і приклеює їх після
+              знаку питання <code>?</code> у URL:
+              <code>/server-endpoint?name=Петя&amp;email=test@test.test</code>.
+              Зручно для пошуку чи фільтрів (посиланням можна поділитися!), але
+              <b>категорично заборонено для паролів</b>, бо все видно в історії
+              браузера!
+            </li>
+            <li>
+              <b
+                >2. <code>method="post"</code> (Дані сховані всередині тіла
+                запиту Body):</b
+              >
+              адресний рядок залишається чистим, а всі поля запаковуються
+              всередину HTTP-запиту. Підходить для реєстрації, входу, оплати та
+              великих текстів або файлів.
+            </li>
+            <li>
+              <b>3. Навіщо потрібен <code>event.preventDefault()</code>:</b> за
+              замовчуванням після натискання кнопки відправки браузер
+              перезавантажує сторінку і намагається перейти за адресою з
+              <code>action="..."</code>. Виклик
+              <code>event.preventDefault()</code> скасовує це перезавантаження і
+              віддає керування нашому JS-коду!
+            </li>
+          </ul>
+        </div>
+
+        <!-- Порівняльна таблиця GET vs POST -->
+        <h3>3.1. Порівняння GET та POST у формах</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th><code>method="get"</code></th>
+              <th><code>method="post"</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Де лежать дані?</strong></td>
+              <td>У рядку адреси (URL query string після <code>?</code>)</td>
+              <td>У прихованому тілі HTTP-запиту (<code>Body</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Видимість та безпека</strong></td>
+              <td>Видно всім в адресному рядку та історії браузера</td>
+              <td>Не світяться в URL (передаються захищено по HTTPS)</td>
+            </tr>
+            <tr>
+              <td><strong>Обмеження розміру</strong></td>
+              <td>Обмежено довжиною URL (~2000 символів)</td>
+              <td>Практично без обмежень (можна слати файли/фото)</td>
+            </tr>
+            <tr>
+              <td><strong>Для чого використовувати?</strong></td>
+              <td>Пошук на сайті, сортування, фільтри товарів</td>
+              <td>Логін, реєстрація, оформлення замовлення, коментарі</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Приклад коду перехоплення submit зі слайду -->
+        <h3>
+          3.2. Приклад коду: перехоплення <code>submit</code> без
+          перезавантаження сторінки
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Правильне перехоплення форми в JavaScript
+          </div>
+          <pre><code>const form = document.querySelector("form");
+
+form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault(); // 🛑 Зупиняємо стандартне перезавантаження сторінки!
+  console.log("Форму перехоплено без перезавантаження!");
+});</code></pre>
+        </div>
+
+        <!-- Візуалізатор 3 для чайників: Симулятор GET vs POST -->
+        <h3>
+          3.3. Візуалізатор для чайників: подивись, як сформується посилка при
+          <code>GET</code> та <code>POST</code>
+        </h3>
+        <div class="conversion-result">
+          <form
+            id="vis-gp-form"
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div>
+              <label
+                for="gp-name"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >Ім'я (name="name"):</label
+              >
+              <input
+                id="gp-name"
+                type="text"
+                value="Петя"
+                style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 6px;
+                "
+              />
+            </div>
+            <div>
+              <label
+                for="gp-email"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >Email (name="email"):</label
+              >
+              <input
+                id="gp-email"
+                type="email"
+                value="test@test.test"
+                style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 6px;
+                "
+              />
+            </div>
+            <div>
+              <label
+                for="gp-msg"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >Повідомлення (name="message"):</label
+              >
+              <input
+                id="gp-msg"
+                type="text"
+                value="testMessage"
+                style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 6px;
+                "
+              />
+            </div>
+          </form>
+
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="vis-send-get"
+              type="button"
+              style="background-color: #d97706"
+            >
+              🔍 Відправити як GET (у URL)
+            </button>
+            <button
+              id="vis-send-post"
+              type="button"
+              style="background-color: #15803d"
+            >
+              🔒 Відправити як POST (у Body)
+            </button>
+          </div>
+
+          <div
+            id="gp-result-box"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px;
+              border-radius: 8px;
+              font-family: monospace;
+              transition: all 0.3s;
+            "
+          >
+            Натисни кнопку GET або POST вище, щоб побачити різницю в посилці на
+            сервер!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: Практика зі слайду — Повзунок через addEventListener -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              4. Практика зі слайду: керування розміром зображення через
+              <code>addEventListener</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Завдання зі слайду: створити повзунок (<code
+            >&lt;input type="range"&gt;</code
+          >), який при зміні значення миттєво змінює ширину зображення.
+          <strong>Важлива вимога викладача:</strong> не використовувати
+          застарілий HTML-атрибут <code>oninput="..."</code> у розмітці, а
+          підключати обробник чисто через
+          <strong><code>addEventListener("input", ...)</code></strong> у JS!
+        </p>
+
+        <div class="explanation">
+          <strong
+            >Чому <code>addEventListener("input", ...)</code> краще за
+            інлайн-атрибут <code>oninput="..."</code>:</strong
+          >
+          <ul>
+            <li>
+              <b>Чистий HTML без логіки:</b> розмітка залишається охайною, а
+              весь JS живе окремо.
+            </li>
+            <li>
+              <b>Гнучкість:</b> на один елемент можна повісити скільки завгодно
+              обробників подій, не перезаписуючи попередні.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Правильне рішення завдання зі слайду (через addEventListener)
+          </div>
+          <pre><code>&lt;!-- У HTML жодних oninput="..."! Тільки чисті id --&gt;
+&lt;label for="size"&gt;Розмір:&lt;/label&gt;
+&lt;input type="range" min="1" max="5" id="size" value="1" /&gt;
+&lt;img src="car.jpg" id="pic" width="300" alt="Автомобіль" /&gt;
+
+&lt;script&gt;
+  const sizeInput = document.getElementById("size");
+  const img = document.getElementById("pic");
+
+  sizeInput.addEventListener("input", () =&gt; {
+    img.width = 150 * Number(sizeInput.value);
+  });
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <!-- Жива інтерактивна практика: Повзунок розміру зображення -->
+        <h3>4.1. Жива практика: порухай повзунок!</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 12px;
+              margin-bottom: 14px;
+            "
+          >
+            <label for="vis-range-size" style="font-weight: bold"
+              >🎚️ Множник розміру (1x – 5x):</label
+            >
+            <input
+              type="range"
+              id="vis-range-size"
+              min="1"
+              max="5"
+              value="2"
+              style="cursor: pointer; width: 200px"
+            />
+            <span
+              id="vis-range-badge"
+              style="
+                background: #2563eb;
+                color: #fff;
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-weight: bold;
+                font-family: monospace;
+              "
+            >
+              2x (240px)
+            </span>
+          </div>
+
+          <div
+            style="
+              background: #ffffff;
+              border: 2px dashed #cbd5e1;
+              border-radius: 10px;
+              padding: 16px;
+              text-align: center;
+              overflow-x: auto;
+            "
+          >
+            <svg
+              id="vis-range-pic"
+              width="240"
+              viewBox="0 0 240 120"
+              style="
+                transition: width 0.12s ease;
+                max-width: 100%;
+                height: auto;
+              "
+            >
+              <rect width="240" height="120" rx="16" fill="#cce0f5" />
+              <rect
+                x="35"
+                y="55"
+                width="170"
+                height="34"
+                rx="10"
+                fill="#4a2431"
+              />
+              <path d="M65 55 L88 30 L152 30 L175 55 Z" fill="#60663b" />
+              <circle cx="72" cy="90" r="16" fill="#1e1b1c" />
+              <circle cx="72" cy="90" r="7" fill="#faf5c6" />
+              <circle cx="168" cy="90" r="16" fill="#1e1b1c" />
+              <circle cx="168" cy="90" r="7" fill="#faf5c6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Регулярні вирази (RegExp) -->
+      <section id="regexp" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              5. Регулярні вирази (RegExp) — пошук та валідація за шаблоном
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Регулярні вирази (<code>RegExp</code>)</strong> — це
+          спеціальні шаблони (маски), які описують правила пошуку або перевірки
+          символів у рядках. У формах вони незамінні для
+          <strong>валідації</strong> (чи правильно введено телефон, email,
+          пароль) та <strong>пошуку/заміни</strong> даних у тексті.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong>Що відбувається під капотом під час роботи RegExp?</strong>
+          <ul>
+            <li>
+              <b>1. Два способи створити шаблон:</b> короткий літерал
+              <code>const reg = /^\d+$/;</code> (коли шаблон відомий
+              заздалегідь) або конструктор
+              <code>new RegExp("^\\d+$", "g")</code> (коли шаблон збирається
+              динамічно зі змінної).
+            </li>
+            <li>
+              <b
+                >2. Чому <code>'123312'.match(reg)</code> дає масив, а
+                <code>'123s312'.match(reg)</code> дає <code>null</code>:</b
+              >
+              якір <code>^</code> вимагає початку рядка, <code>\d+</code> — одну
+              або більше цифр, а <code>$</code> — кінця рядка. Літера
+              <code>s</code> посередині ламає шаблон, тому
+              <code>match()</code> не знаходить збігу і повертає
+              <code>null</code>!
+            </li>
+            <li>
+              <b>3. Два набори методів (RegExp проти String):</b> методи класу
+              <code>RegExp</code> (<code>test</code>, <code>exec</code>)
+              викликаються <b>на самому шаблоні</b>, а методи рядків
+              (<code>match</code>, <code>replace</code>, <code>search</code>,
+              <code>split</code>) викликаються <b>на тексті</b>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Підрозділ 1: Таблиця всіх методів зі слайду -->
+        <h3>
+          5.1. Два набори методів для роботи з регулярними виразами (зі слайду)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Набір / Метод</th>
+              <th>Що повертає</th>
+              <th>Для чого використовується</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                colspan="3"
+                style="background: rgba(96, 102, 59, 0.12); font-weight: bold"
+              >
+                1. Методи об'єкта <code>RegExp</code> (викликаються на шаблоні:
+                <code>regexp.метод(str)</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>regexp.test(str)</code></td>
+              <td><code>true</code> або <code>false</code></td>
+              <td>
+                ⭐ <b>Валідація форм:</b> швидка перевірка, чи підходить рядок
+                під шаблон
+              </td>
+            </tr>
+            <tr>
+              <td><code>regexp.exec(str)</code></td>
+              <td>Масив зі знайденим збігом або <code>null</code></td>
+              <td>
+                Покроковий пошук збігів із детальною інформацією про позицію
+                (<code>index</code>)
+              </td>
+            </tr>
+            <tr>
+              <td
+                colspan="3"
+                style="background: rgba(204, 224, 245, 0.45); font-weight: bold"
+              >
+                2. Методи звичайних рядків <code>String</code> (викликаються на
+                тексті: <code>str.метод(regexp)</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>str.match(regexp)</code></td>
+              <td>Масив збігів або <code>null</code></td>
+              <td>Витягування знайдених фрагментів із тексту</td>
+            </tr>
+            <tr>
+              <td><code>str.matchAll(regexp)</code></td>
+              <td>Ітератор усіх збігів (з групами)</td>
+              <td>
+                Отримання всіх збігів разом із їхніми індексами та дужковими
+                групами (потрібен прапорець <code>g</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>str.search(regexp)</code></td>
+              <td>Індекс першого збігу або <code>-1</code></td>
+              <td>
+                Схожий на <code>indexOf()</code>, але вміє шукати за регулярним
+                виразом
+              </td>
+            </tr>
+            <tr>
+              <td><code>str.replace(regexp, str|fn)</code></td>
+              <td>Новий змінений рядок</td>
+              <td>
+                Маскування даних, очищення від зайвих символів або форматування
+                тексту
+              </td>
+            </tr>
+            <tr>
+              <td><code>str.split(regexp, limit)</code></td>
+              <td>Масив підрядків</td>
+              <td>
+                Розбиття тексту на частини за складним розділювачем (наприклад,
+                <code>/[,;\s]+/</code>)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Підрозділ 2: Приклад зі слайду -->
+        <h3>
+          5.2. Приклад зі слайду: перевірка рядка на цифри через
+          <code>match()</code> та <code>test()</code>
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: порівняння '123312' та '123s312'
+          </div>
+          <pre><code>const reg = /^\d+$/; // Від початку (^) до кінця ($) — тільки цифри (\d+)
+
+const res = "123312".match(reg);
+const res2 = "123s312".match(reg);
+
+console.log(res);  // ['123312', index: 0, input: '123312', groups: undefined]
+console.log(res2); // null (бо заважає літера 's'!)
+
+// Для валідації форми найзручніше використовувати .test():
+console.log(reg.test("123312"));  // true
+console.log(reg.test("123s312")); // false</code></pre>
+        </div>
+
+        <!-- Візуалізатор 5 для чайників: Інтерактивна лабораторія RegExp -->
+        <h3>
+          5.3. Візуалізатор для чайників: протестуй <code>regexp.test()</code>,
+          <code>str.match()</code> та <code>str.replace()</code> наживо!
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 10px;
+            "
+          >
+            <button
+              type="button"
+              class="rx-preset-btn"
+              data-pattern="^\d+$"
+              data-sample="123312"
+              style="background: #2563eb"
+            >
+              🔢 Тільки цифри (123312)
+            </button>
+            <button
+              type="button"
+              class="rx-preset-btn"
+              data-pattern="^\d+$"
+              data-sample="123s312"
+              style="background: #d97706"
+            >
+              ⚠️ Цифри з літерою (123s312)
+            </button>
+            <button
+              type="button"
+              class="rx-preset-btn"
+              data-pattern="^\+380\d{9}$"
+              data-sample="+380671234567"
+              style="background: #15803d"
+            >
+              📱 Телефон (+380...)
+            </button>
+            <button
+              type="button"
+              class="rx-preset-btn"
+              data-pattern="^[\w.-]+@[\w.-]+\.[a-z]{2,}$"
+              data-sample="student@hillel.ua"
+              style="background: #7c3aed"
+            >
+              📧 Email-адреса
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div>
+              <label
+                for="rx-pattern-input"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >🎯 Шаблон RegExp (без слешів):</label
+              >
+              <input
+                id="rx-pattern-input"
+                type="text"
+                value="^\d+$"
+                style="
+                  width: 100%;
+                  padding: 8px 10px;
+                  border: 2px solid #cbd5e1;
+                  border-radius: 6px;
+                  font-family: monospace;
+                  font-weight: bold;
+                "
+              />
+            </div>
+            <div>
+              <label
+                for="rx-sample-input"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >📝 Рядок для перевірки:</label
+              >
+              <input
+                id="rx-sample-input"
+                type="text"
+                value="123312"
+                style="
+                  width: 100%;
+                  padding: 8px 10px;
+                  border: 2px solid #cbd5e1;
+                  border-radius: 6px;
+                  font-family: monospace;
+                  font-weight: bold;
+                "
+              />
+            </div>
+          </div>
+
+          <div
+            id="rx-output-card"
+            style="
+              border: 2px solid #16a34a;
+              background: #dcfce7;
+              padding: 12px 14px;
+              border-radius: 8px;
+              font-family: monospace;
+              transition: all 0.25s;
+            "
+          >
+            <div id="rx-test-line" style="font-weight: bold; color: #166534">
+              ✅ reg.test("123312") → true
+            </div>
+            <div id="rx-match-line" style="margin-top: 4px; color: #1e293b">
+              🔍 "123312".match(reg) → ["123312"]
+            </div>
+          </div>
+        </div>
+        <!-- Підрозділ 5.4: Два способи створення RegExp зі слайду MDN -->
+        <h3>
+          5.4. Літерал <code>/\w+/</code> проти конструктора
+          <code>new RegExp("\\w+")</code>
+        </h3>
+        <p>
+          У JavaScript регулярний вираз — це <strong>об'єкт</strong>, який можна
+          створити двома способами: коротким літералом або через конструктор
+          <code>new RegExp()</code>. Навіть якщо їхні шаблони ідентичні, це два
+          різні об'єкти в пам'яті, тому <code>regex1 === regex2</code> завжди
+          повертає <strong><code>false</code></strong
+          >!
+        </p>
+
+        <div class="explanation">
+          <strong>Коли який спосіб обирати на практиці:</strong>
+          <ul>
+            <li>
+              <b>Літерал <code>const regex1 = /\w+/;</code></b> — використовуємо
+              в 95% випадків, коли шаблон відомий наперед (слеш пишеться один
+              раз: <code>\w+</code>).
+            </li>
+            <li>
+              <b>Конструктор <code>const regex2 = new RegExp("\\w+");</code></b>
+              — потрібен, коли шаблон збирається
+              <b>динамічно зі змінної</b> (наприклад, пошук слова, яке ввів
+              користувач). Усередині лапок зворотний слеш обов'язково
+              екранується двічі (<code>\\w+</code>)!
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду зі слайду MDN: порівняння двох способів створення
+            RegExp
+          </div>
+          <pre><code>const regex1 = /\w+/;
+const regex2 = new RegExp("\\w+");
+
+console.log(regex1); // /\w+/
+console.log(regex2); // /\w+/
+
+console.log(regex1 === regex2); // false (два різні об'єкти в пам'яті!)
+console.log(typeof regex1);     // "object"</code></pre>
+        </div>
+        <div class="conversion-result">
+          <button id="rx-54-btn" type="button" style="background: #2563eb">
+            🔍 Перевірити /\w+/ === new RegExp("\\w+")
+          </button>
+          <div
+            id="rx-54-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.5: Метод RegExp.prototype.exec(str) -->
+        <h3>
+          5.5. Метод <code>regexp.exec(str)</code> — детальний пошук зі
+          скобковими групами та <code>lastIndex</code>
+        </h3>
+        <p>
+          Метод <strong><code>regexObj.exec(str)</code></strong> виконує пошук
+          збігу в рядку. Якщо збіг знайдено — повертає
+          <strong>спеціальний масив</strong> із деталями (або <code>null</code>,
+          якщо нічого не знайдено). Якщо вам потрібна лише відповідь «так/ні» —
+          використовуйте <code>test()</code>.
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що лежить усередині результату <code>exec()</code> та самого
+            об'єкта <code>RegExp</code>?</strong
+          >
+          <ul>
+            <li>
+              <b><code>result[0]</code>:</b> увесь знайдений фрагмент рядка
+              цілком.
+            </li>
+            <li>
+              <b><code>result[1], result[2], ...</code>:</b> підрядки, захоплені
+              в <b>круглі дужки <code>(...)</code></b> шаблону.
+            </li>
+            <li>
+              <b><code>result.index</code> та <code>result.input</code>:</b>
+              індекс початку збігу (з нуля) та оригінальний рядок.
+            </li>
+            <li>
+              <b
+                ><code>re.lastIndex</code> (закладка для прапорця
+                <code>g</code>):</b
+              >
+              індекс, із якого почнеться наступний пошук. Без прапорця
+              <code>g</code> завжди залишається <code>0</code>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Важливе застереження про цикл while -->
+        <div class="explanation">
+          <strong
+            >Пастка нескінченного циклу <code>while</code> із
+            <code>exec()</code>:</strong
+          >
+          <ul>
+            <li>
+              <b>1. Обов'язково ставте прапорець <code>g</code>:</b> без
+              <code>g</code> властивість <code>lastIndex</code> не оновлюється,
+              і <code>while</code> крутитиметься вічно на першому ж збігу!
+            </li>
+            <li>
+              <b>2. Виносьте <code>RegExp</code> у змінну ДО циклу:</b> якщо
+              написати <code>while ((m = /аб*/g.exec(str)) !== null)</code>, на
+              кожному кроці створюватиметься новий об'єкт із
+              <code>lastIndex = 0</code> — цикл ніколи не завершиться!
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади коду: захоплення груп (...) та послідовний пошук у циклі
+            while
+          </div>
+          <pre><code>// 1. Захоплення підрядків у круглі дужки:
+const matches = /(привіт \S+)/.exec("Это привет миру!");
+console.log(matches[0]); // "привіт миру!"
+console.log(matches[1]); // "привіт миру!" (перша група в дужках)
+
+// 2. Послідовний пошук усіх збігів із прапорцем g:
+const myRe = /аб*/g; // Створюємо RegExp ДО циклу!
+const str = "аббвгдеабж";
+let myArray;
+
+while ((myArray = myRe.exec(str)) !== null) {
+  console.log(`Знайдено "${myArray[0]}". Наступний пошук з індексу: ${myRe.lastIndex}`);
+}
+// 1-й крок: Знайдено "абб". Наступний пошук з індексу: 3
+// 2-й крок: Знайдено "аб". Наступний пошук з індексу: 9
+// 3-й крок: поверне null і вийде з циклу!</code></pre>
+        </div>
+
+        <!-- Візуалізатор для чайників: Покроковий exec() із закладкою lastIndex -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Покроковий тренажер <code>myRe.exec("аббвгдеабж")</code> (шаблон
+            <code>/аб*/g</code>):</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 10px 0 12px 0;
+            "
+          >
+            <button
+              id="exec-step-btn"
+              style="
+                background: #2563eb;
+                color: #fff;
+                border: none;
+                padding: 9px 16px;
+                border-radius: 8px;
+                font-weight: 700;
+                cursor: pointer;
+              "
+            >
+              ▶ Викликати myRe.exec(str)
+            </button>
+            <button
+              id="exec-reset-btn"
+              style="
+                background: #64748b;
+                color: #fff;
+                border: none;
+                padding: 9px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              🔄 Скинути lastIndex = 0
+            </button>
+          </div>
+
+          <div
+            id="exec-vis-box"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+              font-family: monospace;
+            "
+          >
+            Натисни «▶ Викликати myRe.exec(str)», щоб побачити, як рухається
+            закладка <code>lastIndex</code>!
+          </div>
+        </div>
+        <!-- Підрозділ 5.6: Метод RegExp.prototype.test(str) -->
+        <h3>
+          5.6. Метод <code>regexp.test(str)</code> — швидка булева перевірка
+          (<code>true / false</code>)
+        </h3>
+        <p>
+          Метод <strong><code>regexObj.test(str)</code></strong> виконує пошук
+          відповідності шаблону в рядку та повертає просте логічне значення:
+          <strong><code>true</code></strong> або
+          <strong><code>false</code></strong
+          >. Він працює швидше за <code>exec()</code> та <code>match()</code>,
+          оскільки не витрачає ресурси на створення масиву збігів.
+        </p>
+
+        <div class="explanation">
+          <strong
+            >Важливий нюанс зі статті MDN (пастка прапорця <code>g</code> у
+            <code>test()</code>):</strong
+          >
+          <p>
+            Якщо регулярний вираз має глобальний прапорець
+            <code>g</code> (наприклад, <code>/js/g</code>), метод
+            <code>test()</code> теж оновлює <code>re.lastIndex</code>! Через це
+            повторний виклик <code>re.test("I love js")</code> на тому самому
+            рядку раптово поверне <code>false</code>, бо шукатиме вже після
+            індексу 9. <strong>Висновок:</strong> для валідації полів форми не
+            ставте прапорець <code>g</code> у <code>test()</code>!
+          </p>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду зі статті MDN: функція перевірки testInput(re, str)
+          </div>
+          <pre><code>function testInput(re, str) {
+  const status = re.test(str) ? "містить" : "не містить";
+  console.log(`"${str}" ${status} шаблон ${re.source}`);
+}
+
+testInput(/\d{4}/, "Мій PIN: 4829"); // "Мій PIN: 4829" містить шаблон \d{4}
+testInput(/\d{4}/, "Без цифр");      // "Без цифр" не містить шаблон \d{4}</code></pre>
+        </div>
+        <div class="conversion-result">
+          <input
+            id="rx-56-in"
+            type="text"
+            value="Мій PIN: 4829"
+            style="
+              padding: 7px 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 6px;
+              margin-right: 6px;
+            "
+          />
+          <button id="rx-56-btn" type="button" style="background: #15803d">
+            ✅ Перевірити наявність 4 цифр (/\d{4}/)
+          </button>
+          <div
+            id="rx-56-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.7: Метод String.prototype.match(regexp) -->
+        <h3>
+          5.7. Метод <code>str.match(regexp)</code> — витягування збігів (із
+          прапорцем <code>g</code> та без нього)
+        </h3>
+        <p>
+          Метод <strong><code>str.match(regexp)</code></strong> шукає збіги
+          регулярного виразу в рядку та повертає
+          <strong>масив результатів</strong> або
+          <strong><code>null</code></strong
+          >, якщо нічого не знайдено. Вміст масиву напряму залежить від
+          наявності прапорця <code>g</code>:
+        </p>
+
+        <!-- Порівняльна таблиця поведінки match() -->
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Режим виклику</th>
+              <th>Що повертає <code>str.match(...)</code></th>
+              <th>Коли використовувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Із прапорцем <code>g</code></strong
+                ><br /><code>str.match(/[A-Z]/g)</code>
+              </td>
+              <td>
+                Простий масив <b>усіх</b> знайдених збігів:
+                <code>["T", "I"]</code> (без груп і індексів)
+              </td>
+              <td>
+                Коли треба просто зібрати всі слова, цифри чи великі літери в
+                один масив
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Без прапорця <code>g</code></strong
+                ><br /><code>str.match(/see (chapter \d+)/i)</code>
+              </td>
+              <td>
+                Детальний масив <b>першого</b> збігу:
+                <code>[весьЗбіг, група1, index, input, groups]</code>
+              </td>
+              <td>
+                Коли треба витягнути шматочки з круглих дужок
+                <code>(...)</code> або іменованих груп
+                <code>(?&lt;name&gt;...)</code>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Збігів немає</strong></td>
+              <td><code>null</code> (а не порожній масив!)</td>
+              <td>
+                Завжди перевіряйте <code>if (found)</code> перед читанням
+                <code>found.length</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Пастка з документації MDN -->
+        <div class="explanation">
+          <strong
+            >Підступна пастка з рядком замість <code>RegExp</code> (зі статті
+            MDN):</strong
+          >
+          <p>
+            Якщо передати в <code>match()</code> звичайний рядок або число,
+            JavaScript неявно перетворить його на
+            <code>new RegExp(param)</code>. Через це виклик
+            <code>"123".match("1.3")</code> поверне <code>["123"]</code>, бо
+            крапка <code>.</code> у регулярних виразах означає
+            <b>будь-який символ</b>! Щоб шукати саме крапку, її треба
+            екранувати: <code>"123".match("1\\.3")</code> → <code>null</code>.
+          </p>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади коду зі статті MDN: прапорець g, іменовані групи та пастка
+            крапки
+          </div>
+          <pre><code>// 1. Із прапорцем g — повертає масив усіх великих літер:
+const paragraph = "The quick brown fox jumps over the lazy dog. It barked.";
+console.log(paragraph.match(/[A-Z]/g)); // ["T", "I"]
+
+// 2. Без прапорця g — повертає перший збіг + іменовану групу (?&lt;animal&gt;...):
+const capturingRegex = /(?&lt;animal&gt;fox|cat) jumps over/;
+const found = paragraph.match(capturingRegex);
+console.log(found[0]);          // "fox jumps over"
+console.log(found.groups);      // { animal: "fox" }
+
+// 3. Пастка неявного перетворення рядка на RegExp:
+console.log("123".match("1.3"));   // ["123"] (крапка збіглася з цифрою "2"!)
+console.log("123".match("1\\.3")); // null (екранована крапка не знайдена)</code></pre>
+        </div>
+        <div class="conversion-result">
+          <button id="rx-57-g-btn" type="button" style="background: #2563eb">
+            1️⃣ match(/[A-Z]/g) (з прапорцем g)
+          </button>
+          <button id="rx-57-grp-btn" type="button" style="background: #7c3aed">
+            2️⃣ match(/(?&lt;animal&gt;fox|cat)/) (без g + групи)
+          </button>
+          <div
+            id="rx-57-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.8: Метод String.prototype.matchAll(regexp) -->
+        <h3>
+          5.8. Метод <code>str.matchAll(regexp)</code> — усі збіги + дужкові
+          групи без циклу <code>while</code>
+        </h3>
+        <p>
+          Метод <strong><code>str.matchAll(regexp)</code></strong> повертає
+          <strong>одноразовий ітератор</strong> усіх збігів регулярного виразу,
+          включно з <strong>дужковими групами <code>(...)</code></strong> та
+          індексами. Це сучасна заміна громіздким циклам
+          <code>while ((m = re.exec(str)) !== null)</code>.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у
+            <code>str.matchAll(regexp)</code>?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Обов'язковий прапорець <code>g</code>:</b> якщо передати
+              шаблон без прапорця <code>g</code> (наприклад,
+              <code>/[a-c]/</code>), метод миттєво викине помилку
+              <code>TypeError</code>!
+            </li>
+            <li>
+              <b>2. Повертає ітератор (не масив!):</b> щоб отримати звичайний
+              масив, використовуйте оператор розширення
+              <code>[...str.matchAll(regexp)]</code>,
+              <code>Array.from()</code> або цикл <code>for...of</code>. Після
+              одного проходу ітератор вичерпується.
+            </li>
+            <li>
+              <b>3. Не змінює оригінальний <code>lastIndex</code>:</b> на
+              відміну від <code>exec()</code>, <code>matchAll()</code> створює
+              внутрішню копію <code>RegExp</code>, тому оригінальний шаблон
+              залишається незмінним.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади коду зі статті MDN: порівняння match() та matchAll() із
+            групами
+          </div>
+          <pre><code>const regexp = /t(e)(st(\d?))/g;
+const str = "test1test2";
+
+// 1. Звичайний match() із прапорцем g ігнорує дужкові групи:
+console.log(str.match(regexp)); // ["test1", "test2"]
+
+// 2. matchAll() зберігає ВСІ збіги разом із кожною групою в дужках:
+const array = [...str.matchAll(regexp)];
+
+console.log(array[0]); // ["test1", "e", "st1", "1", index: 0, input: "test1test2"]
+console.log(array[1]); // ["test2", "e", "st2", "2", index: 5, input: "test1test2"]
+
+// 3. Зручний перебір через for...of:
+for (const match of str.matchAll(/foo[a-z]*/g)) {
+  console.log(`Знайдено: ${match[0]} на позиції ${match.index}`);
+}</code></pre>
+        </div>
+        <div class="conversion-result">
+          <button id="rx-58-btn" type="button" style="background: #15803d">
+            📋 Розібрати "test1test2" через [...str.matchAll(/t(e)(st(\d?))/g)]
+          </button>
+          <div
+            id="rx-58-out"
+            style="
+              margin-top: 8px;
+              font-family: monospace;
+              font-weight: bold;
+              white-space: pre-line;
+            "
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.9: Метод String.prototype.split(separator, limit) -->
+        <h3>
+          5.9. Метод <code>str.split(separator, limit)</code> — розбиття рядка
+          на масив (рядком або <code>RegExp</code>)
+        </h3>
+        <p>
+          Метод
+          <strong><code>str.split(separator, limit)</code></strong> розрізає
+          рядок на масив підрядків за вказаним розділювачем. Як розділювач можна
+          передати звичайний рядок або
+          <strong>регулярний вираз <code>RegExp</code></strong>
+          (наприклад, щоб прибрати зайві пробіли навколо крапки з комою).
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у <code>str.split()</code> (важливі
+            фішки MDN):</strong
+          >
+          <ul>
+            <li>
+              <b>1. Без аргументів (<code>str.split()</code>):</b> повертає
+              масив із одним елементом — копією всього вихідного рядка
+              <code>[str]</code>.
+            </li>
+            <li>
+              <b>2. Другий аргумент <code>limit</code>:</b> обмежує кількість
+              шматків у результаті (решта рядка просто відкидається). Якщо
+              <code>limit === 0</code>, повертається <code>[]</code>.
+            </li>
+            <li>
+              <b
+                >3. Круглі дужки в <code>RegExp</code> зберігають розділювач:</b
+              >
+              якщо написати <code>"Hello 1 word 2".split(/(\d)/)</code>, цифри
+              потраплять у підсумковий масив разом із текстом!
+            </li>
+            <li>
+              <b>4. Пастка емодзі у <code>split("")</code>:</b> порожній рядок
+              <code>""</code> розрізає сурогатні пари UTF-16 навпіл (<code
+                >"😄".split("")</code
+              >
+              зламає смайл). Для емодзі використовуйте <code>[...str]</code> або
+              прапорець <code>u</code>: <code>"😄😄".split(/(?:)/u)</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади коду зі статті MDN: split із рядком, limit та RegExp
+          </div>
+          <pre><code>// 1. Класичне розбиття за пробілом та обмеження limit:
+const text = "The quick brown fox jumps over the lazy dog.";
+console.log(text.split(" ")[3]); // "fox"
+console.log(text.split(" ", 3)); // ["The", "quick", "brown"]
+
+// 2. Очищення списку імен від крапки з комою та зайвих пробілів через RegExp:
+const names = "Harry Trump ;Fred Barney; Helen Rigby ; Bill Abel";
+console.log(names.split(/\s*;\s*/));
+// ["Harry Trump", "Fred Barney", "Helen Rigby", "Bill Abel"]
+
+// 3. RegExp із круглими дужками (...) залишає знайдені розділювачі в масиві:
+const mixed = "Hello 1 word. Sentence number 2.";
+console.log(mixed.split(/(\d)/));
+// ["Hello ", "1", " word. Sentence number ", "2", "."]</code></pre>
+        </div>
+        <div class="conversion-result">
+          <button
+            id="rx-59-clean-btn"
+            type="button"
+            style="background: #2563eb"
+          >
+            ✂️ split(/\s*;\s*/) (прибрати пробіли і ;)
+          </button>
+          <button id="rx-59-keep-btn" type="button" style="background: #d97706">
+            🔢 split(/(\d)/) (зберегти цифри в масиві)
+          </button>
+          <div
+            id="rx-59-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.10: Метод String.prototype.search(regexp) -->
+        <h3>
+          5.10. Метод <code>str.search(regexp)</code> — пошук індексу першого
+          збігу за шаблоном
+        </h3>
+        <p>
+          Метод <strong><code>str.search(regexp)</code></strong> шукає у рядку
+          перший збіг із регулярним виразом і повертає його
+          <strong>позицію (індекс із нуля)</strong> або
+          <strong><code>-1</code></strong
+          >, якщо збігів немає. Це «розумний» аналог <code>str.indexOf()</code>,
+          який розуміє шаблони <code>RegExp</code>.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Чим <code>str.search()</code> відрізняється від інших
+            методів?</strong
+          >
+          <ul>
+            <li>
+              <b>Завжди шукає лише ПЕРШИЙ збіг:</b> навіть якщо поставити
+              прапорець <code>g</code> (наприклад, <code>/[A-Z]/g</code>),
+              <code>search()</code> поверне індекс першої великої літери і не
+              змінюватиме <code>lastIndex</code>.
+            </li>
+            <li>
+              <b>Повертає число (<code>індекс</code> або <code>-1</code>):</b>
+              на відміну від <code>regexp.test()</code>, який повертає
+              <code>true/false</code>, <code>search()</code> одразу каже,
+              <b>де саме</b> в рядку знайдено шаблон.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду зі статті MDN: пошук позиції великої літери
+          </div>
+          <pre><code>function testInput(re, str) {
+  const index = str.search(re);
+  if (index !== -1) {
+    console.log(`"${str}" містить шаблон ${re} на індексі ${index}`);
+  } else {
+    console.log(`"${str}" не містить шаблон ${re}`);
+  }
+}
+
+const testString = "hey JuDe";
+const re = /[A-Z]/g;
+
+testInput(re, testString); // "hey JuDe" містить шаблон /[A-Z]/g на індексі 4 (літера "J")</code></pre>
+        </div>
+        <div class="conversion-result">
+          <input
+            id="rx-510-in"
+            type="text"
+            value="hey JuDe"
+            style="
+              padding: 7px 10px;
+              border: 1px solid #cbd5e1;
+              border-radius: 6px;
+              margin-right: 6px;
+            "
+          />
+          <button id="rx-510-btn" type="button" style="background: #2563eb">
+            🔎 Знайти індекс першої великої літери (/[A-Z]/)
+          </button>
+          <div
+            id="rx-510-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+
+        <!-- Підрозділ 5.11: Метод String.prototype.replace() -->
+        <h3>
+          5.11. Метод <code>str.replace(pattern, replacement)</code> — заміна за
+          шаблоном, <code>$1/$2</code> та функція-замінювач
+        </h3>
+        <p>
+          Метод
+          <strong><code>str.replace(regexp|substr, newSubStr|fn)</code></strong>
+          повертає <strong>новий рядок</strong>, у якому знайдені за шаблоном
+          фрагменти замінені на новий текст або на результат виклику
+          функції-обробника.
+        </p>
+
+        <!-- Таблиця спецсимволів заміни зі статті MDN -->
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Спецшаблон у рядку заміни</th>
+              <th>Що підставляє замість себе</th>
+              <th>Приклад</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>$1</code>, <code>$2</code>, ...</td>
+              <td>
+                Текст із 1-ї, 2-ї та наступних круглих дужок
+                <code>(...)</code> шаблону
+              </td>
+              <td>
+                <code>"Джон Сміт".replace(/(\S+)\s(\S+)/, "$2, $1")</code> →
+                <code>"Сміт, Джон"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>$&amp;</code></td>
+              <td>Увесь знайдений фрагмент цілком</td>
+              <td>
+                <code>"JS".replace(/JS/, "[$&amp;]")</code> →
+                <code>"[JS]"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>$$</code></td>
+              <td>Вставляє звичайний символ долара <code>$</code></td>
+              <td>
+                <code>"100".replace(/\d+/, "$$$&amp;")</code> →
+                <code>"$100"</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >Чому для <code>toLowerCase()</code> або математики потрібна саме
+            функція в <code>replace()</code>?</strong
+          >
+          <p>
+            Вираз
+            <code
+              >"borderTop".replace(/[A-Z]/g, "-" + "$&amp;".toLowerCase())</code
+            >
+            <b>не спрацює</b>, бо JS спочатку виконає
+            <code>"$&amp;".toLowerCase()</code> (що залишиться
+            <code>"$&amp;"</code>), і лише потім підставить літеру! Тому для
+            перетворень на льоту другим аргументом передають
+            <strong>функцію</strong>:
+            <code>(match) =&gt; "-" + match.toLowerCase()</code>.
+          </p>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади коду зі статті MDN: глобальна заміна, обмін слів ($2, $1)
+            та функція-обробник
+          </div>
+          <pre><code>// 1. Заміна всіх входжень без урахування регістру (прапорці gi):
+const str = "Яблука круглі та яблука соковиті.";
+console.log(str.replace(/яблука/gi, "апельсини"));
+// "апельсини круглі та апельсини соковиті."
+
+// 2. Обмін слів місцями за допомогою $1 та $2:
+console.log("Джон Сміт".replace(/([А-ЯІЇЄа-яіїє]+)\s([А-ЯІЇЄа-яіїє]+)/, "$2, $1"));
+// "Сміт, Джон"
+
+// 3. Перетворення camelCase у kebab-case за допомогою функції:
+function styleHyphenFormat(propertyName) {
+  return propertyName.replace(/[A-Z]/g, (match) =&gt; "-" + match.toLowerCase());
+}
+console.log(styleHyphenFormat("borderTop")); // "border-top"
+
+// 4. Конвертація градусів Фаренгейта у Цельсій на льоту:
+function f2c(text) {
+  return text.replace(/(\d+(?:\.\d*)?)F\b/g, (match, p1) =&gt; ((p1 - 32) * 5) / 9 + "C");
+}
+console.log(f2c("Температура води: 212F")); // "Температура води: 100C"</code></pre>
+        </div>
+        <div class="conversion-result">
+          <button
+            id="rx-511-swap-btn"
+            type="button"
+            style="background: #15803d"
+          >
+            🔄 Поміняти місцями "Джон Сміт" ($2, $1)
+          </button>
+          <button id="rx-511-css-btn" type="button" style="background: #7c3aed">
+            🎨 Перетворити "borderTop" → "border-top"
+          </button>
+          <button
+            id="rx-511-temp-btn"
+            type="button"
+            style="background: #d97706"
+          >
+            🌡️ Конвертувати "212F" → "100C"
+          </button>
+          <div
+            id="rx-511-out"
+            style="margin-top: 8px; font-family: monospace; font-weight: bold"
+          ></div>
+        </div>
+        <!-- Підрозділ 5.12: Модифікатори (прапорці), діапазони та таблиця спецсимволів RegExp -->
+        <h3>
+          5.12. Модифікатори (прапорці <code>i, g, m, s</code>), діапазони
+          <code>[abc]</code> та шпаргалка спецсимволів
+        </h3>
+        <p>
+          Щоб зробити регулярні вирази гнучкими, після закриваючого слеша
+          <code>/шаблон/прапорці</code> додають <strong>модифікатори</strong>, а
+          всередині шаблону використовують <strong>діапазони символів</strong>,
+          <strong>квантифікатори</strong> та <strong>класи символів</strong>.
+        </p>
+
+        <!-- Таблиця 1: 4 головні модифікатори (прапорці) зі слайдів -->
+        <h4>1. Чотири головні прапорці (модифікатори) зі слайдів</h4>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Прапорець</th>
+              <th>Назва</th>
+              <th>Що змінює в пошуку</th>
+              <th>Приклад зі слайду</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>i</code></td>
+              <td>Ignore Case (Регістр)</td>
+              <td>
+                Ігнорує різницю між великими та малими літерами (<code
+                  >A === a</code
+                >)
+              </td>
+              <td>
+                <code>"abbc".match(/ABBC/i)</code> → знайде <code>"abbc"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>g</code></td>
+              <td>Global (Глобальний)</td>
+              <td>Шукає <b>УСІ</b> збіги у рядку замість зупинки на першому</td>
+              <td>
+                <code>"abbc abbc".match(/abbc/g)</code> →
+                <code>["abbc", "abbc"]</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>m</code></td>
+              <td>Multiline (Багаторядковий)</td>
+              <td>
+                Якорі <code>^</code> та <code>$</code> починають спрацьовувати
+                на початку та в кінці <b>кожного рядка</b> (після
+                <code>\n</code>)
+              </td>
+              <td>
+                <code>"123\nabbc".match(/^abbc/gm)</code> → знайде
+                <code>"abbc"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>s</code></td>
+              <td>DotAll (Точка для <code>\n</code>)</td>
+              <td>
+                Дозволяє точці <code>.</code> збігатися навіть із символом
+                переносу рядка <code>\n</code>
+              </td>
+              <td>
+                <code>"ab\nbc".match(/ab.bc/s)</code> → знайде
+                <code>"ab\nbc"</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Таблиця 2: Головні спецсимволи, діапазони та квантифікатори з MDN -->
+        <h4>
+          2. Шпаргалка головних спецсимволів, діапазонів та квантифікаторів
+          (MDN)
+        </h4>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Символ / Конструкція</th>
+              <th>Значення</th>
+              <th>Приклад</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>^</code> та <code>$</code></td>
+              <td>Початок (<code>^</code>) та кінець (<code>$</code>) рядка</td>
+              <td><code>/^A/</code> («An E»), <code>/t$/</code> («eat»)</td>
+            </tr>
+            <tr>
+              <td><code>.</code></td>
+              <td>
+                Будь-який одиночний символ (крім переносу рядка <code>\n</code>)
+              </td>
+              <td><code>/.n/</code> → <code>"an"</code>, <code>"on"</code></td>
+            </tr>
+            <tr>
+              <td><code>\d</code> / <code>\D</code></td>
+              <td>
+                Цифра <code>[0-9]</code> / Будь-який НЕ-цифровий символ
+                <code>[^0-9]</code>
+              </td>
+              <td><code>/\d/</code> у <code>"B2"</code> → <code>"2"</code></td>
+            </tr>
+            <tr>
+              <td><code>\w</code> / <code>\W</code></td>
+              <td>
+                Літера, цифра або <code>_</code> <code>[A-Za-z0-9_]</code> / Усе
+                інше
+              </td>
+              <td><code>/\w/</code> у <code>"$5"</code> → <code>"5"</code></td>
+            </tr>
+            <tr>
+              <td><code>\s</code> / <code>\S</code></td>
+              <td>
+                Пробільний символ (пробіл, таб <code>\t</code>, <code>\n</code>)
+                / НЕ-пробіл
+              </td>
+              <td>
+                <code>/\s\w*/</code> у <code>"foo bar"</code> →
+                <code>" bar"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>\b</code> / <code>\B</code></td>
+              <td>Межа слова / Не межа слова</td>
+              <td>
+                <code>/\bmoo/</code> у <code>"moon"</code> → <code>"moo"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>*</code>, <code>+</code>, <code>?</code></td>
+              <td>
+                <code>*</code> — 0 або більше разів; <code>+</code> — 1 або
+                більше; <code>?</code> — 0 або 1 раз (або робить квантифікатор
+                «нежадібним»: <code>\d+?</code>)
+              </td>
+              <td>
+                <code>/ab*c/</code> → <code>"ac"</code>, <code>"abc"</code>,
+                <code>"abbbbc"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>{n}</code>, <code>{n,m}</code></td>
+              <td>
+                Рівно <code>n</code> разів або від <code>n</code> до
+                <code>m</code> разів
+              </td>
+              <td><code>/\d{4}/</code> (4 цифри), <code>/a{1,3}/</code></td>
+            </tr>
+            <tr>
+              <td><code>[abc]</code> та <code>[^abc]</code></td>
+              <td>
+                Будь-який символ із дужок / Будь-який символ,
+                <b>КРІМ</b> вказаних у дужках
+              </td>
+              <td>
+                <code>"a-b-c".match(/[^abc]/g)</code> → <code>["-", "-"]</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>x|y</code> та <code>(x)</code> / <code>(?:x)</code></td>
+              <td>
+                АБО (<code>green|red</code>); <code>(x)</code> — запам'ятовуючі
+                дужки; <code>(?:x)</code> — без запам'ятовування
+              </td>
+              <td><code>/(foo)/</code> зберігає у <code>match[1]</code></td>
+            </tr>
+            <tr>
+              <td><code>x(?=y)</code> та <code>x(?!y)</code></td>
+              <td>
+                Позитивне та негативне випередження (перевіряє, що йде після
+                <code>x</code>, не включаючи в результат)
+              </td>
+              <td><code>/Jack(?=Sprat)/</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Візуалізатор для чайників: Інтерактивний тестер прапорців (i, g, m, s) та діапазонів [abc] / [^abc] -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Живий тренажер прапорців (<code>i, g, m, s</code>) та діапазонів
+            (<code>[abc]</code> / <code>[^abc]</code>):</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 10px 0 12px 0;
+            "
+          >
+            <button id="rx-512-i-btn" type="button" style="background: #2563eb">
+              🔤 Прапорець i (/ABBC/i)
+            </button>
+            <button id="rx-512-g-btn" type="button" style="background: #15803d">
+              🔁 Прапорець g (/abbc/g)
+            </button>
+            <button id="rx-512-m-btn" type="button" style="background: #7c3aed">
+              📑 Прапорець m (/^abbc/gm)
+            </button>
+            <button
+              id="rx-512-range-in-btn"
+              type="button"
+              style="background: #0284c7"
+            >
+              🎯 Діапазон /[abc]/g
+            </button>
+            <button
+              id="rx-512-range-out-btn"
+              type="button"
+              style="background: #d97706"
+            >
+              🚫 Інверсія /[^abc]/g
+            </button>
+          </div>
+          <div
+            id="rx-512-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни будь-яку кнопку вище, щоб побачити підсвічені
+            <mark
+              style="background: #fde047; padding: 1px 5px; border-radius: 4px"
+              >жовтим</mark
+            >
+            знайдені збіги!
+          </div>
+        </div>
+        <!-- Підрозділ 5.13: Квантифікатори та розбір практичних прикладів зі слайдів -->
+        <h3>
+          5.13. Квантифікатори кількості (<code>{N}</code>, <code>{N,M}</code>,
+          <code>+</code>, <code>*</code>, <code>?</code>) та приклади зі слайдів
+        </h3>
+        <p>
+          <strong>Квантифікатори</strong> вказують,
+          <em>скільки саме разів</em> має повторитися попередній символ або
+          група, а <strong>якорі <code>^</code> та <code>$</code></strong>
+          прив'язують шаблон до початку та кінця всього рядка.
+        </p>
+
+        <!-- Таблиця квантифікаторів та якорів зі слайду -->
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис</th>
+              <th>Значення</th>
+              <th>Еквівалент / Приклад</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>X{N}</code></td>
+              <td>Рівно <code>N</code> збігів підряд</td>
+              <td><code>\d{3}</code> — рівно 3 цифри (<code>"123"</code>)</td>
+            </tr>
+            <tr>
+              <td><code>X{N,M}</code></td>
+              <td>Від <code>N</code> до <code>M</code> збігів включно</td>
+              <td>
+                <code>\w{1,4}</code> — від 1 до 4 символів (<code>"bbb"</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>X{N,}</code></td>
+              <td>Від <code>N</code> і більше збігів</td>
+              <td><code>[a-z]{1,}</code> — 1 або більше малих літер</td>
+            </tr>
+            <tr>
+              <td><code>X+</code></td>
+              <td>1 або більше збігів</td>
+              <td>Повний аналог <code>X{1,}</code></td>
+            </tr>
+            <tr>
+              <td><code>X*</code></td>
+              <td>0 або більше збігів (символ може бути відсутнім)</td>
+              <td>Повний аналог <code>X{0,}</code> (напр. <code>\w*</code>)</td>
+            </tr>
+            <tr>
+              <td><code>X?</code></td>
+              <td>0 або 1 збіг (необов'язковий символ)</td>
+              <td>Повний аналог <code>X{0,1}</code></td>
+            </tr>
+            <tr>
+              <td><code>^X</code> та <code>X$</code></td>
+              <td>
+                <code>^</code> — початок рядка; <code>$</code> — кінець рядка
+              </td>
+              <td>
+                <code>/^[A-Z][a-z]{1,} [A-Z][a-z]{1,}$/</code> — весь рядок є
+                Ім'ям та Прізвищем
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Приклади коду зі слайдів -->
+        <div class="code-example">
+          <div class="code-title">
+            Три приклади зі слайдів: комбінації діапазонів і квантифікаторів
+          </div>
+          <pre><code>// 1. Пошук "цифра + пробіл + літера від a до s":
+const str1 = "apple, potato, 123 banana";
+console.log(str1.match(/[0-9]\s[a-s]/g)); // ["3 b"]
+
+// 2. Витягування Імені та Прізвища з великої літери посеред сміття:
+const str2 = "!@#$%^&amp;*()_+ asdTest User ASD 123456789 asd123";
+const namePattern = /[A-Z][a-z]{1,}\s[A-Z][a-z]{1,}/;
+console.log(str2.match(namePattern)[0]); // "Test User"
+
+// 3. Складний шаблон із кількома квантифікаторами:
+const str3 = "123 bbb 321 aaa";
+const complexPattern = /\d{3} \w{1,4} \d{3} \w*/;
+console.log(str3.match(complexPattern)[0]); // "123 bbb 321 aaa"
+
+// 4. Об'єктна модель RegExp:
+const lit = /^[A-Z][a-z]{1,} [A-Z][a-z]{1,}$/;
+const obj = new RegExp("^[A-Z][a-z]{1,} [A-Z][a-z]{1,}$");
+console.log(typeof lit, typeof obj, lit === obj); // "object" "object" false</code></pre>
+        </div>
+
+        <!-- Живий візуалізатор 3 прикладів зі слайдів з жовтим підсвічуванням -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Інтерактивний розбір 3 прикладів зі слайдів (натисни
+            кнопку):</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 10px 0 12px 0;
+            "
+          >
+            <button id="rx-513-ex1" type="button" style="background: #2563eb">
+              1️⃣ /[0-9]\s[a-s]/g ("3 b")
+            </button>
+            <button id="rx-513-ex2" type="button" style="background: #15803d">
+              2️⃣ Пошук "Test User" у рядку
+            </button>
+            <button id="rx-513-ex3" type="button" style="background: #7c3aed">
+              3️⃣ /\d{3} \w{1,4} \d{3} \w*/
+            </button>
+          </div>
+          <div
+            id="rx-513-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити підсвічений
+            <mark
+              style="background: #fde047; padding: 1px 5px; border-radius: 4px"
+              >жовтим</mark
+            >
+            фрагмент та покрокове пояснення!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 6: Cookies та JSON (JSON.stringify / JSON.parse) -->
+      <section class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>6. Cookies та формат JSON (JSON.stringify / JSON.parse)</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Cookies (кукіси)</strong> — це невеликі рядки даних (до
+          <strong>4 КБ</strong>), які зберігаються безпосередньо в браузері та
+          <strong>автоматично відправляються на сервер</strong> у заголовку
+          <code>Cookie</code> з кожним HTTP-запитом (найчастіше для
+          аутентифікації та <code>sessionId</code>).
+        </p>
+
+        <!-- Блок: Що відбувається під капотом -->
+        <div class="function-summary">
+          <strong
+            >Що відбувається під капотом у Cookies та чому потрібен
+            <code>encodeURIComponent</code>?</strong
+          >
+          <ul>
+            <li>
+              <b>1. Як працює вхід на сайт:</b> після логіну сервер повертає
+              заголовок <code>Set-Cookie: sessionId=xyz123</code>. Браузер
+              запам'ятовує його і сам прикріплює
+              <code>Cookie: sessionId=xyz123</code> до кожного наступного
+              запиту, щоб сервер впізнавав користувача.
+            </li>
+            <li>
+              <b>2. Жорсткі ліміти:</b> розмір однієї cookie — не більше
+              <b>4 КБ</b>, кількість на один домен — близько <b>20–50 штук</b>.
+            </li>
+            <li>
+              <b>3. Обов'язкове кодування пробілів і кирилиці:</b> спецсимволи
+              (пробіли, <code>;</code>, <code>=</code>) ламають формат кукі,
+              тому ім'я та значення пропускають через
+              <code>encodeURIComponent()</code>.
+            </li>
+            <li>
+              <b
+                >4. Час життя (<code>max-age</code> або
+                <code>expires</code>):</b
+              >
+              без цих параметрів кукі видалиться одразу після закриття браузера.
+              <code>max-age=3600</code> означає «жити 3600 секунд (1 годину)».
+            </li>
+          </ul>
+        </div>
+
+        <!-- Приклад коду Cookies зі слайду -->
+        <h3>6.1. Робота з <code>document.cookie</code> та часом життя</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: безпечний запис cookie з encodeURIComponent та max-age
+          </div>
+          <pre><code>// Кодуємо кирилицю та пробіли (інакше рядок cookie може зламатися!):
+const name = encodeURIComponent("user");
+const value = encodeURIComponent("Привіт світ");
+
+// Записуємо cookie з часом життя 1 година (3600 секунд):
+document.cookie = `${name}=${value}; max-age=3600; path=/`;
+
+// Або через точну дату закінчення (expires у форматі UTC):
+const date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // +7 днів
+document.cookie = `theme=dark; expires=${date.toUTCString()}; path=/`;
+
+console.log(decodeURIComponent(document.cookie));</code></pre>
+        </div>
+
+        <!-- Підрозділ 6.2: JSON.stringify та JSON.parse -->
+        <h3>
+          6.2. Формат <code>JSON</code>: як упакувати об'єкт у рядок і
+          розпакувати назад
+        </h3>
+        <p>
+          Усі браузерні сховища (<code>localStorage</code>,
+          <code>sessionStorage</code>, <code>cookie</code>) вміють зберігати
+          <strong>лише звичайні рядки (<code>string</code>)</strong>. Щоб
+          зберегти об'єкт або масив, використовують два методи:
+          <strong><code>JSON.stringify(obj)</code></strong> (об'єкт ➡️ рядок) та
+          <strong><code>JSON.parse(str)</code></strong> (рядок ➡️ об'єкт).
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду зі слайду: перетворення об'єкта teacher у JSON і назад
+          </div>
+          <pre><code>const teacher = {
+  name: "Anton",
+  age: 30,
+  isAdmin: true,
+  courses: ["html", "css", "js", "react"]
+};
+
+// 1. Упаковуємо об'єкт у JSON-рядок:
+const strJSON = JSON.stringify(teacher);
+console.log(typeof strJSON); // "string"
+
+// 2. Розпаковуємо JSON-рядок назад у живий JS-об'єкт:
+const objJSON = JSON.parse(strJSON);
+console.log(typeof objJSON, objJSON.name); // "object" "Anton"</code></pre>
+        </div>
+
+        <!-- Живий тренажер JSON.stringify / JSON.parse -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Живий тренажер пакування <code>JSON.stringify()</code> та
+            <code>JSON.parse()</code>:</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 10px 0 12px 0;
+            "
+          >
+            <button
+              id="json-pack-btn"
+              type="button"
+              style="background: #2563eb"
+            >
+              📦 1. JSON.stringify(teacher) (Упакувати в рядок)
+            </button>
+            <button
+              id="json-unpack-btn"
+              type="button"
+              style="background: #15803d"
+            >
+              📂 2. JSON.parse(strJSON) (Розпакувати в об'єкт)
+            </button>
+          </div>
+          <div
+            id="json-vis-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку 1, щоб побачити, як живий об'єкт перетворюється на
+            JSON-рядок!
+          </div>
+        </div>
+      </section>
+      <!-- Секція 7: Web Storage (localStorage та sessionStorage) -->
+      <section id="web-storage" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>7. Web Storage: localStorage проти sessionStorage</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Web Storage API</strong> надає два сучасні сховища в браузері
+          (об'ємом близько <strong>5–10 МБ</strong> на домен), які працюють за
+          принципом <strong>ключ / значення</strong> і, на відміну від Cookies,
+          <strong>ніколи не відправляються на сервер автоматично</strong>.
+        </p>
+
+        <!-- Порівняльна таблиця Cookies vs localStorage vs sessionStorage -->
+        <h3>
+          7.1. Головна таблиця порівняння: Cookies vs localStorage vs
+          sessionStorage
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th><code>Cookies</code></th>
+              <th><code>localStorage</code></th>
+              <th><code>sessionStorage</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Максимальний об'єм</strong></td>
+              <td>~4 КБ</td>
+              <td>~5–10 МБ</td>
+              <td>~5–10 МБ</td>
+            </tr>
+            <tr>
+              <td><strong>Скільки живуть дані?</strong></td>
+              <td>Поки не мине <code>max-age</code> / <code>expires</code></td>
+              <td>
+                <b>Вічно</b> (навіть після перезавантаження ПК і закриття
+                браузера)
+              </td>
+              <td>
+                <b>Тільки в межах поточної вкладки</b> (зникають при закритті
+                вкладки)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Спільний доступ між вкладками</strong></td>
+              <td>Так (для одного домену)</td>
+              <td>Так (усі вкладки одного сайту бачать ті самі дані)</td>
+              <td><b>Ні!</b> Кожна вкладка має своє ізольоване сховище</td>
+            </tr>
+            <tr>
+              <td><strong>Відправка на сервер</strong></td>
+              <td>Автоматично з кожним HTTP-запитом</td>
+              <td>Ні (зберігаються локально у клієнта)</td>
+              <td>Ні (зберігаються локально у клієнта)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Таблиця 5 методів Web Storage зі слайду -->
+        <h3>
+          7.2. П'ять однакових методів для <code>localStorage</code> та
+          <code>sessionStorage</code>
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Метод / Властивість</th>
+              <th>Що робить</th>
+              <th>Приклад</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>setItem(key, value)</code></td>
+              <td>Зберігає пару ключ / значення (рядок)</td>
+              <td><code>localStorage.setItem("username", "John")</code></td>
+            </tr>
+            <tr>
+              <td><code>getItem(key)</code></td>
+              <td>
+                Повертає значення за ключем або <code>null</code>, якщо ключа
+                немає
+              </td>
+              <td>
+                <code>localStorage.getItem("username")</code> →
+                <code>"John"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>removeItem(key)</code></td>
+              <td>Видаляє один конкретний запис за ключем</td>
+              <td><code>localStorage.removeItem("email")</code></td>
+            </tr>
+            <tr>
+              <td><code>clear()</code></td>
+              <td>Повністю очищає все сховище для поточного сайту</td>
+              <td><code>localStorage.clear()</code></td>
+            </tr>
+            <tr>
+              <td><code>length</code></td>
+              <td>Повертає кількість збережених ключів у сховищі</td>
+              <td><code>localStorage.length</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Приклад коду зі слайду -->
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: збереження об'єкта та базові операції зі сховищем
+          </div>
+          <pre><code>// 1. Збереження об'єкта в sessionStorage через JSON.stringify:
+const teacher = { name: "Anton", age: 30, isAdmin: true };
+sessionStorage.setItem("test", JSON.stringify(teacher));
+
+// Отримуємо та розпаковуємо назад через JSON.parse:
+const savedTeacher = JSON.parse(sessionStorage.getItem("test"));
+console.log(savedTeacher.name); // "Anton"
+
+// 2. Робота з localStorage:
+localStorage.setItem("username", "John");
+localStorage.setItem("email", "john@example.com");
+
+console.log(localStorage.getItem("username")); // "John"
+console.log(localStorage.length);              // 2
+
+localStorage.removeItem("email"); // Видаляємо лише email
+// localStorage.clear();          // Повне очищення</code></pre>
+        </div>
+
+        <!-- Живий інтерактивний менеджер localStorage та sessionStorage -->
+        <h3>
+          7.3. Візуалізатор для чайників: живий менеджер
+          <code>localStorage</code> та <code>sessionStorage</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div>
+              <label
+                for="st-key-in"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >🔑 Ключ (key):</label
+              >
+              <input
+                id="st-key-in"
+                type="text"
+                value="username"
+                style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 6px;
+                "
+              />
+            </div>
+            <div>
+              <label
+                for="st-val-in"
+                style="display: block; font-weight: bold; margin-bottom: 4px"
+                >📝 Значення (value):</label
+              >
+              <input
+                id="st-val-in"
+                type="text"
+                value="John"
+                style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid #cbd5e1;
+                  border-radius: 6px;
+                "
+              />
+            </div>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 14px;
+            "
+          >
+            <button
+              id="st-save-local"
+              type="button"
+              style="background: #15803d"
+            >
+              💾 Зберегти в localStorage
+            </button>
+            <button
+              id="st-save-session"
+              type="button"
+              style="background: #2563eb"
+            >
+              ⏱️ Зберегти в sessionStorage
+            </button>
+            <button id="st-save-json" type="button" style="background: #7c3aed">
+              📦 Зберегти об'єкт teacher (JSON)
+            </button>
+            <button id="st-clear-all" type="button" style="background: #dc2626">
+              🗑️ Очистити обидва сховища
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+              gap: 12px;
+            "
+          >
+            <div
+              style="
+                border: 2px solid #16a34a;
+                background: #f0fdf4;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>💾 localStorage (живе вічно):</strong>
+              <div
+                id="st-local-view"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-size: 0.9em;
+                "
+              >
+                (порожньо)
+              </div>
+            </div>
+
+            <div
+              style="
+                border: 2px solid #2563eb;
+                background: #eff6ff;
+                padding: 12px;
+                border-radius: 8px;
+              "
+            >
+              <strong>⏱️ sessionStorage (тільки ця вкладка):</strong>
+              <div
+                id="st-session-view"
+                style="
+                  margin-top: 6px;
+                  font-family: monospace;
+                  font-size: 0.9em;
+                "
+              >
+                (порожньо)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>My Cheat Sheets © 2026</p>
+    </footer>
+    <script>
+      // =========================================================================
+      // 1. Візуалізатор HTML-валідації (:valid / :invalid)
+      // =========================================================================
+      (() => {
+        const userInput = document.getElementById("vis-val-user");
+        const userHint = document.getElementById("vis-user-hint");
+        const pinInput = document.getElementById("vis-val-pin");
+        const pinHint = document.getElementById("vis-pin-hint");
+
+        if (userInput && userHint) {
+          userInput.addEventListener("input", () => {
+            const isValid = /^\w{3,16}$/.test(userInput.value);
+            userInput.style.borderColor = isValid ? "#16a34a" : "#dc2626";
+            userInput.style.backgroundColor = isValid ? "#dcfce7" : "#fee2e2";
+            userHint.style.color = isValid ? "#166534" : "#991b1b";
+            userHint.textContent = isValid
+              ? "✅ :valid — відповідає шаблону \\w{3,16}"
+              : "❌ :invalid — потрібно від 3 до 16 латинських символів або цифр!";
+          });
+        }
+
+        if (pinInput && pinHint) {
+          pinInput.addEventListener("input", () => {
+            const isValid = /^\d{4}$/.test(pinInput.value);
+            pinInput.style.borderColor = isValid ? "#16a34a" : "#dc2626";
+            pinInput.style.backgroundColor = isValid ? "#dcfce7" : "#fee2e2";
+            pinHint.style.color = isValid ? "#166534" : "#991b1b";
+            pinHint.textContent = isValid
+              ? "✅ :valid — рівно 4 цифри (\\d{4})!"
+              : `❌ :invalid — зараз символів: ${pinInput.value.length}, потрібно рівно 4 цифри!`;
+          });
+        }
+      })();
+
+      // =========================================================================
+      // 2. Візуалізатор подій input проти change
+      // =========================================================================
+      (() => {
+        const field = document.getElementById("vis-ev-field");
+        const inputVal = document.getElementById("ev-input-val");
+        const changeVal = document.getElementById("ev-change-val");
+        if (!field || !inputVal || !changeVal) return;
+
+        let inputCount = 0;
+        let changeCount = 0;
+
+        field.addEventListener("input", () => {
+          inputCount++;
+          inputVal.textContent = `Спрацювань: ${inputCount} | Значення: "${field.value}"`;
+        });
+
+        field.addEventListener("change", () => {
+          changeCount++;
+          changeVal.textContent = `Спрацювань: ${changeCount} | Значення: "${field.value}"`;
+        });
+      })();
+      // =========================================================================
+      // 3. Візуалізатор GET vs POST у формах
+      // =========================================================================
+      (() => {
+        const resBox = document.getElementById("gp-result-box");
+        const btnGet = document.getElementById("vis-send-get");
+        const btnPost = document.getElementById("vis-send-post");
+        if (!resBox || !btnGet || !btnPost) return;
+
+        function getValues() {
+          const name = document.getElementById("gp-name")?.value || "";
+          const email = document.getElementById("gp-email")?.value || "";
+          const message = document.getElementById("gp-msg")?.value || "";
+          return { name, email, message };
+        }
+
+        btnGet.addEventListener("click", () => {
+          const data = getValues();
+          const query = new URLSearchParams(data).toString();
+          resBox.style.borderColor = "#d97706";
+          resBox.style.backgroundColor = "#fef9c3";
+          resBox.style.color = "#854d0e";
+          resBox.innerHTML =
+            `<strong>🔍 HTTP GET (Усе летить у URL-адресі!):</strong><br>` +
+            `http://test.com{query}`;
+        });
+
+        btnPost.addEventListener("click", () => {
+          const data = getValues();
+          resBox.style.borderColor = "#16a34a";
+          resBox.style.backgroundColor = "#dcfce7";
+          resBox.style.color = "#166534";
+          resBox.innerHTML =
+            `<strong>🔒 HTTP POST (Адреса чиста: /server-endpoint):</strong><br>` +
+            `Тіло запиту (Body): ${JSON.stringify(data)}`;
+        });
+      })();
+
+      // =========================================================================
+      // 4. Практика: Повзунок розміру зображення через addEventListener("input")
+      // =========================================================================
+      (() => {
+        const rangeInput = document.getElementById("vis-range-size");
+        const pic = document.getElementById("vis-range-pic");
+        const badge = document.getElementById("vis-range-badge");
+        if (!rangeInput || !pic || !badge) return;
+
+        rangeInput.addEventListener("input", () => {
+          const multiplier = Number(rangeInput.value);
+          const newWidth = 120 * multiplier;
+          pic.setAttribute("width", newWidth);
+          badge.textContent = `${multiplier}x (${newWidth}px)`;
+        });
+      })();
+      // =========================================================================
+      // 5. Інтерактивна лабораторія RegExp (test та match)
+      // =========================================================================
+      (() => {
+        const patternInput = document.getElementById("rx-pattern-input");
+        const sampleInput = document.getElementById("rx-sample-input");
+        const outCard = document.getElementById("rx-output-card");
+        const testLine = document.getElementById("rx-test-line");
+        const matchLine = document.getElementById("rx-match-line");
+
+        if (
+          !patternInput ||
+          !sampleInput ||
+          !outCard ||
+          !testLine ||
+          !matchLine
+        )
+          return;
+
+        function evaluateRegex() {
+          const rawPattern = patternInput.value;
+          const sample = sampleInput.value;
+
+          try {
+            const reg = new RegExp(rawPattern);
+            const isMatch = reg.test(sample);
+            const matchRes = sample.match(reg);
+
+            if (isMatch) {
+              outCard.style.borderColor = "#16a34a";
+              outCard.style.backgroundColor = "#dcfce7";
+              testLine.style.color = "#166534";
+              testLine.textContent = `✅ reg.test("${sample}") → true (Шаблон підійшов!)`;
+              matchLine.textContent = `🔍 "${sample}".match(/${rawPattern}/) → ${JSON.stringify(matchRes)}`;
+            } else {
+              outCard.style.borderColor = "#dc2626";
+              outCard.style.backgroundColor = "#fee2e2";
+              testLine.style.color = "#991b1b";
+              testLine.textContent = `❌ reg.test("${sample}") → false (Не відповідає шаблону)`;
+              matchLine.textContent = `🔍 "${sample}".match(/${rawPattern}/) → null`;
+            }
+          } catch (err) {
+            outCard.style.borderColor = "#d97706";
+            outCard.style.backgroundColor = "#fef9c3";
+            testLine.style.color = "#92400e";
+            testLine.textContent = `⚠️ Синтаксична помилка в шаблоні RegExp: ${err.message}`;
+            matchLine.textContent = "";
+          }
+        }
+
+        patternInput.addEventListener("input", evaluateRegex);
+        sampleInput.addEventListener("input", evaluateRegex);
+
+        document.querySelectorAll(".rx-preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            patternInput.value = btn.dataset.pattern;
+            sampleInput.value = btn.dataset.sample;
+            evaluateRegex();
+          });
+        });
+
+        evaluateRegex();
+      })(); // =========================================================================
+      // СЕКЦІЯ 5: Зрозумілий візуальний вивід для підрозділів 5.3 — 5.11 (RegExp)
+      // =========================================================================
+      (() => {
+        // Допоміжна функція для гарної плашки виводу
+        function renderBadgeBox(el, color, bg, html) {
+          if (!el) return;
+          el.style.marginTop = "10px";
+          el.style.padding = "10px 14px";
+          el.style.borderRadius = "8px";
+          el.style.borderLeft = `4px solid ${color}`;
+          el.style.backgroundColor = bg;
+          el.style.color = "#1e293b";
+          el.style.fontFamily = "inherit";
+          el.style.fontWeight = "normal";
+          el.innerHTML = html;
+        }
+
+        // --- 5.3. Лабораторія RegExp (test та match) ---
+        const patternInput = document.getElementById("rx-pattern-input");
+        const sampleInput = document.getElementById("rx-sample-input");
+        const outCard = document.getElementById("rx-output-card");
+        const testLine = document.getElementById("rx-test-line");
+        const matchLine = document.getElementById("rx-match-line");
+
+        function evaluateRegex() {
+          if (
+            !patternInput ||
+            !sampleInput ||
+            !outCard ||
+            !testLine ||
+            !matchLine
+          )
+            return;
+          const rawPattern = patternInput.value;
+          const sample = sampleInput.value;
+          try {
+            const reg = new RegExp(rawPattern);
+            const isMatch = reg.test(sample);
+            const matchRes = sample.match(reg);
+
+            outCard.style.borderColor = isMatch ? "#16a34a" : "#dc2626";
+            outCard.style.backgroundColor = isMatch ? "#dcfce7" : "#fee2e2";
+            testLine.style.color = isMatch ? "#166534" : "#991b1b";
+
+            if (isMatch) {
+              const highlighted = sample.replace(
+                reg,
+                (m) =>
+                  `<mark style="background:#fde047; padding:1px 5px; border-radius:4px; font-weight:bold;">${m}</mark>`,
+              );
+              testLine.innerHTML = `✅ <b>Перевірка пройдена (<code>true</code>)</b> — рядок відповідає шаблону`;
+              matchLine.innerHTML = `🔦 Знайдено у тексті: <b>${highlighted}</b> (позиція збігу: індекс <b>${matchRes.index}</b>)`;
+            } else {
+              testLine.innerHTML = `❌ <b>Перевірку не пройдено (<code>false</code>)</b> — рядок не підходить під шаблон`;
+              matchLine.innerHTML = `🔦 Метод <code>match()</code> повернув <b><code>null</code></b> (збігів немає)`;
+            }
+          } catch (err) {
+            outCard.style.borderColor = "#d97706";
+            outCard.style.backgroundColor = "#fef9c3";
+            testLine.style.color = "#92400e";
+            testLine.textContent = `⚠️ Помилка в записі шаблону: ${err.message}`;
+            matchLine.textContent = "";
+          }
+        }
+
+        if (patternInput && sampleInput) {
+          patternInput.addEventListener("input", evaluateRegex);
+          sampleInput.addEventListener("input", evaluateRegex);
+          document.querySelectorAll(".rx-preset-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              patternInput.value = btn.dataset.pattern;
+              sampleInput.value = btn.dataset.sample;
+              evaluateRegex();
+            });
+          });
+          evaluateRegex();
+        }
+
+        // --- 5.4. Літерал проти конструктора new RegExp ---
+        document.getElementById("rx-54-btn")?.addEventListener("click", () => {
+          const out = document.getElementById("rx-54-out");
+          const r1 = /\w+/;
+          const r2 = new RegExp("\\w+");
+          renderBadgeBox(
+            out,
+            "#2563eb",
+            "#eff6ff",
+            `⚖️ Порівняння <code>r1 === r2</code> дало: <strong style="color:#dc2626;">${r1 === r2}</strong><br>` +
+              `💡 <b>Чому так?</b> Хоча обидва шаблони однакові (<code>/\\w+/</code>), у пам'яті це <b>два різні об'єкти</b> (<code>typeof === "object"</code>).`,
+          );
+        });
+
+        // --- 5.5. Покроковий exec() та закладка lastIndex ---
+        const execStepBtn = document.getElementById("exec-step-btn");
+        const execResetBtn = document.getElementById("exec-reset-btn");
+        const execBox = document.getElementById("exec-vis-box");
+        if (execStepBtn && execResetBtn && execBox) {
+          const execStr = "аббвгдеабж";
+          let reExec = /аб*/g;
+          let callNum = 0;
+
+          execStepBtn.addEventListener("click", () => {
+            callNum++;
+            const res = reExec.exec(execStr);
+            if (res !== null) {
+              const before = execStr.slice(0, res.index);
+              const hit = res[0];
+              const after = execStr.slice(res.index + hit.length);
+              execBox.style.borderColor = "#16a34a";
+              execBox.style.backgroundColor = "#dcfce7";
+              execBox.style.color = "#166534";
+              execBox.innerHTML =
+                `<strong>Крок #${callNum}:</strong> знайдено <mark style="background:#fde047;padding:1px 5px;border-radius:4px;">${hit}</mark> у рядку: <code>${before}[${hit}]${after}</code><br>` +
+                `📍 Початок збігу: індекс <b>${res.index}</b> | 🔖 Закладка <code>lastIndex</code> пересунулась на: <b>${reExec.lastIndex}</b>`;
+            } else {
+              execBox.style.borderColor = "#d97706";
+              execBox.style.backgroundColor = "#fef9c3";
+              execBox.style.color = "#854d0e";
+              execBox.innerHTML =
+                `<strong>Крок #${callNum}:</strong> повернуто <b><code>null</code></b> — рядок перевірено до кінця, цикл <code>while</code> зупинився!<br>` +
+                `🔖 Закладка <code>lastIndex</code> автоматично обнулилася (<b>0</b>).`;
+              callNum = 0;
+            }
+          });
+
+          execResetBtn.addEventListener("click", () => {
+            reExec = /аб*/g;
+            callNum = 0;
+            execBox.style.borderColor = "#cbd5e1";
+            execBox.style.backgroundColor = "#f8fafc";
+            execBox.style.color = "#1e293b";
+            execBox.innerHTML =
+              "Скинуто! <code>re.lastIndex = 0</code>. Натисни «▶ Викликати myRe.exec(str)».";
+          });
+        }
+
+        // --- 5.6. Швидка булева перевірка test() ---
+        document.getElementById("rx-56-btn")?.addEventListener("click", () => {
+          const val = document.getElementById("rx-56-in")?.value || "";
+          const out = document.getElementById("rx-56-out");
+          const ok = /\d{4}/.test(val);
+          if (ok) {
+            const hl = val.replace(
+              /\d{4}/,
+              (m) =>
+                `<mark style="background:#fde047;padding:1px 5px;border-radius:4px;">${m}</mark>`,
+            );
+            renderBadgeBox(
+              out,
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>Результат: <code>true</code></b> — у тексті «${hl}» знайдено 4 цифри підряд!`,
+            );
+          } else {
+            renderBadgeBox(
+              out,
+              "#dc2626",
+              "#fee2e2",
+              `❌ <b>Результат: <code>false</code></b> — у рядку «${val}» немає 4 цифр підряд.`,
+            );
+          }
+        });
+
+        // --- 5.7. match() з прапорцем g та з іменованими групами ---
+        const sample57 =
+          "The quick brown fox jumps over the lazy dog. It barked.";
+        document
+          .getElementById("rx-57-g-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-57-out");
+            const list = sample57.match(/[A-Z]/g);
+            renderBadgeBox(
+              out,
+              "#2563eb",
+              "#eff6ff",
+              `📋 <b>Режим із прапорцем <code>g</code>:</b> зібрано всі великі літери в один список → <b>${list.join(", ")}</b> (всього ${list.length} шт., без деталей про групи).`,
+            );
+          });
+        document
+          .getElementById("rx-57-grp-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-57-out");
+            const found = sample57.match(/(?<animal>fox|cat) jumps over/);
+            renderBadgeBox(
+              out,
+              "#7c3aed",
+              "#f5f3ff",
+              `🎯 <b>Режим без <code>g</code> (детальне досьє першого збігу):</b><br>` +
+                `• Увесь знайдений шматок: <b>"${found[0]}"</b> (починається з індексу <b>${found.index}</b>)<br>` +
+                `• Іменована група <code>found.groups.animal</code> витягла слово: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${found.groups.animal}</mark>`,
+            );
+          });
+
+        // --- 5.8. matchAll() із дужковими групами ---
+        document.getElementById("rx-58-btn")?.addEventListener("click", () => {
+          const out = document.getElementById("rx-58-out");
+          const all = [..."test1test2".matchAll(/t(e)(st(\d?))/g)];
+          const html = all
+            .map(
+              (m, i) =>
+                `🔹 <b>Збіг #${i + 1}:</b> повністю <code>"${m[0]}"</code> (індекс ${m.index}) → ` +
+                `Група 1: <code>"${m[1]}"</code> | Група 2: <code>"${m[2]}"</code> | Група 3 (цифра): <b><code>"${m[3]}"</code></b>`,
+            )
+            .join("<br>");
+          renderBadgeBox(out, "#16a34a", "#dcfce7", html);
+        });
+      })();
+      // =========================================================================
+      // Підрозділи 5.9, 5.10 та 5.11: Зрозумілий візуальний вивід (split, search, replace)
+      // =========================================================================
+      (() => {
+        function renderBadgeBox(el, color, bg, html) {
+          if (!el) return;
+          el.style.marginTop = "10px";
+          el.style.padding = "10px 14px";
+          el.style.borderRadius = "8px";
+          el.style.borderLeft = `4px solid ${color}`;
+          el.style.backgroundColor = bg;
+          el.style.color = "#1e293b";
+          el.style.fontFamily = "inherit";
+          el.style.fontWeight = "normal";
+          el.innerHTML = html;
+        }
+
+        // --- 5.9. split() із RegExp ---
+        document
+          .getElementById("rx-59-clean-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-59-out");
+            const res = "Harry Trump ;Fred Barney; Helen Rigby".split(
+              /\s*;\s*/,
+            );
+            const badges = res
+              .map(
+                (name) =>
+                  `<span style="display:inline-block;background:#dbeafe;color:#1e3a8a;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-weight:bold;">"${name}"</span>`,
+              )
+              .join("");
+            renderBadgeBox(
+              out,
+              "#2563eb",
+              "#eff6ff",
+              `✂️ <b>Очищений список імен (${res.length} елементи):</b><div style="margin-top:6px;">${badges}</div>`,
+            );
+          });
+
+        document
+          .getElementById("rx-59-keep-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-59-out");
+            const res = "Hello 1 word. Sentence number 2.".split(/(\d)/);
+            const badges = res
+              .map((part) =>
+                /^\d$/.test(part)
+                  ? `<span style="display:inline-block;background:#fde047;color:#854d0e;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-weight:bold;">"${part}" (цифра!)</span>`
+                  : `<span style="display:inline-block;background:#e2e8f0;color:#334155;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;">"${part}"</span>`,
+              )
+              .join("");
+            renderBadgeBox(
+              out,
+              "#d97706",
+              "#fffbeb",
+              `🔢 <b>Круглі дужки <code>(\\d)</code> зберегли цифри всередині масиву:</b><div style="margin-top:6px;">${badges}</div>`,
+            );
+          });
+
+        // --- 5.10. search() — індекс першого збігу ---
+        document.getElementById("rx-510-btn")?.addEventListener("click", () => {
+          const val = document.getElementById("rx-510-in")?.value || "";
+          const out = document.getElementById("rx-510-out");
+          const idx = val.search(/[A-Z]/);
+
+          if (idx !== -1) {
+            const before = val.slice(0, idx);
+            const hit = val[idx];
+            const after = val.slice(idx + 1);
+            renderBadgeBox(
+              out,
+              "#16a34a",
+              "#dcfce7",
+              `✅ <b>Першу велику літеру знайдено на індексі <code>${idx}</code>:</b> ` +
+                `<code>${before}<mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">${hit}</mark>${after}</code>`,
+            );
+          } else {
+            renderBadgeBox(
+              out,
+              "#dc2626",
+              "#fee2e2",
+              `❌ <b>Результат: <code>-1</code></b> — великих латинських літер у рядку «${val}» немає.`,
+            );
+          }
+        });
+
+        // --- 5.11. replace() — обмін слів, kebab-case та конвертація Фаренгейта ---
+        document
+          .getElementById("rx-511-swap-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-511-out");
+            const res = "Джон Сміт".replace(
+              /([А-ЯІЇЄа-яіїє]+)\s([А-ЯІЇЄа-яіїє]+)/,
+              "$2, $1",
+            );
+            renderBadgeBox(
+              out,
+              "#16a34a",
+              "#dcfce7",
+              `🔄 <b>Шаблон <code>"$2, $1"</code> поміняв групи місцями:</b> «Джон Сміт» ➡️ <strong>«${res}»</strong>`,
+            );
+          });
+
+        document
+          .getElementById("rx-511-css-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-511-out");
+            const res = "borderTop".replace(
+              /[A-Z]/g,
+              (m) => "-" + m.toLowerCase(),
+            );
+            renderBadgeBox(
+              out,
+              "#7c3aed",
+              "#f5f3ff",
+              `🎨 <b>Функція перетворила велику літеру на дефіс + малу:</b> <code>"borderTop"</code> ➡️ <strong><code>"${res}"</code></strong>`,
+            );
+          });
+
+        document
+          .getElementById("rx-511-temp-btn")
+          ?.addEventListener("click", () => {
+            const out = document.getElementById("rx-511-out");
+            const res = "Температура води: 212F".replace(
+              /(\d+(?:\.\d*)?)F\b/g,
+              (_, p1) => ((p1 - 32) * 5) / 9 + "C",
+            );
+            renderBadgeBox(
+              out,
+              "#d97706",
+              "#fffbeb",
+              `🌡️ <b>Функція перерахувала число з групи <code>p1</code>:</b> «Температура води: 212F» ➡️ <strong>«${res}»</strong>`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 5.12: Візуалізатор прапорців (i, g, m) та діапазонів [abc] / [^abc]
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rx-512-out");
+        if (!out) return;
+
+        function showHighlight(title, text, regex, note) {
+          const highlighted = text.replace(
+            regex,
+            (m) =>
+              `<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${m}</mark>`,
+          );
+          const matches = text.match(regex) || [];
+          out.style.borderColor = "#16a34a";
+          out.style.backgroundColor = "#dcfce7";
+          out.innerHTML =
+            `<strong>${title}</strong><br>` +
+            `<div style="margin:6px 0;font-family:monospace;white-space:pre-line;background:#fff;padding:8px 10px;border-radius:6px;border:1px solid #cbd5e1;">${highlighted}</div>` +
+            `✅ Знайдено збігів (<b>${matches.length}</b>): <code>${JSON.stringify(matches)}</code><br>` +
+            `💡 <small>${note}</small>`;
+        }
+
+        document
+          .getElementById("rx-512-i-btn")
+          ?.addEventListener("click", () => {
+            showHighlight(
+              "1️⃣ Прапорець i (ігнорування регістру): /ABBC/i",
+              "abbc .... abbc .... abbb",
+              /ABBC/i,
+              "Без 'i' був би null, а з 'i' знайшло 'abbc' у нижньому регістрі (тільки перший збіг, бо немає 'g').",
+            );
+          });
+
+        document
+          .getElementById("rx-512-g-btn")
+          ?.addEventListener("click", () => {
+            showHighlight(
+              "2️⃣ Прапорець g (глобальний пошук): /abbc/g",
+              "abbc .... abbc .... abbb",
+              /abbc/g,
+              "Прапорець 'g' не зупинився на першому слові, а зібрав УСІ входження 'abbc' у рядку!",
+            );
+          });
+
+        document
+          .getElementById("rx-512-m-btn")
+          ?.addEventListener("click", () => {
+            showHighlight(
+              "3️⃣ Багаторядковий режим gm: /^abbc/gm",
+              "123\nabbc ....\nabbc .... abbb",
+              /^abbc/gm,
+              "Якір ^ зазвичай шукає лише на початку всього тексту, але з прапорцем 'm' він спрацьовує на початку КОЖНОГО нового рядка!",
+            );
+          });
+
+        document
+          .getElementById("rx-512-range-in-btn")
+          ?.addEventListener("click", () => {
+            showHighlight(
+              "4️⃣ Діапазон символів /[abc]/g (шукаємо a, b або c):",
+              "a-b-c",
+              /[abc]/g,
+              "Квадратні дужки [abc] шукають будь-яку літеру зі списку.",
+            );
+          });
+
+        document
+          .getElementById("rx-512-range-out-btn")
+          ?.addEventListener("click", () => {
+            showHighlight(
+              "5️⃣ Інвертований діапазон /[^abc]/g (усе, КРІМ a, b, c):",
+              "a-b-c",
+              /[^abc]/g,
+              "Знак ^ одразу після відкриваючої дужки [ означає заперечення: знайшлися тільки дефіси '-'!",
+            );
+          });
+      })();
+      // =========================================================================
+      // Підрозділ 5.13: Візуалізатор квантифікаторів та 3 прикладів зі слайдів
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rx-513-out");
+        if (!out) return;
+
+        function renderQuantExample(title, text, regex, breakdown) {
+          const highlighted = text.replace(
+            regex,
+            (m) =>
+              `<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${m}</mark>`,
+          );
+          const found = text.match(regex);
+          out.style.borderColor = "#16a34a";
+          out.style.backgroundColor = "#dcfce7";
+          out.innerHTML =
+            `<strong>${title}</strong>` +
+            `<div style="margin:6px 0;font-family:monospace;background:#fff;padding:8px 10px;border-radius:6px;border:1px solid #cbd5e1;">${highlighted}</div>` +
+            `✅ Результат: <strong><code>${JSON.stringify(found)}</code></strong><br>` +
+            `💡 <small>${breakdown}</small>`;
+        }
+
+        document.getElementById("rx-513-ex1")?.addEventListener("click", () => {
+          renderQuantExample(
+            "1️⃣ Шаблон /[0-9]\\s[a-s]/g:",
+            "apple, potato, 123 banana",
+            /[0-9]\s[a-s]/g,
+            "Знайшло цифру '3' ([0-9]), пробіл (\\s) і першу літеру слова banana 'b' ([a-s]).",
+          );
+        });
+
+        document.getElementById("rx-513-ex2")?.addEventListener("click", () => {
+          renderQuantExample(
+            "2️⃣ Шаблон /[A-Z][a-z]{1,}\\s[A-Z][a-z]{1,}/:",
+            "!@#$%^&*()_+ asdTest User ASD 123456789 asd123",
+            /[A-Z][a-z]{1,}\s[A-Z][a-z]{1,}/,
+            "Знайшло два слова з великої літери [A-Z], після якої йде 1+ малих літер [a-z]{1,} через пробіл \\s!",
+          );
+        });
+
+        document.getElementById("rx-513-ex3")?.addEventListener("click", () => {
+          renderQuantExample(
+            "3️⃣ Шаблон /\\d{3} \\w{1,4} \\d{3} \\w*/:",
+            "123 bbb 321 aaa",
+            /\d{3} \w{1,4} \d{3} \w*/,
+            "\\d{3} ('123') + пробіл + \\w{1,4} ('bbb') + пробіл + \\d{3} ('321') + пробіл + \\w* ('aaa').",
+          );
+        });
+      })();
+      // =========================================================================
+      // СЕКЦІЯ 6 та 7: Тренажер JSON (stringify/parse) та Web Storage
+      // =========================================================================
+      (() => {
+        // --- 6.2. Тренажер JSON.stringify / JSON.parse ---
+        const jsonOut = document.getElementById("json-vis-out");
+        const teacherObj = {
+          name: "Anton",
+          age: 30,
+          isAdmin: true,
+          courses: ["html", "css", "js", "react"],
+        };
+        let packedString = JSON.stringify(teacherObj);
+
+        document
+          .getElementById("json-pack-btn")
+          ?.addEventListener("click", () => {
+            packedString = JSON.stringify(teacherObj);
+            if (!jsonOut) return;
+            jsonOut.style.borderColor = "#2563eb";
+            jsonOut.style.backgroundColor = "#eff6ff";
+            jsonOut.innerHTML =
+              `📦 <b>1. Упаковано через <code>JSON.stringify(teacher)</code>:</b><br>` +
+              `Тип даних тепер: <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">"${typeof packedString}"</mark> (звичайний текст, готовий для запису в localStorage!)<br>` +
+              `<code style="display:block;margin-top:6px;background:#fff;padding:6px 8px;border-radius:6px;">${packedString}</code>`;
+          });
+
+        document
+          .getElementById("json-unpack-btn")
+          ?.addEventListener("click", () => {
+            const parsed = JSON.parse(packedString);
+            if (!jsonOut) return;
+            jsonOut.style.borderColor = "#16a34a";
+            jsonOut.style.backgroundColor = "#dcfce7";
+            jsonOut.innerHTML =
+              `📂 <b>2. Розпаковано назад через <code>JSON.parse(strJSON)</code>:</b><br>` +
+              `Тип даних знову: <mark style="background:#fde047;padding:1px 5px;border-radius:4px;font-weight:bold;">"${typeof parsed}"</mark>!<br>` +
+              `Можемо звертатися до властивостей: <code>parsed.name</code> = <strong>"${parsed.name}"</strong>, курсів: <strong>${parsed.courses.length}</strong>.`;
+          });
+
+        // --- 7.3. Живий менеджер localStorage та sessionStorage ---
+        const keyInput = document.getElementById("st-key-in");
+        const valInput = document.getElementById("st-val-in");
+        const localView = document.getElementById("st-local-view");
+        const sessionView = document.getElementById("st-session-view");
+
+        if (!localView || !sessionView) return;
+
+        function renderStorageTables() {
+          // Відображаємо localStorage
+          if (localStorage.length === 0) {
+            localView.innerHTML =
+              '<span style="color:#64748b;">(порожньо — length: 0)</span>';
+          } else {
+            let html = `<div>Записів (<code>length</code>): <strong>${localStorage.length}</strong></div>`;
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              const v = localStorage.getItem(k);
+              html += `<div style="margin-top:4px;background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #bbf7d0;">🔑 <b>${k}</b>: <mark style="background:#fde047;padding:0 4px;border-radius:3px;">${v}</mark></div>`;
+            }
+            localView.innerHTML = html;
+          }
+
+          // Відображаємо sessionStorage
+          if (sessionStorage.length === 0) {
+            sessionView.innerHTML =
+              '<span style="color:#64748b;">(порожньо — length: 0)</span>';
+          } else {
+            let html = `<div>Записів (<code>length</code>): <strong>${sessionStorage.length}</strong></div>`;
+            for (let i = 0; i < sessionStorage.length; i++) {
+              const k = sessionStorage.key(i);
+              const v = sessionStorage.getItem(k);
+              html += `<div style="margin-top:4px;background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #bfdbfe;">🔑 <b>${k}</b>: <mark style="background:#fde047;padding:0 4px;border-radius:3px;">${v}</mark></div>`;
+            }
+            sessionView.innerHTML = html;
+          }
+        }
+
+        document
+          .getElementById("st-save-local")
+          ?.addEventListener("click", () => {
+            const k = (keyInput?.value || "").trim() || "username";
+            const v = valInput?.value || "John";
+            localStorage.setItem(k, v);
+            renderStorageTables();
+          });
+
+        document
+          .getElementById("st-save-session")
+          ?.addEventListener("click", () => {
+            const k = (keyInput?.value || "").trim() || "sessionKey";
+            const v = valInput?.value || "ActiveTab";
+            sessionStorage.setItem(k, v);
+            renderStorageTables();
+          });
+
+        document
+          .getElementById("st-save-json")
+          ?.addEventListener("click", () => {
+            localStorage.setItem("teacher", JSON.stringify(teacherObj));
+            sessionStorage.setItem("teacher", JSON.stringify(teacherObj));
+            renderStorageTables();
+          });
+
+        document
+          .getElementById("st-clear-all")
+          ?.addEventListener("click", () => {
+            localStorage.clear();
+            sessionStorage.clear();
+            renderStorageTables();
+          });
+
+        renderStorageTables();
+      })();
+    </script>
+  </body>
+</html>

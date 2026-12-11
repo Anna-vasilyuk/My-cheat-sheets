@@ -919,6 +919,325 @@ console.log("End 0 LVL");
             Обери приклад вище і натисни «Зробити 1 крок вперед»!
           </div>
         </div>
+        <!-- Підрозділ 3.5: Інтерактивний Пульт Диспетчера (Microtasks vs Macrotasks) -->
+        <h3>
+          3.5. Мікрозадачі (Microtasks) проти Макрозадач (Macrotasks):
+          інтерактивний пульт диспетчера
+        </h3>
+        <p>
+          Усередині <strong>Event Loop</strong> є
+          <strong>дві окремі черги</strong> з різним пріоритетом:
+          <strong>VIP-черга мікрозадач (Microtask Queue)</strong> для промісів
+          (<code>.then / .catch / .finally</code>) та
+          <strong>Звичайна черга макрозадач (Macrotask Queue)</strong> для
+          таймерів (<code>setTimeout / setInterval</code>).
+        </p>
+
+        <div class="function-summary">
+          <strong>Золоте правило пріоритетів Event Loop:</strong>
+          <ul>
+            <li>
+              <b>1. Синхронний код (Call Stack):</b> виконується миттєво, без
+              черги.
+            </li>
+            <li>
+              <b>2. Мікрозадачі (VIP-черга):</b> щойно стек спорожнів, Event
+              Loop вигрібає <b>УСІ</b> мікрозадачі до останньої!
+            </li>
+            <li>
+              <b>3. Макрозадачі (Таймери):</b> запускаються по одній
+              <b>лише тоді</b>, коли порожні і стек, і VIP-черга.
+            </li>
+          </ul>
+        </div>
+
+        <!-- ІНТЕРАКТИВНИЙ ПУЛЬТ ДИСПЕТЧЕРА -->
+        <div class="conversion-result">
+          <strong
+            >🎮 Спробуй сам: накидай задач у черги, а потім тисни «Запустити
+            Event Loop»!</strong
+          >
+
+          <!-- Панель кнопок додавання задач -->
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0">
+            <button
+              id="mm-add-sync"
+              style="
+                background: #dc2626;
+                color: #fff;
+                border: none;
+                padding: 9px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              ⚡ + Синхронний log()
+            </button>
+            <button
+              id="mm-add-macro"
+              style="
+                background: #d97706;
+                color: #fff;
+                border: none;
+                padding: 9px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              🐢 + setTimeout(..., 0)
+            </button>
+            <button
+              id="mm-add-micro"
+              style="
+                background: #7c3aed;
+                color: #fff;
+                border: none;
+                padding: 9px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              🚀 + Promise.then()
+            </button>
+          </div>
+
+          <!-- Панель керування циклом -->
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 16px;
+              padding-bottom: 12px;
+              border-bottom: 1px dashed #cbd5e1;
+            "
+          >
+            <button
+              id="mm-step-btn"
+              style="
+                background: linear-gradient(135deg, #16a34a, #15803d);
+                color: #fff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 700;
+                box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+                cursor: pointer;
+              "
+            >
+              ▶ Зробити 1 такт Event Loop
+            </button>
+            <button
+              id="mm-preset-btn"
+              style="
+                background: #2563eb;
+                color: #fff;
+                border: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              📋 Завантажити приклад зі статті
+            </button>
+            <button
+              id="mm-clear-btn"
+              style="
+                background: #64748b;
+                color: #fff;
+                border: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              🗑️ Очистити все
+            </button>
+          </div>
+
+          <!-- Візуальна дошка: 2 черги -> Call Stack -> Консоль -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 12px;
+              margin-bottom: 12px;
+            "
+          >
+            <!-- Стовпчик 1: Дві черги очікування -->
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <div
+                style="
+                  border: 2px solid #7c3aed;
+                  background: #f5f3ff;
+                  padding: 10px;
+                  border-radius: 10px;
+                  min-height: 95px;
+                "
+              >
+                <div
+                  style="font-weight: bold; color: #5b21b6; margin-bottom: 6px"
+                >
+                  🚀 1. VIP-черга (Microtasks)
+                </div>
+                <div
+                  id="mm-micro-list"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px;
+                    min-height: 45px;
+                  "
+                >
+                  <span style="color: #94a3b8; font-size: 0.85em"
+                    >(порожньо)</span
+                  >
+                </div>
+              </div>
+
+              <div
+                style="
+                  border: 2px solid #d97706;
+                  background: #fffbeb;
+                  padding: 10px;
+                  border-radius: 10px;
+                  min-height: 95px;
+                "
+              >
+                <div
+                  style="font-weight: bold; color: #92400e; margin-bottom: 6px"
+                >
+                  🐢 2. Звичайна черга (Macrotasks)
+                </div>
+                <div
+                  id="mm-macro-list"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 5px;
+                    min-height: 45px;
+                  "
+                >
+                  <span style="color: #94a3b8; font-size: 0.85em"
+                    >(порожньо)</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Стовпчик 2: Головний процесор Call Stack -->
+            <div
+              style="
+                border: 3px solid #dc2626;
+                background: #fef2f2;
+                padding: 12px;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                min-height: 200px;
+              "
+            >
+              <div>
+                <div
+                  style="font-weight: bold; color: #991b1b; margin-bottom: 6px"
+                >
+                  ⚙️ Call Stack (Виконується зараз)
+                </div>
+                <p
+                  style="font-size: 0.82em; color: #7f1d1d; margin: 0 0 10px 0"
+                >
+                  Одночасно тут може бути лише 1 задача!
+                </p>
+              </div>
+              <div
+                id="mm-active-slot"
+                style="
+                  background: #ffffff;
+                  border: 2px dashed #fca5a5;
+                  border-radius: 8px;
+                  padding: 16px 10px;
+                  text-align: center;
+                  font-family: monospace;
+                  font-weight: bold;
+                  color: #64748b;
+                  transition: all 0.25s;
+                "
+              >
+                Стек порожній 💤
+              </div>
+              <div
+                style="
+                  font-size: 0.82em;
+                  text-align: center;
+                  color: #991b1b;
+                  margin-top: 8px;
+                "
+              >
+                ⬅️ Event Loop тягне сюди задачі за пріоритетом
+              </div>
+            </div>
+
+            <!-- Стовпчик 3: Екран консолі -->
+            <div
+              style="
+                border: 2px solid #16a34a;
+                background: #1e1b1c;
+                color: #f5ecef;
+                padding: 12px;
+                border-radius: 10px;
+                min-height: 200px;
+                display: flex;
+                flex-direction: column;
+              "
+            >
+              <div
+                style="
+                  font-weight: bold;
+                  color: #4ade80;
+                  margin-bottom: 8px;
+                  border-bottom: 1px solid #3f3f46;
+                  padding-bottom: 6px;
+                "
+              >
+                🖥️ Console (Порядок виводу)
+              </div>
+              <div
+                id="mm-console-out"
+                style="
+                  font-family: monospace;
+                  font-size: 0.92em;
+                  line-height: 1.6;
+                  flex-grow: 1;
+                "
+              >
+                <span style="color: #71717a"
+                  >// Тут з'явиться результат...</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="mm-status-banner"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 14px;
+              border-radius: 6px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            💡 Натисни «📋 Завантажити приклад зі статті» або накидай свої
+            задачі кнопками зверху!
+          </div>
+        </div>
       </section>
       <!-- Секція 4: Callback та Callback Hell -->
       <section id="callback" class="conversion-topic">
@@ -1200,6 +1519,187 @@ getData((data) =&gt; {
             колбеків!
           </div>
         </div>
+        <!-- Підрозділ 4.3: Реальний приклад Callback Hell (Обробка фото) -->
+        <h3>
+          4.3. Життєвий приклад Callback Hell: завантаження та обробка фото 📸
+        </h3>
+        <p>
+          Уявіть, що потрібно: <strong>1)</strong> завантажити фото
+          (<code>getImage</code>) → <strong>2)</strong> стиснути його
+          (<code>compressImage</code>) → <strong>3)</strong> накласти фільтр
+          (<code>applyFilter</code>) → <strong>4)</strong> зберегти
+          (<code>saveImage</code>). Кожен крок залежить від попереднього, тому
+          на колбеках код перетворюється на «піраміду смерті» з купою однакових
+          перевірок помилок <code>if (err)</code>:
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: піраміда колбеків під час обробки зображення
+          </div>
+          <pre><code>getImage("/image.png", (image, err) =&gt; {
+  if (err) throw new Error(err);
+
+  compressImage(image, (compressedImage, err) =&gt; {
+    if (err) throw new Error(err);
+
+    applyFilter(compressedImage, (filteredImage, err) =&gt; {
+      if (err) throw new Error(err);
+
+      saveImage(filteredImage, (res, err) =&gt; {
+        if (err) throw new Error(err);
+        console.log("Зображення успішно збережено! 🥳");
+      });
+    });
+  });
+});</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>Чому це незручно і як рятують Promises:</strong>
+          <p>
+            Код росте сходинками вправо, а перевірку
+            <code>if (err)</code> доводиться дублювати на кожному рівні. Далі ми
+            побачимо, як <strong>Promises</strong> вирівнюють цю піраміду в один
+            чистий ланцюжок <code>.then()</code> із єдиним
+            <code>.catch()</code>!
+          </p>
+        </div>
+        <!-- Візуалізатор для чайників: Обробка фото через Callback Hell -->
+        <div class="conversion-result">
+          <strong>Живий симулятор обробки фото (натисни кнопку):</strong>
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin: 12px 0 14px 0;
+            "
+          >
+            <button
+              id="photo-cb-ok-btn"
+              style="
+                background: linear-gradient(135deg, #16a34a, #15803d);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+                cursor: pointer;
+              "
+            >
+              📸 Запустити обробку фото (Успіх)
+            </button>
+
+            <button
+              id="photo-cb-err-btn"
+              style="
+                background: linear-gradient(135deg, #ef4444, #b91c1c);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+                cursor: pointer;
+              "
+            >
+              💥 Збій на 2-му кроці (if (err))
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+              gap: 10px;
+              margin-bottom: 12px;
+            "
+          >
+            <div
+              id="photo-step-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>1️⃣ getImage()</strong>
+              <div id="photo-val-1" style="font-size: 0.9em; margin-top: 4px">
+                Завантаження /image.png
+              </div>
+            </div>
+
+            <div
+              id="photo-step-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>2️⃣ compressImage()</strong>
+              <div id="photo-val-2" style="font-size: 0.9em; margin-top: 4px">
+                Стиснення файлу
+              </div>
+            </div>
+
+            <div
+              id="photo-step-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>3️⃣ applyFilter()</strong>
+              <div id="photo-val-3" style="font-size: 0.9em; margin-top: 4px">
+                Накладання фільтру
+              </div>
+            </div>
+
+            <div
+              id="photo-step-4"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>4️⃣ saveImage()</strong>
+              <div id="photo-val-4" style="font-size: 0.9em; margin-top: 4px">
+                Збереження результату
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="photo-cb-explain"
+            style="
+              background: #eff6ff;
+              border-left: 4px solid #2563eb;
+              padding: 10px 14px;
+              border-radius: 6px;
+              font-weight: bold;
+              color: #1e3a8a;
+            "
+          >
+            Натисни кнопку вище, щоб побачити покрокову обробку зображення!
+          </div>
+        </div>
       </section>
 
       <!-- Секція 5: Promise (Обіцянки) та функція-виконавець executor -->
@@ -1472,6 +1972,133 @@ cachedPromise.then((val) =&gt; console.log(val)); // 123</code></pre>
           >
             🎤 Співак готовий! Натисни кнопку вище, щоб запустити студійний
             запис!
+          </div>
+        </div>
+        <!-- Підрозділ 5.4: Переписуємо getImage(file) зі статті на Promise -->
+        <h3>
+          5.4. Практика зі статті: переписуємо <code>getImage(file)</code> на
+          Promise 📸
+        </h3>
+        <p>
+          Повернімося до нашого прикладу із завантаженням зображення. Замість
+          того щоб передавати колбек усередину, функція
+          <code>getImage(file)</code> тепер повертає <code>new Promise</code>, а
+          результат ми зручно дістаємо через <code>.then()</code>,
+          <code>.catch()</code> та <code>.finally()</code>:
+        </p>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад коду: getImage(file) повертає Promise
+          </div>
+          <pre><code>function getImage(file) {
+  return new Promise((res, rej) =&gt; {
+    try {
+      const data = readFile(file); // Пробуємо прочитати файл
+      res(data);                   // ✅ Успіх: статус стає "fulfilled"
+    } catch (err) {
+      rej(new Error(err));         // ❌ Помилка: статус стає "rejected"
+    }
+  });
+}
+
+// Отримуємо результат за допомогою 3 вбудованих методів:
+getImage("./image1.png")
+  .then((image) =&gt; console.log("Фото завантажено:", image))
+  .catch((error) =&gt; console.error("Помилка файлу:", error.message))
+  .finally(() =&gt; console.log("All done! (Операцію завершено)"));</code></pre>
+        </div>
+
+        <!-- Інтерактивний симулятор getImage(file) з гарними кнопками -->
+        <div class="conversion-result">
+          <strong
+            >Інтерактивний тест <code>getImage(file)</code> — перевір роботу
+            <code>res()</code> та <code>rej()</code>:</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin: 12px 0 14px 0;
+            "
+          >
+            <button
+              id="getimg-ok-btn"
+              style="
+                background: linear-gradient(135deg, #16a34a, #15803d);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+                cursor: pointer;
+              "
+            >
+              🖼️ getImage("./image1.png") — Успіх (res)
+            </button>
+
+            <button
+              id="getimg-err-btn"
+              style="
+                background: linear-gradient(135deg, #ef4444, #b91c1c);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+                cursor: pointer;
+              "
+            >
+              🚫 getImage("./broken.png") — Помилка (rej)
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+              gap: 10px;
+              margin-bottom: 10px;
+            "
+          >
+            <div
+              id="getimg-obj-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                font-family: monospace;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📦 Всередині об'єкта Promise:</strong>
+              <div id="getimg-obj-text" style="margin-top: 6px">
+                [[PromiseStatus]]: "pending"<br />[[PromiseValue]]: undefined
+              </div>
+            </div>
+
+            <div
+              id="getimg-out-box"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 12px;
+                border-radius: 8px;
+                transition: all 0.3s;
+              "
+            >
+              <strong>📢 Вивід у .then / .catch / .finally:</strong>
+              <div
+                id="getimg-out-text"
+                style="margin-top: 6px; font-weight: bold"
+              >
+                Натисни кнопку вище...
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1895,6 +2522,154 @@ promise.then(() =&gt; console.log("Ще один незалежний оброб
           >
             Натисни кнопку вище, щоб побачити, як .finally() прибирає спінер і
             пропускає результат далі!
+          </div>
+        </div>
+        <!-- Підрозділ 7.4: Promise.resolve/reject та плоский ланцюжок для фото зі статті -->
+        <h3>
+          7.4. Скорочення <code>Promise.resolve / reject</code> та плоский
+          ланцюжок обробки фото 📸
+        </h3>
+        <p>
+          Якщо результат відомий заздалегідь, замість
+          <code>new Promise(...)</code> можна писати коротко:
+          <strong><code>Promise.resolve("Yay!")</code></strong> або
+          <strong><code>Promise.reject("Aww no")</code></strong
+          >. А завдяки тому, що кожен <code>.then()</code> повертає новий
+          проміс, ми перетворюємо 4 вкладені колбеки обробки фото на чистий
+          плоский ланцюжок:
+        </p>
+
+        <div class="comparison-grid">
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">⚡ Естафета значень у .then() (5 → 80)</div>
+            <pre><code>Promise.resolve(5)
+  .then((res) =&gt; res * 2)  // повертає Promise(10)
+  .then((res) =&gt; res * 2)  // повертає Promise(20)
+  .then((res) =&gt; res * 2)  // повертає Promise(40)
+  .then((res) =&gt; res * 2); // повертає Promise(80)</code></pre>
+          </div>
+
+          <div class="code-example" style="margin-bottom: 0">
+            <div class="code-title">
+              ✅ Фінал історії з фото: чистий ланцюжок .then()
+            </div>
+            <pre><code>getImage("./image.png")
+  .then((image) =&gt; compressImage(image))
+  .then((compressedImage) =&gt; applyFilter(compressedImage))
+  .then((filteredImage) =&gt; saveImage(filteredImage))
+  .then(() =&gt; console.log("Successfully saved image! 🥳"))
+  .catch((err) =&gt; console.error("Помилка:", err));</code></pre>
+          </div>
+        </div>
+
+        <!-- Інтерактивний тренажер множення по ланцюжку .then() -->
+        <div class="conversion-result" style="margin-top: 14px">
+          <strong
+            >Жива естафета
+            <code>Promise.resolve(5).then(res =&gt; res * 2)...</code>:</strong
+          >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 10px;
+              margin: 10px 0 12px 0;
+            "
+          >
+            <button
+              id="chain-mult-btn"
+              style="
+                background: linear-gradient(135deg, #2563eb, #1d4ed8);
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 8px;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+                cursor: pointer;
+              "
+            >
+              🚀 Запустити естафету 5 → 10 → 20 → 40 → 80
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+              gap: 8px;
+            "
+          >
+            <div
+              id="cm-step-0"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                text-align: center;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>Старт</strong><br /><code>resolve(5)</code>
+            </div>
+            <div
+              id="cm-step-1"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                text-align: center;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>.then 1</strong><br /><code>5 * 2 = 10</code>
+            </div>
+            <div
+              id="cm-step-2"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                text-align: center;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>.then 2</strong><br /><code>10 * 2 = 20</code>
+            </div>
+            <div
+              id="cm-step-3"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                text-align: center;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>.then 3</strong><br /><code>20 * 2 = 40</code>
+            </div>
+            <div
+              id="cm-step-4"
+              style="
+                border: 2px solid #cbd5e1;
+                background: #f8fafc;
+                padding: 10px;
+                border-radius: 8px;
+                text-align: center;
+                opacity: 0.45;
+                transition: all 0.3s;
+              "
+            >
+              <strong>.then 4</strong><br /><code>40 * 2 = 80</code>
+            </div>
           </div>
         </div>
       </section>
@@ -3486,6 +4261,388 @@ fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json")
               );
             });
         });
+      })();
+      // =========================================================================
+      // 4.3. Симулятор обробки фото через Callback Hell
+      // =========================================================================
+      (() => {
+        const okBtn = document.getElementById("photo-cb-ok-btn");
+        const errBtn = document.getElementById("photo-cb-err-btn");
+        const explain = document.getElementById("photo-cb-explain");
+
+        if (!okBtn || !errBtn || !explain) return;
+        let timers = [];
+
+        function runPhotoPipeline(hasError) {
+          timers.forEach((id) => clearTimeout(id));
+          timers = [];
+
+          const steps = [1, 2, 3, 4].map((n) =>
+            document.getElementById(`photo-step-${n}`),
+          );
+          const vals = [1, 2, 3, 4].map((n) =>
+            document.getElementById(`photo-val-${n}`),
+          );
+
+          steps.forEach((s) => {
+            s.style.opacity = "0.45";
+            s.style.borderColor = "#cbd5e1";
+            s.style.backgroundColor = "#f8fafc";
+          });
+
+          // Крок 1: getImage
+          steps[0].style.opacity = "1";
+          steps[0].style.borderColor = "#16a34a";
+          steps[0].style.backgroundColor = "#dcfce7";
+          vals[0].textContent = "✅ /image.png завантажено!";
+          explain.style.borderLeftColor = "#16a34a";
+          explain.style.color = "#166534";
+          explain.textContent =
+            "Крок 1: getImage() успішно завантажив фото і передав його у перший колбек...";
+
+          // Крок 2: compressImage
+          timers.push(
+            setTimeout(() => {
+              if (hasError) {
+                steps[1].style.opacity = "1";
+                steps[1].style.borderColor = "#dc2626";
+                steps[1].style.backgroundColor = "#fee2e2";
+                vals[1].textContent = "❌ Помилка стиснення!";
+                explain.style.borderLeftColor = "#dc2626";
+                explain.style.color = "#991b1b";
+                explain.textContent =
+                  "💥 Крок 2: Спрацювало if (err) throw new Error(err)! Кроки 3 і 4 не виконаються.";
+              } else {
+                steps[1].style.opacity = "1";
+                steps[1].style.borderColor = "#16a34a";
+                steps[1].style.backgroundColor = "#dcfce7";
+                vals[1].textContent = "✅ Фото стиснуто (120 КБ)";
+                explain.textContent =
+                  "Крок 2: compressImage() стиснув файл і передав у наступний колбек...";
+              }
+            }, 700),
+          );
+
+          if (hasError) return;
+
+          // Крок 3: applyFilter
+          timers.push(
+            setTimeout(() => {
+              steps[2].style.opacity = "1";
+              steps[2].style.borderColor = "#16a34a";
+              steps[2].style.backgroundColor = "#dcfce7";
+              vals[2].textContent = "✅ Фільтр застосовано";
+              explain.textContent =
+                "Крок 3: applyFilter() наклав фільтр і передав фото у 4-й вкладений колбек...";
+            }, 1400),
+          );
+
+          // Крок 4: saveImage
+          timers.push(
+            setTimeout(() => {
+              steps[3].style.opacity = "1";
+              steps[3].style.borderColor = "#2563eb";
+              steps[3].style.backgroundColor = "#dbeafe";
+              vals[3].textContent = "🥳 Збережено на диск!";
+              explain.style.borderLeftColor = "#2563eb";
+              explain.style.color = "#1e3a8a";
+              explain.textContent =
+                "🥳 Фінал: «Successfully saved image!» — усе пройшло успішно, але поглянь, наскільки глибоко вкладений код!";
+            }, 2100),
+          );
+        }
+
+        okBtn.addEventListener("click", () => runPhotoPipeline(false));
+        errBtn.addEventListener("click", () => runPhotoPipeline(true));
+      })();
+      // =========================================================================
+      // 5.4. Симулятор функції getImage(file) на базі Promise
+      // =========================================================================
+      (() => {
+        const okBtn = document.getElementById("getimg-ok-btn");
+        const errBtn = document.getElementById("getimg-err-btn");
+        const objBox = document.getElementById("getimg-obj-box");
+        const objText = document.getElementById("getimg-obj-text");
+        const outBox = document.getElementById("getimg-out-box");
+        const outText = document.getElementById("getimg-out-text");
+
+        if (!okBtn || !errBtn || !objBox || !outBox) return;
+
+        function fakeGetImage(file) {
+          return new Promise((res, rej) => {
+            setTimeout(() => {
+              if (file === "./image1.png") {
+                res({ name: "image1.png", size: "420 KB", width: 1920 });
+              } else {
+                rej(new Error("ENOENT: Файл broken.png не знайдено!"));
+              }
+            }, 900);
+          });
+        }
+
+        function runGetImageDemo(fileName) {
+          objBox.style.borderColor = "#eab308";
+          objBox.style.backgroundColor = "#fef9c3";
+          objText.innerHTML =
+            '[[PromiseStatus]]: "pending"<br>[[PromiseValue]]: undefined';
+
+          outBox.style.borderColor = "#eab308";
+          outBox.style.backgroundColor = "#fef9c3";
+          outText.style.color = "#854d0e";
+          outText.textContent = `⏳ Читаємо ${fileName}...`;
+
+          fakeGetImage(fileName)
+            .then((image) => {
+              objBox.style.borderColor = "#16a34a";
+              objBox.style.backgroundColor = "#dcfce7";
+              objText.innerHTML = `[[PromiseStatus]]: "fulfilled"<br>[[PromiseValue]]: ${JSON.stringify(image)}`;
+
+              outBox.style.borderColor = "#16a34a";
+              outBox.style.backgroundColor = "#dcfce7";
+              outText.style.color = "#166534";
+              outText.innerHTML = `✅ .then(): Фото завантажено (${image.width}px, ${image.size})!`;
+            })
+            .catch((error) => {
+              objBox.style.borderColor = "#dc2626";
+              objBox.style.backgroundColor = "#fee2e2";
+              objText.innerHTML = `[[PromiseStatus]]: "rejected"<br>[[PromiseValue]]: Error("${error.message}")`;
+
+              outBox.style.borderColor = "#dc2626";
+              outBox.style.backgroundColor = "#fee2e2";
+              outText.style.color = "#991b1b";
+              outText.innerHTML = `❌ .catch(): ${error.message}`;
+            })
+            .finally(() => {
+              outText.innerHTML +=
+                "<br>🏁 .finally(): All done! (Операцію завершено)";
+            });
+        }
+
+        okBtn.addEventListener("click", () => runGetImageDemo("./image1.png"));
+        errBtn.addEventListener("click", () => runGetImageDemo("./broken.png"));
+      })();
+      // =========================================================================
+      // 7.4. Естафета значень у ланцюжку Promise.resolve(5).then(res => res * 2)
+      // =========================================================================
+      (() => {
+        const btn = document.getElementById("chain-mult-btn");
+        if (!btn) return;
+        let timers = [];
+
+        btn.addEventListener("click", () => {
+          timers.forEach((id) => clearTimeout(id));
+          timers = [];
+
+          const cards = [0, 1, 2, 3, 4].map((i) =>
+            document.getElementById(`cm-step-${i}`),
+          );
+          cards.forEach((c) => {
+            if (!c) return;
+            c.style.opacity = "0.45";
+            c.style.borderColor = "#cbd5e1";
+            c.style.backgroundColor = "#f8fafc";
+          });
+
+          cards.forEach((card, idx) => {
+            if (!card) return;
+            timers.push(
+              setTimeout(() => {
+                card.style.opacity = "1";
+                card.style.borderColor = idx === 4 ? "#16a34a" : "#2563eb";
+                card.style.backgroundColor = idx === 4 ? "#dcfce7" : "#dbeafe";
+              }, idx * 450),
+            );
+          });
+        });
+      })();
+      // =========================================================================
+      // 3.5. Інтерактивний Пульт Диспетчера Event Loop (Microtasks vs Macrotasks)
+      // =========================================================================
+      (() => {
+        const microListEl = document.getElementById("mm-micro-list");
+        const macroListEl = document.getElementById("mm-macro-list");
+        const activeSlotEl = document.getElementById("mm-active-slot");
+        const consoleOutEl = document.getElementById("mm-console-out");
+        const bannerEl = document.getElementById("mm-status-banner");
+
+        if (
+          !microListEl ||
+          !macroListEl ||
+          !activeSlotEl ||
+          !consoleOutEl ||
+          !bannerEl
+        )
+          return;
+
+        let microQueue = [];
+        let macroQueue = [];
+        let logs = [];
+        let counters = { sync: 0, micro: 0, macro: 0 };
+
+        function renderBoard() {
+          // Малюємо VIP-чергу (Microtasks)
+          if (microQueue.length === 0) {
+            microListEl.innerHTML =
+              '<span style="color: #94a3b8; font-size: 0.85em;">(порожньо)</span>';
+          } else {
+            microListEl.innerHTML = microQueue
+              .map(
+                (item, idx) =>
+                  `<div style="background: #7c3aed; color: #fff; padding: 5px 10px; border-radius: 6px; font-family: monospace; font-size: 0.85em; font-weight: bold;">${idx + 1}. ${item}</div>`,
+              )
+              .join("");
+          }
+
+          // Малюємо Звичайну чергу (Macrotasks)
+          if (macroQueue.length === 0) {
+            macroListEl.innerHTML =
+              '<span style="color: #94a3b8; font-size: 0.85em;">(порожньо)</span>';
+          } else {
+            macroListEl.innerHTML = macroQueue
+              .map(
+                (item, idx) =>
+                  `<div style="background: #d97706; color: #fff; padding: 5px 10px; border-radius: 6px; font-family: monospace; font-size: 0.85em; font-weight: bold;">${idx + 1}. ${item}</div>`,
+              )
+              .join("");
+          }
+
+          // Малюємо Консоль
+          if (logs.length === 0) {
+            consoleOutEl.innerHTML =
+              '<span style="color: #71717a;">// Тут з\'явиться результат...</span>';
+          } else {
+            consoleOutEl.innerHTML = logs
+              .map(
+                (line, i) =>
+                  `<div><span style="color:#4ade80;">${i + 1}&gt;</span> ${line}</div>`,
+              )
+              .join("");
+          }
+        }
+
+        function flashStack(label, bg, border, textColor) {
+          activeSlotEl.style.background = bg;
+          activeSlotEl.style.border = `2px solid ${border}`;
+          activeSlotEl.style.color = textColor;
+          activeSlotEl.textContent = label;
+        }
+
+        // 1. Додати синхронний код (виконується одразу!)
+        document
+          .getElementById("mm-add-sync")
+          ?.addEventListener("click", () => {
+            counters.sync++;
+            const label = `console.log("Sync #${counters.sync}")`;
+            flashStack(`⚡ ${label}`, "#fee2e2", "#dc2626", "#991b1b");
+            logs.push(`Sync #${counters.sync} (миттєво у Call Stack)`);
+            bannerEl.style.borderLeftColor = "#dc2626";
+            bannerEl.style.color = "#991b1b";
+            bannerEl.textContent = `⚡ Синхронний код не чекає в чергах — він одразу залетів у Call Stack і вивівся в консоль!`;
+            renderBoard();
+          });
+
+        // 2. Додати Macrotask (setTimeout)
+        document
+          .getElementById("mm-add-macro")
+          ?.addEventListener("click", () => {
+            counters.macro++;
+            const label = `setTimeout #${counters.macro}`;
+            macroQueue.push(label);
+            bannerEl.style.borderLeftColor = "#d97706";
+            bannerEl.style.color = "#92400e";
+            bannerEl.textContent = `🐢 Додано "${label}" у звичайну чергу (Macrotasks). Вона чекатиме, поки виконаються всі мікрозадачі!`;
+            renderBoard();
+          });
+
+        // 3. Додати Microtask (Promise.then)
+        document
+          .getElementById("mm-add-micro")
+          ?.addEventListener("click", () => {
+            counters.micro++;
+            const label = `Promise.then #${counters.micro}`;
+            microQueue.push(label);
+            bannerEl.style.borderLeftColor = "#7c3aed";
+            bannerEl.style.color = "#5b21b6";
+            bannerEl.textContent = `🚀 Додано "${label}" у VIP-чергу (Microtasks)! Навіть якщо setTimeout додали раніше, проміс піде першим.`;
+            renderBoard();
+          });
+
+        // 4. Зробити 1 такт Event Loop
+        document
+          .getElementById("mm-step-btn")
+          ?.addEventListener("click", () => {
+            if (microQueue.length > 0) {
+              const task = microQueue.shift();
+              flashStack(`🚀 ${task}`, "#f5f3ff", "#7c3aed", "#5b21b6");
+              logs.push(`${task} (VIP-черга Microtasks)`);
+              bannerEl.style.borderLeftColor = "#7c3aed";
+              bannerEl.style.color = "#5b21b6";
+              bannerEl.textContent = `🚀 Event Loop забрав "${task}" із VIP-черги мікрозадач, бо вона має вищий пріоритет за таймери!`;
+            } else if (macroQueue.length > 0) {
+              const task = macroQueue.shift();
+              flashStack(`🐢 ${task}`, "#fffbeb", "#d97706", "#92400e");
+              logs.push(`${task} (Черга Macrotasks)`);
+              bannerEl.style.borderLeftColor = "#d97706";
+              bannerEl.style.color = "#92400e";
+              bannerEl.textContent = `🐢 VIP-черга порожня! Тільки тепер Event Loop узяв "${task}" зі звичайної черги макрозадач.`;
+            } else {
+              flashStack("Стек порожній 💤", "#ffffff", "#fca5a5", "#64748b");
+              bannerEl.style.borderLeftColor = "#16a34a";
+              bannerEl.style.color = "#166534";
+              bannerEl.textContent =
+                "✅ Обидві черги порожні! Усі задачі виконано.";
+            }
+            renderBoard();
+          });
+
+        // 5. Завантажити готовий сценарій зі статті
+        document
+          .getElementById("mm-preset-btn")
+          ?.addEventListener("click", () => {
+            microQueue = [];
+            macroQueue = [];
+            logs = [];
+            counters = { sync: 0, micro: 0, macro: 0 };
+
+            // 1. Синхронний Start!
+            logs.push("Start! (синхронний рядок 1)");
+            // 2. Таймер стає в Macrotasks
+            macroQueue.push("Timeout! (setTimeout 0)");
+            // 3. Проміс стає в Microtasks
+            microQueue.push("Promise! (Promise.then)");
+            // 4. Синхронний End!
+            logs.push("End! (синхронний рядок 4)");
+
+            flashStack(
+              "Стек порожній (готовий до черг)",
+              "#fef2f2",
+              "#dc2626",
+              "#991b1b",
+            );
+            bannerEl.style.borderLeftColor = "#2563eb";
+            bannerEl.style.color = "#1e3a8a";
+            bannerEl.textContent =
+              "📋 Приклад завантажено: Start! та End! вже вивелися, а в чергах чекають Timeout і Promise. Тисни «▶ Зробити 1 такт Event Loop»!";
+            renderBoard();
+          });
+
+        // 6. Очистити все
+        document
+          .getElementById("mm-clear-btn")
+          ?.addEventListener("click", () => {
+            microQueue = [];
+            macroQueue = [];
+            logs = [];
+            counters = { sync: 0, micro: 0, macro: 0 };
+            flashStack("Стек порожній 💤", "#ffffff", "#fca5a5", "#64748b");
+            bannerEl.style.borderLeftColor = "#2563eb";
+            bannerEl.style.color = "#1e3a8a";
+            bannerEl.textContent =
+              "🗑️ Пульт очищено! Додавай задачі кнопками зверху.";
+            renderBoard();
+          });
+
+        renderBoard();
       })();
     </script>
 
