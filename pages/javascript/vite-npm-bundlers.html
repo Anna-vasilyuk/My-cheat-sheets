@@ -1,0 +1,3094 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Бібліотеки, npm та Vite — Шпаргалка</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <a href="../javascript.html">← Назад до JavaScript</a>
+      <h1>Бібліотеки, npm та Vite</h1>
+      <p class="subtitle">
+        Від керування залежностями через <code>npm</code> до миттєвого запуску
+        та збірки проєкту на <code>Vite</code>.
+      </p>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Екосистема: Node.js, npm, бібліотеки та Vite -->
+      <section id="npm-vite-overview" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Як пов'язані Node.js, npm, бібліотеки та Vite</h2>
+          </div>
+        </div>
+
+        <p>
+          Коли проєкт виростає за межі одного <code>index.html</code> +
+          <code>script.js</code>, нам потрібні чужі готові рішення
+          (<strong>бібліотеки</strong>) та інструмент, який склеїть наші файли,
+          TypeScript і стилі в оптимізований бандл для браузера
+          (<strong>Vite</strong>).
+        </p>
+
+        <div class="function-summary">
+          <strong>Хто за що відповідає у сучасній розробці?</strong>
+          <ul>
+            <li>
+              <b>1. Node.js (середовище):</b> дозволяє запускати JavaScript на
+              комп'ютері (у терміналі), а не лише у вкладці браузера. Без нього
+              не працюють ні <code>npm</code>, ні <code>Vite</code>.
+            </li>
+            <li>
+              <b>2. npm (менеджер пакетів):</b> «магазин і склад» бібліотек.
+              Завантажує код з реєстру npmjs.com у папку
+              <code>node_modules</code> і записує версії в
+              <code>package.json</code>.
+            </li>
+            <li>
+              <b>3. Бібліотеки (packages):</b> готовий код для конкретних задач
+              (наприклад, <code>axios</code> для запитів, <code>dayjs</code> для
+              дат, <code>lodash</code> для утиліт).
+            </li>
+            <li>
+              <b>4. Vite (збирач / dev-сервер):</b> підіймає локальний сервер із
+              миттєвим оновленням сторінки (HMR), розуміє TypeScript/SCSS з
+              коробки, а на фініші пакує все в папку <code>dist/</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>1.1. Головні файли та папки в корені проєкту</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Файл / Папка</th>
+              <th>Навіщо потрібні</th>
+              <th>Чи заливати в Git</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>package.json</code></td>
+              <td>
+                Паспорт проєкту: назва, скрипти (<code>dev</code>,
+                <code>build</code>) і список залежностей
+              </td>
+              <td><b>Так</b> (обов'язково)</td>
+            </tr>
+            <tr>
+              <td><code>package-lock.json</code></td>
+              <td>
+                Точні версії всіх підзалежностей, щоб у команди поставився
+                ідентичний код
+              </td>
+              <td><b>Так</b> (обов'язково)</td>
+            </tr>
+            <tr>
+              <td><code>node_modules/</code></td>
+              <td>Папка з тисячами завантажених файлів бібліотек</td>
+              <td>
+                <b>Ні!</b> Додаємо в <code>.gitignore</code> (відновлюється
+                через <code>npm i</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>dist/</code></td>
+              <td>
+                Фінальна збірка (мінімізований HTML/CSS/JS) після
+                <code>npm run build</code>
+              </td>
+              <td><b>Ні</b> (генерується автоматично перед деплоєм)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>
+          1.2. Візуалізатор для чайників: життєвий цикл команди в терміналі
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s1-init" type="button" style="background: #2563eb">
+              1. npm create vite@latest
+            </button>
+            <button
+              id="nv-s1-install"
+              type="button"
+              style="background: #15803d"
+            >
+              2. npm install
+            </button>
+            <button id="nv-s1-dev" type="button" style="background: #7c3aed">
+              3. npm run dev
+            </button>
+            <button id="nv-s1-build" type="button" style="background: #d97706">
+              4. npm run build
+            </button>
+          </div>
+
+          <div
+            id="nv-s1-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни команду вище, щоб побачити, які файли вона створює або
+            змінює.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 2: Що таке бібліотека та чим вона відрізняється від фреймворку -->
+      <section id="libraries-vs-frameworks" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>2. Бібліотека (Library) vs Фреймворк (Framework)</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Бібліотека</strong> — це збірка готових функцій, методів та
+          об'єктів для вузької задачі (робота з датами, HTTP-запити, валідація,
+          анімації). Ви самі вирішуєте, <strong>коли, де і скільки</strong>
+          бібліотек підключити у свій код.
+        </p>
+
+        <div class="function-summary">
+          <strong>Чотири головні риси бібліотеки зі слайду:</strong>
+          <ul>
+            <li>
+              <b>1. Готовий інструментарій:</b> не треба писати з нуля парсер
+              дат чи складну математику — беремо перевірену функцію.
+            </li>
+            <li>
+              <b>2. Свобода комбінування:</b> в одному проєкті спокійно
+              уживаються 5–10 бібліотек (наприклад, <code>axios</code> +
+              <code>dayjs</code> + <code>zod</code>).
+            </li>
+            <li>
+              <b>3. Не диктує архітектуру:</b> як назвати папки, де тримати стан
+              і як розбити компоненти — вирішуєте ви.
+            </li>
+            <li>
+              <b>4. Мінімум обмежень (але є контракт):</b> бібліотека не ламає
+              вашу структуру, проте вимагає дотримуватися сигнатур її функцій.
+            </li>
+          </ul>
+        </div>
+
+        <h3>2.1. Головна пастка тестів: Бібліотека проти Фреймворку</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Бібліотека (Library)</th>
+              <th>Фреймворк (Framework)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Хто керує потоком (IoC)</b></td>
+              <td><b>Ви викликаєте</b> функції бібліотеки</td>
+              <td><b>Фреймворк викликає</b> ваш код за своїми правилами</td>
+            </tr>
+            <tr>
+              <td><b>Структура папок</b></td>
+              <td>Вільна, на ваш розсуд</td>
+              <td>Жорсткі правила та життєвий цикл</td>
+            </tr>
+            <tr>
+              <td><b>Заміна інструменту</b></td>
+              <td>
+                Легка (замінили <code>dayjs</code> на <code>date-fns</code> у
+                кількох місцях)
+              </td>
+              <td>Важка (переїзд з Angular на Vue = переписати майже все)</td>
+            </tr>
+            <tr>
+              <td><b>Приклади в JS</b></td>
+              <td>
+                <code>lodash</code>, <code>axios</code>, <code>dayjs</code>,
+                <code>zod</code>, <code>Chart.js</code>
+              </td>
+              <td>
+                <code>Angular</code>, <code>Next.js</code>, <code>NestJS</code>,
+                <code>Remix</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 На що звернути увагу на практиці:</strong>
+          <ul>
+            <li>
+              <b>Не тягніть бібліотеку заради одного рядка:</b> підключати
+              величезний <code>lodash</code> лише заради
+              <code>_.capitalize()</code> — зайва вага для користувача.
+            </li>
+            <li>
+              <b>Перевіряйте підтримку TypeScript:</b> у сучасних бібліотеках
+              типи вже вшиті всередину, а для старіших доводиться доставляти
+              <code>@types/назва</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як працює бібліотека: ви самі викликаєте її у потрібний момент
+          </div>
+          <pre><code>// Ви самі керуєте кодом і просто викликаєте готові функції з бібліотек:
+import dayjs from "dayjs";
+import axios from "axios";
+
+async function loadUserDeadline(userId: number) {
+  // 1. Викликали бібліотеку для мережевого запиту
+  const { data } = await axios.get(`/api/users/${userId}`);
+
+  // 2. Викликали бібліотеку для форматування дати
+  return dayjs(data.deadline).format("DD.MM.YYYY");
+}</code></pre>
+        </div>
+
+        <h3>
+          2.2. Візуалізатор для чайників: перевір принцип «Хто кого викликає»
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s2-lib" type="button" style="background: #15803d">
+              1. Бібліотека (Я керую)
+            </button>
+            <button id="nv-s2-fw" type="button" style="background: #7c3aed">
+              2. Фреймворк (Він керує)
+            </button>
+            <button id="nv-s2-multi" type="button" style="background: #2563eb">
+              3. Кілька бібліотек разом
+            </button>
+            <button id="nv-s2-trap" type="button" style="background: #d97706">
+              4. Пастка з «вагою бандлу»
+            </button>
+          </div>
+
+          <div
+            id="nv-s2-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб закріпити різницю між бібліотекою та
+            фреймворком.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 3: Практичний приклад бібліотеки — Lodash та сучасні аналоги -->
+      <section id="lodash-example" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              3. Бібліотека на практиці: Lodash, його хіти та сучасні аналоги
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Lodash</strong> (<code>_</code>) — класична
+          бібліотека-швейцарський ніж для масивів, об'єктів та функцій
+          (<code>debounce</code>, <code>cloneDeep</code>,
+          <code>partition</code>). На її прикладі найкраще видно, як читати
+          документацію бібліотеки, ставити її через <code>npm</code> і не
+          роздувати бандл у Vite.
+        </p>
+
+        <div class="function-summary">
+          <strong>Три популярні методи Lodash зі слайду:</strong>
+          <ul>
+            <li>
+              <b>1. <code>_.cloneDeep(value)</code>:</b> рекурсивно копіює
+              об'єкт разом із усіма вкладеними об'єктами та масивами. Зміна
+              копії не зачепить оригінал (<code>deep[0] === objects[0]</code> →
+              <code>false</code>).
+            </li>
+            <li>
+              <b>2. <code>_.partition(array, predicate)</code>:</b> за один
+              прохід розкладає масив на дві групи:
+              <code>[ті_що_підійшли, решта]</code>.
+            </li>
+            <li>
+              <b>3. <code>_.defaults(object, sources)</code>:</b> заповнює
+              порожні (<code>undefined</code>) властивості значеннями за
+              замовчуванням, не перезаписуючи вже задані.
+            </li>
+          </ul>
+        </div>
+
+        <h3>3.1. Lodash проти вбудованого сучасного JavaScript</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Задача</th>
+              <th>Через Lodash</th>
+              <th>Нативний JS (0 кБ)</th>
+              <th>Коли досі беруть Lodash</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Глибоке копіювання</td>
+              <td><code>_.cloneDeep(obj)</code></td>
+              <td><code>structuredClone(obj)</code></td>
+              <td>
+                Коли в об'єкті є функції (<code>structuredClone</code> на них
+                кине помилку)
+              </td>
+            </tr>
+            <tr>
+              <td>Значення за замовчуванням</td>
+              <td><code>_.defaults({ a: 1 }, { a: 3, b: 2 })</code></td>
+              <td><code>{ a: 3, b: 2, ...{ a: 1 } }</code></td>
+              <td>Коли треба глибоко заповнити багато рівнів вкладеності</td>
+            </tr>
+            <tr>
+              <td>Розбити масив на 2 групи</td>
+              <td><code>_.partition([1, 2, 3, 4], n =&gt; n % 2)</code></td>
+              <td>
+                Два <code>.filter()</code> або один <code>.reduce()</code>
+              </td>
+              <td>Для коротшого та читабельнішого коду в один рядок</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду та пастка у Vite:</strong>
+          <ul>
+            <li>
+              <b>Не пишіть <code>npm i -g npm</code> у проєкті:</b> для
+              встановлення вистачає <code>npm i lodash</code> (прапорець
+              <code>--save</code> у сучасних версіях працює автоматично).
+            </li>
+            <li>
+              <b>Пастка <code>import _ from 'lodash'</code> у Vite:</b> пакет
+              <code>lodash</code> використовує старий формат CommonJS, тому Vite
+              не виріже невикористані функції. Для Vite ставте
+              <b><code>lodash-es</code></b> і імпортуйте точково:
+              <code>import { partition } from 'lodash-es'</code>.
+            </li>
+            <li>
+              <b>Типи для TypeScript:</b> сам <code>lodash</code> написаний на
+              JS, тому для підказок у редакторі доставляють
+              <code>npm i -D @types/lodash</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як підключати у Vite + TypeScript правильно
+          </div>
+          <pre><code>// ❌ Погано для Vite (затягне всю бібліотеку в бандл):
+// import _ from "lodash";
+
+// ✅ Добре для Vite (Tree Shaking візьме лише одну функцію):
+import { partition, defaults } from "lodash-es";
+
+const [odds, evens] = partition([1, 2, 3, 4], (n) =&gt; n % 2 !== 0);
+// odds -&gt;, evens -&gt; [2, 4]
+
+const config = defaults({ a: 1 }, { a: 3, b: 2 });
+// config -&gt; { a: 1, b: 2 }
+
+// ✅ Для глибокого клонування даних вистачає вбудованого методу браузера:
+const original = [{ user: { name: "Anna" } }];
+const copy = structuredClone(original);
+console.log(copy[0] === original[0]); // false</code></pre>
+        </div>
+
+        <h3>3.2. Візуалізатор для чайників: перевір методи Lodash наживо</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s3-clone" type="button" style="background: #15803d">
+              1. cloneDeep vs копія за посиланням
+            </button>
+            <button id="nv-s3-part" type="button" style="background: #2563eb">
+              2. partition([1, 2, 3, 4])
+            </button>
+            <button id="nv-s3-def" type="button" style="background: #7c3aed">
+              3. defaults({ a: 1 }, { a: 3, b: 2 })
+            </button>
+            <button id="nv-s3-vite" type="button" style="background: #d97706">
+              4. lodash vs lodash-es у Vite
+            </button>
+          </div>
+
+          <div
+            id="nv-s3-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити результат роботи методів Lodash та
+            пастку імпорту у Vite.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: Базові команди терміналу для роботи з npm та Vite -->
+      <section id="terminal-commands" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>4. Шпаргалка по терміналу (CLI): навігація, файли та папки</h2>
+          </div>
+        </div>
+
+        <p>
+          Перед тим як запускати <code>npm install</code> чи
+          <code>npm run dev</code>, термінал має знаходитися
+          <strong>саме в папці вашого проєкту</strong> (там, де лежить
+          <code>package.json</code>). Ось базові команди Bash / Git Bash, якими
+          керують файлами без мишки.
+        </p>
+
+        <h3>4.1. Головні команди зі слайду + важливі доповнення</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Команда</th>
+              <th>Що робить</th>
+              <th>Корисний варіант із прапорцем</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ls</code> (маленька <code>l</code>)</td>
+              <td>Показує файли та папки в поточній директорії</td>
+              <td>
+                <code>ls -la</code> — покаже ще й приховані
+                (<code>.gitignore</code>, <code>.env</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>cd назва_папки</code></td>
+              <td>Переходить у вказану папку</td>
+              <td>
+                <code>cd ..</code> — крок назад (на рівень вище);
+                <code>cd ~</code> — додому
+              </td>
+            </tr>
+            <tr>
+              <td><code>pwd</code></td>
+              <td>Показує повний шлях, де ви зараз знаходитесь</td>
+              <td>Рятує, коли загубилися у вкладених папках</td>
+            </tr>
+            <tr>
+              <td><code>mkdir src</code></td>
+              <td>Створює нову папку <code>src</code></td>
+              <td>
+                <code>mkdir -p src/components</code> — створить одразу весь
+                ланцюжок папок
+              </td>
+            </tr>
+            <tr>
+              <td><code>touch index.html</code></td>
+              <td>Створює порожній файл <code>index.html</code></td>
+              <td>
+                <code>touch a.js b.css</code> — створить кілька файлів за раз
+              </td>
+            </tr>
+            <tr>
+              <td><code>mv app1/* app2/</code></td>
+              <td>
+                Переміщує весь вміст із <code>app1</code> у <code>app2</code>
+              </td>
+              <td><code>mv old.js new.js</code> — перейменовує файл</td>
+            </tr>
+            <tr>
+              <td><code>rm -r test</code></td>
+              <td>Видаляє папку <code>test</code> разом з усім вмістом</td>
+              <td>
+                <code>rm file.js</code> — видаляє один файл (<b>без Кошика!</b>)
+              </td>
+            </tr>
+            <tr>
+              <td><code>clear</code></td>
+              <td>Очищує екран терміналу від старого тексту</td>
+              <td>
+                Гаряча клавіша: <code>Ctrl + L</code> (або
+                <code>Cmd + K</code> на Mac)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду та типові помилки новачків:</strong>
+          <ul>
+            <li>
+              <b><code>ls</code>, а не <code>Is</code>:</b> перша літера —
+              маленька англійська <code>l</code> (від слова <em>list</em>).
+            </li>
+            <li>
+              <b>Без пробілу в <code>mv app1/* app2/</code>:</b> зірочка
+              <code>*</code> має стояти впритул до слеша (<code>app1/*</code>),
+              інакше команда спрацює неправильно.
+            </li>
+            <li>
+              <b><code>rm</code> видаляє назавжди:</b> у терміналі немає Кошика
+              — перед <code>rm -r</code> завжди перевіряйте шлях через
+              <code>pwd</code> або <code>ls</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Типовий сценарій у терміналі перед запуском Vite
+          </div>
+          <pre><code>pwd                        # перевірили, де ми зараз
+mkdir my-app               # створили папку проєкту
+cd my-app                  # зайшли всередину
+touch index.html style.css # створили стартові файли
+ls -la                     # перевірили список файлів (разом із прихованими)
+clear                      # очистили екран перед npm init</code></pre>
+        </div>
+
+        <h3>4.2. Візуалізатор для чайників: перевір команди терміналу</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s4-ls" type="button" style="background: #2563eb">
+              1. ls vs ls -la
+            </button>
+            <button id="nv-s4-cd" type="button" style="background: #15803d">
+              2. cd / cd ..
+            </button>
+            <button id="nv-s4-mv" type="button" style="background: #7c3aed">
+              3. mv app1/* app2/
+            </button>
+            <button id="nv-s4-rm" type="button" style="background: #dc2626">
+              4. rm -r test (обережно!)
+            </button>
+          </div>
+
+          <div
+            id="nv-s4-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни команду вище, щоб побачити результат її виконання та
+            підводні камені.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Що таке npm, реєстр пакетів та як оновлювати Node.js / npm -->
+      <section id="npm-deep-dive" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              5. Менеджер пакетів <code>npm</code>: реєстр, CLI та оновлення
+              версій
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>npm (Node Package Manager)</strong> — стандартний менеджер
+          залежностей для JavaScript, який встановлюється автоматично разом із
+          <code>Node.js</code>. Він складається з двох частин:
+          <strong>онлайн-бази (реєстру)</strong> на <code>npmjs.com</code> та
+          <strong>консольної утиліти (CLI)</strong> у вашому терміналі.
+        </p>
+
+        <div class="function-summary">
+          <strong>Із чого складається екосистема npm (зі слайду):</strong>
+          <ul>
+            <li>
+              <b>1. Онлайн-реєстр (<code>npmjs.com</code>):</b> найбільша у
+              світі база публічних та приватних JS/TS-пакетів (понад 2 млн
+              бібліотек). Тут шукають пакети, дивляться кількість завантажень за
+              тиждень та перевіряють, чи не закинута бібліотека.
+            </li>
+            <li>
+              <b>2. Клієнт командного рядка (npm CLI):</b> програма в терміналі,
+              яка вміє завантажувати пакети з реєстру, оновлювати їх, видаляти
+              та запускати скрипти з <code>package.json</code>.
+            </li>
+            <li>
+              <b>3. Документація (<code>docs.npmjs.com</code>):</b> офіційний
+              довідник усіх команд (<code>npm install</code>,
+              <code>npm audit</code>, <code>npm outdated</code> тощо).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          5.1. Перевірка та оновлення самого <code>npm</code> і
+          <code>Node.js</code>
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Задача</th>
+              <th>Команда в терміналі</th>
+              <th>Примітка для macOS / Windows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Перевірити версію Node.js</td>
+              <td><code>node -v</code> (або <code>node --version</code>)</td>
+              <td>Для сучасного Vite потрібен Node 18+ або 20+ (LTS)</td>
+            </tr>
+            <tr>
+              <td>Перевірити версію npm</td>
+              <td><code>npm -v</code> (або <code>npm --version</code>)</td>
+              <td>Встановлюється в комплекті з Node.js</td>
+            </tr>
+            <tr>
+              <td>Оновити сам <code>npm</code></td>
+              <td><code>npm install -g npm@latest</code></td>
+              <td>
+                На Mac при помилці <code>EACCES</code> додають
+                <code>sudo</code> спереду
+              </td>
+            </tr>
+            <tr>
+              <td>Перевірити застарілі пакети проєкту</td>
+              <td><code>npm outdated</code></td>
+              <td>
+                Покаже поточну, бажану та найновішу версії бібліотек у проєкті
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 На що дивитися на <code>npmjs.com</code> перед встановленням
+            бібліотеки:</strong
+          >
+          <ul>
+            <li>
+              <b>Значок <code>TS</code> або <code>DT</code> біля назви:</b>
+              <code>TS</code> означає, що типи вже вшиті в пакет;
+              <code>DT</code> (DefinitelyTyped) — що треба доставити
+              <code>npm i -D @types/назва</code>.
+            </li>
+            <li>
+              <b>Weekly Downloads та Last publish:</b> якщо пакет не оновлювався
+              4–5 років і має мало завантажень — краще пошукати живий аналог.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Команди для перевірки та оновлення середовища
+          </div>
+          <pre><code># 1. Дізнатися поточні версії на комп'ютері:
+node --version
+npm --version
+
+# 2. Оновити сам менеджер пакетів npm глобально:
+npm install -g npm@latest
+
+# 3. Якщо на macOS з'явилася помилка прав доступу (EACCES):
+sudo npm install -g npm@latest</code></pre>
+        </div>
+
+        <h3>
+          5.2. Візуалізатор для чайників: перевір команди обслуговування npm
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s5-ver" type="button" style="background: #2563eb">
+              1. node -v && npm -v
+            </button>
+            <button id="nv-s5-upd" type="button" style="background: #15803d">
+              2. npm i -g npm@latest
+            </button>
+            <button
+              id="nv-s5-outdated"
+              type="button"
+              style="background: #7c3aed"
+            >
+              3. npm outdated
+            </button>
+            <button id="nv-s5-audit" type="button" style="background: #d97706">
+              4. npm audit
+            </button>
+          </div>
+
+          <div
+            id="nv-s5-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як перевіряти та оновлювати сам
+            npm і залежності.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 6: Ініціалізація проєкту (npm init) та анатомія package.json -->
+      <section id="npm-init-package-json" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              6. Старт проєкту: <code>npm init</code> та анатомія
+              <code>package.json</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Щоб перетворити звичайну папку на повноцінний JS/TS-проєкт із
+          бібліотеками, її потрібно <strong>ініціалізувати</strong>. Команда
+          <code>npm init</code> створює файл
+          <strong><code>package.json</code></strong> — «паспорт» вашого проєкту,
+          де зберігаються його налаштування, скрипти запуску та список усіх
+          встановлених пакетів.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Два способи створити <code>package.json</code> (зі слайду):</strong
+          >
+          <ul>
+            <li>
+              <b>1. <code>npm init</code> (інтерактивний):</b> по черзі питає в
+              терміналі назву проєкту, версію, опис, точку входу
+              (<code>index.js</code>), автора та ліцензію.
+            </li>
+            <li>
+              <b
+                >2. <code>npm init -y</code> або
+                <code>npm init -f</code> (швидкий):</b
+              >
+              пропускає всі питання і миттєво створює стандартний
+              <code>package.json</code> зі значеннями за замовчуванням.
+            </li>
+          </ul>
+        </div>
+
+        <h3>6.1. Головні розділи всередині <code>package.json</code></h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Поле в JSON</th>
+              <th>За що відповідає</th>
+              <th>Як змінюється</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>"name"</code> та <code>"version"</code></td>
+              <td>Назва та поточна версія вашого проєкту</td>
+              <td>Береться з назви папки при <code>npm init -y</code></td>
+            </tr>
+            <tr>
+              <td><code>"type": "module"</code></td>
+              <td>
+                Дозволяє сучасний синтаксис <code>import / export</code> замість
+                старого <code>require()</code>
+              </td>
+              <td>
+                Додається вручну або через
+                <code>npm pkg set type="module"</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>"scripts"</code></td>
+              <td>
+                Швидкі псевдоніми команд (<code>npm run dev</code>,
+                <code>npm run build</code>)
+              </td>
+              <td>Пишемо самі або створює шаблон Vite</td>
+            </tr>
+            <tr>
+              <td><code>"dependencies"</code></td>
+              <td>
+                Бібліотеки, потрібні <b>в самому коді</b> програми
+                (<code>axios</code>, <code>dayjs</code>)
+              </td>
+              <td>Автоматично при <code>npm i назва_пакета</code></td>
+            </tr>
+            <tr>
+              <td><code>"devDependencies"</code></td>
+              <td>
+                Інструменти
+                <b>тільки для розробки та збірки</b> (<code>vite</code>,
+                <code>typescript</code>)
+              </td>
+              <td>Автоматично при <code>npm i -D назва_пакета</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Три типові пастки при <code>npm init</code>:</strong>
+          <ul>
+            <li>
+              <b>Назва папки з пробілами, великими літерами чи кирилицею:</b>
+              <code>npm init -y</code> впаде з помилкою
+              <code>Invalid name</code>. Називайте папки проєктів лише
+              маленькими латинськими літерами через дефіс (наприклад,
+              <code>my-vite-app</code>).
+            </li>
+            <li>
+              <b
+                ><code>npm init</code> vs
+                <code>npm create vite@latest</code>:</b
+              >
+              якщо стартуєте через генератор Vite, робити
+              <code>npm init</code> заздалегідь <b>не треба</b> — Vite сам
+              згенерує правильний <code>package.json</code>.
+            </li>
+            <li>
+              <b>Синтаксис JSON без ком у кінці:</b> <code>package.json</code> —
+              це суворий JSON: подвійні лапки <code>"..."</code> обов'язкові, а
+              зайва кома після останнього елемента зламає <code>npm</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад реального package.json після встановлення пакетів
+          </div>
+          <pre><code>{
+  "name": "my-vite-app",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}</code></pre>
+        </div>
+
+        <h3>
+          6.2. Візуалізатор для чайників: куди потрапляє пакет після
+          <code>npm install</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s6-init" type="button" style="background: #2563eb">
+              1. npm init -y
+            </button>
+            <button id="nv-s6-dep" type="button" style="background: #15803d">
+              2. npm i dayjs (dependencies)
+            </button>
+            <button id="nv-s6-devdep" type="button" style="background: #7c3aed">
+              3. npm i -D vite (devDependencies)
+            </button>
+            <button id="nv-s6-err" type="button" style="background: #dc2626">
+              4. Пастка назви папки
+            </button>
+          </div>
+
+          <div
+            id="nv-s6-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як <code>npm</code> записує
+            залежності у <code>package.json</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 7: package.json проти package-lock.json та npm ci -->
+      <section id="package-lock-deep-dive" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              7. <code>package.json</code> проти <code>package-lock.json</code>:
+              навіщо два файли?
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Коли ви запускаєте <code>npm i</code>, менеджер пакетів звіряється з
+          <strong><code>package.json</code></strong> (що саме проєкту потрібно)
+          і створює або оновлює
+          <strong><code>package-lock.json</code></strong> — детальний знімок
+          усього дерева залежностей із точними версіями, посиланнями та
+          криптографічними хешами.
+        </p>
+
+        <h3>7.1. Порівняння обох файлів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th><code>package.json</code></th>
+              <th><code>package-lock.json</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Роль</b></td>
+              <td>«Список покупок» (ваші побажання)</td>
+              <td>«Фіскальний чек» (що і якої версії реально поставилося)</td>
+            </tr>
+            <tr>
+              <td><b>Формат версій</b></td>
+              <td>Діапазон: <code>"^3.6.0"</code> (дозволяє оновлення)</td>
+              <td>
+                Точна версія: <code>"3.6.0"</code> (без значків
+                <code>^</code> чи <code>~</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Глибина</b></td>
+              <td>Тільки ваші прямі бібліотеки</td>
+              <td>
+                Повне дерево: бібліотеки + всі їхні внутрішні підзалежності
+              </td>
+            </tr>
+            <tr>
+              <td><b>Безпека</b></td>
+              <td>Немає перевірки вмісту архіву</td>
+              <td>
+                Містить <code>resolved</code> (URL) та
+                <code>integrity</code> (<code>sha512-...</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Редагування руками</b></td>
+              <td>Можна (наприклад, блок <code>"scripts"</code>)</td>
+              <td>
+                <b>Заборонено</b> — генерується тільки самим <code>npm</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Чи заливати в Git</b></td>
+              <td><b>Так</b></td>
+              <td><b>Так</b> (щоб у всієї команди стояли ідентичні версії)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Пастка команд: <code>npm install</code> проти
+            <code>npm ci</code>:</strong
+          >
+          <ul>
+            <li>
+              <b><code>npm install</code> (<code>npm i</code>):</b>
+              використовується під час розробки, коли ви додаєте або оновлюєте
+              бібліотеки — він може оновити <code>package-lock.json</code>.
+            </li>
+            <li>
+              <b><code>npm ci</code> (Clean Install):</b> ставиться на серверах
+              деплою (CI/CD) або після <code>git clone</code>. Він начисто
+              зносить <code>node_modules</code> і ставить
+              <b>суворо заморожені версії</b> з
+              <code>package-lock.json</code> без жодних сюрпризів.
+            </li>
+            <li>
+              <b>Ніколи не видаляйте <code>package-lock.json</code></b> просто
+              так — інакше при наступному <code>npm i</code> підтягнуться новіші
+              версії підзалежностей, і код, який працював учора, може раптово
+              впасти.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як один запис у package.json розгортається в package-lock.json
+          </div>
+          <pre><code>// 1. package.json — коротко і з діапазоном "^":
+{
+  "name": "card",
+  "version": "1.0.0",
+  "dependencies": {
+    "jquery": "^3.6.0"
+  }
+}
+
+// 2. package-lock.json — точна версія, джерело та хеш безпеки:
+{
+  "name": "card",
+  "lockfileVersion": 3,
+  "packages": {
+    "node_modules/jquery": {
+      "version": "3.6.0",
+      "resolved": "https://npmjs.org",
+      "integrity": "sha512-JVzAR/AjBvVt2BmYhxRCSYysDsPcssdnTFnzyLEts9qNwmjmu4JTAMYubEfwVOSwpQ1I1sKKFcxhZCI2buerfw=="
+    }
+  }
+}</code></pre>
+        </div>
+
+        <h3>
+          7.2. Візуалізатор для чайників: що відбувається при різних командах
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s7-pkg" type="button" style="background: #2563eb">
+              1. package.json (^3.6.0)
+            </button>
+            <button id="nv-s7-lock" type="button" style="background: #15803d">
+              2. package-lock.json (3.6.0)
+            </button>
+            <button id="nv-s7-hash" type="button" style="background: #7c3aed">
+              3. Поле integrity (sha512)
+            </button>
+            <button id="nv-s7-ci" type="button" style="background: #d97706">
+              4. npm i vs npm ci
+            </button>
+          </div>
+
+          <div
+            id="nv-s7-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб зрозуміти, як працюють разом два головні
+            JSON-файли проєкту.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 8: Керування залежностями — встановлення, версії та видалення -->
+      <section id="npm-install-versions" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              8. Встановлення, вибір версії та видалення пакетів в
+              <code>npm</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У 6.1 ми вже розібрали різницю між <code>dependencies</code> та
+          <code>devDependencies</code> у <code>package.json</code>. Тепер
+          закріпимо точні команди терміналу: як поставити останню або конкретну
+          версію бібліотеки, як зберегти інструмент для розробки та як чисто
+          видалити непотрібний пакет.
+        </p>
+
+        <h3>8.1. Головні команди керування пакетами зі слайду</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Задача</th>
+              <th>Команда в терміналі</th>
+              <th>Скорочення / примітка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Встановити пакет у <code>dependencies</code></td>
+              <td><code>npm install bootstrap</code></td>
+              <td>
+                <code>npm i bootstrap</code> (прапорець
+                <code>--save</code> тепер за замовчуванням)
+              </td>
+            </tr>
+            <tr>
+              <td>Поставити найновішу версію (навіть мажорну)</td>
+              <td><code>npm install bootstrap@latest</code></td>
+              <td>
+                <code>npm i bootstrap@latest</code> — може перескочити з
+                <code>4.x</code> на <code>5.x</code>
+              </td>
+            </tr>
+            <tr>
+              <td>Встановити конкретну версію</td>
+              <td><code>npm install bootstrap@3.3.7</code></td>
+              <td>
+                Додайте <code>-E</code> (<code>--save-exact</code>), щоб у
+                <code>package.json</code> записалося без <code>^</code>
+              </td>
+            </tr>
+            <tr>
+              <td>Зберегти в <code>devDependencies</code></td>
+              <td><code>npm install gulp --save-dev</code></td>
+              <td>
+                <code>npm i -D gulp</code> — для збирачів, таск-ранерів,
+                лінтерів і <code>@types/...</code>
+              </td>
+            </tr>
+            <tr>
+              <td>Встановити кілька пакетів за раз</td>
+              <td><code>npm i axios lodash</code></td>
+              <td>Перелічуємо назви через пробіл в одному рядку</td>
+            </tr>
+            <tr>
+              <td>Видалити залежність із проєкту</td>
+              <td><code>npm uninstall bootstrap</code></td>
+              <td>
+                <code>npm un bootstrap</code> — чистить і
+                <code>node_modules</code>, і <code>package.json</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду та пастки встановлення:</strong>
+          <ul>
+            <li>
+              <b>Не пишіть <code>--save</code> руками:</b> у сучасних версіях
+              <code>npm</code> команда <code>npm i axios</code> і так записує
+              пакет у <code>"dependencies"</code>.
+            </li>
+            <li>
+              <b><code>gulp</code> vs <code>Vite</code>:</b> на слайді як
+              приклад <code>devDependencies</code> показано
+              <code>gulp</code> (класичний таск-ранер минулого покоління). У
+              сучасних проєктах його місце якраз займає
+              <code>npm i -D vite</code>.
+            </li>
+            <li>
+              <b>Не видаляйте папку з <code>node_modules</code> мишкою:</b> якщо
+              просто видалити папку руками, запис у
+              <code>package.json</code> залишиться, і при наступному
+              <code>npm i</code> пакет повернеться назад. Видаляйте тільки через
+              <code>npm uninstall</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як виглядає package.json після команд зі слайду
+          </div>
+          <pre><code>{
+  "name": "todo-list",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "gulp": "^5.0.1"
+  }
+}</code></pre>
+        </div>
+
+        <h3>8.2. Візуалізатор для чайників: перевір дію кожної команди</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s8-base" type="button" style="background: #15803d">
+              1. npm i axios
+            </button>
+            <button id="nv-s8-exact" type="button" style="background: #2563eb">
+              2. bootstrap@3.3.7 (-E)
+            </button>
+            <button id="nv-s8-dev" type="button" style="background: #7c3aed">
+              3. npm i -D gulp
+            </button>
+            <button id="nv-s8-un" type="button" style="background: #dc2626">
+              4. npm uninstall bootstrap
+            </button>
+          </div>
+
+          <div
+            id="nv-s8-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, що змінюється в
+            <code>package.json</code> та <code>node_modules</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 9: Семантичне версіонування (SemVer) — тильда (~) та каретка (^) -->
+      <section id="semver-ranges" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              9. Версії пакетів (SemVer): тильда <code>~</code>, каретка
+              <code>^</code> та точна версія
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У <code>package.json</code> біля версій бібліотек майже завжди стоїть
+          символ <strong><code>^</code></strong> або
+          <strong><code>~</code></strong> (наприклад,
+          <code>"jquery": "^3.6.0"</code>). Вони працюють за стандартом
+          <strong>SemVer</strong> (<code>MAJOR.MINOR.PATCH</code>) і підказують
+          <code>npm</code>, наскільки сміливо можна оновлювати пакет.
+        </p>
+
+        <div class="function-summary">
+          <strong>Три цифри у версії <code>7.3.3</code>:</strong>
+          <ul>
+            <li>
+              <b>1. <code>7</code> — MAJOR (мажорна):</b> великі зміни, які
+              <b>ламають зворотну сумісність</b> (перейменовані методи, нові
+              правила).
+            </li>
+            <li>
+              <b>2. <code>3</code> — MINOR (мінорна):</b> додані нові
+              можливості, але <b>старий код працює без змін</b>.
+            </li>
+            <li>
+              <b>3. <code>3</code> — PATCH (патч):</b> точкові виправлення багів
+              або вразливостей безпеки.
+            </li>
+          </ul>
+        </div>
+
+        <h3>9.1. Порівняння діапазонів у <code>package.json</code></h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис у <code>package.json</code></th>
+              <th>Що дозволено оновлювати</th>
+              <th>Приклад: стоїть <code>7.3.3</code></th>
+              <th>Що заблоковано</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>"7.3.3"</code> (без символів)</td>
+              <td>Нічого (сувора фіксація)</td>
+              <td>Завжди тільки <code>7.3.3</code></td>
+              <td>Будь-які оновлення</td>
+            </tr>
+            <tr>
+              <td><code>"~7.3.3"</code> (<b>тильда</b>)</td>
+              <td>Лише останню цифру (<b>PATCH</b>)</td>
+              <td>Оновиться до <code>7.3.12</code></td>
+              <td><code>7.4.0</code> та <code>8.0.0</code></td>
+            </tr>
+            <tr>
+              <td><code>"^7.3.3"</code> (<b>каретка</b>, за замовчуванням)</td>
+              <td>Середню та останню (<b>MINOR + PATCH</b>)</td>
+              <td>Оновиться до <code>7.4.0</code> або <code>7.9.1</code></td>
+              <td><code>8.0.0</code> (нова мажорна)</td>
+            </tr>
+            <tr>
+              <td><code>"*"</code> або <code>"latest"</code></td>
+              <td>Усе підряд (небезпечно!)</td>
+              <td>Може стрибнути на <code>8.0.0</code> і зламати проєкт</td>
+              <td>Нічого</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Пастки версій, на яких ловлять на співбесідах:</strong>
+          <ul>
+            <li>
+              <b
+                >Особливе правило для <code>^0.x.y</code> (версії до релізу
+                <code>1.0.0</code>):</b
+              >
+              для запису <code>"^0.3.3"</code> каретка поводиться як тильда —
+              дозволить <code>0.3.9</code>, але
+              <b>не пустить <code>0.4.0</code></b
+              >, бо до версії <code>1.0.0</code> розробники часто ламають API у
+              мінорних оновленнях.
+            </li>
+            <li>
+              <b><code>package-lock.json</code> сильніший за <code>^</code>:</b>
+              поки у вас є <code>package-lock.json</code>, команда
+              <code>npm ci</code> (або <code>npm i</code> без змін) поставить
+              саме ту версію, яка зафіксована в lock-файлі. Діапазони
+              <code>^</code> і <code>~</code> вмикаються при
+              <code>npm update</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як керувати суворістю версій під час встановлення
+          </div>
+          <pre><code>// У package.json:
+{
+  "dependencies": {
+    "jquery": "^3.6.0",   // дозволить 3.6.1, 3.7.1, але НЕ 4.0.0
+    "dayjs": "~1.11.10",  // дозволить 1.11.13, але НЕ 1.12.0
+    "axios": "1.7.9"      // суворо 1.7.9 (поставлено через npm i -E axios@1.7.9)
+  }
+}</code></pre>
+        </div>
+
+        <h3>
+          9.2. Візуалізатор для чайників: перевір, які версії пропустить
+          <code>~7.3.3</code> і <code>^7.3.3</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s9-tilde" type="button" style="background: #2563eb">
+              1. Тильда ~7.3.3
+            </button>
+            <button id="nv-s9-caret" type="button" style="background: #15803d">
+              2. Каретка ^7.3.3
+            </button>
+            <button id="nv-s9-zero" type="button" style="background: #7c3aed">
+              3. Пастка ^0.3.3
+            </button>
+            <button id="nv-s9-exact" type="button" style="background: #d97706">
+              4. Точна 7.3.3 (-E)
+            </button>
+          </div>
+
+          <div
+            id="nv-s9-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб порівняти правила оновлення для
+            <code>~</code>, <code>^</code> та фіксованої версії.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 10: Чому node_modules відразу додають у .gitignore -->
+      <section id="gitignore-node-modules" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              10. <code>node_modules</code> та <code>.gitignore</code>: чому
+              «молот Тора» не заливають у Git
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Як видно зі скріншоту на слайді, звичайна папка
+          <strong><code>node_modules/</code></strong> у невеликому проєкті може
+          важити <strong>328 МБ</strong> і містити понад
+          <strong>57 000 файлів</strong> та <strong>7 000 папок</strong>.
+          Заливати цей «молот Тора» в репозиторій GitHub — одна з найгрубіших
+          помилок початківців.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Чотири причини додати <code>node_modules/</code> у
+            <code>.gitignore</code> одразу:</strong
+          >
+          <ul>
+            <li>
+              <b>1. Вона відновлюється за секунди:</b> маючи
+              <code>package.json</code> та <code>package-lock.json</code>,
+              будь-хто підніме ідентичну папку командою <code>npm i</code> або
+              <code>npm ci</code>.
+            </li>
+            <li>
+              <b>2. Десятки тисяч файлів паралізують Git:</b> гігантський розмір
+              уповільнює <code>git status</code>, <code>git push</code> та
+              перегляд змін на GitHub.
+            </li>
+            <li>
+              <b>3. Чужий код не ваш код:</b> у репозиторії має зберігатися лише
+              код вашого проєкту, а не вихідні коди сотень сторонніх бібліотек.
+            </li>
+            <li>
+              <b>4. Конфлікти між ОС (macOS ↔ Windows ↔ Linux):</b> окремі
+              пакети збираються під конкретну операційну систему і на іншому ПК
+              просто не заведуться.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          10.1. Мінімальний шаблон <code>.gitignore</code> для сучасного
+          фронтенд-проєкту
+        </h3>
+        <div class="code-example">
+          <div class="code-title">
+            Файл .gitignore у корені проєкту (поруч із package.json)
+          </div>
+          <pre><code># Залежності (відновлюються через npm i / npm ci)
+node_modules/
+
+# Фінальна збірка Vite (генерується через npm run build)
+dist/
+
+# Секретні ключі та змінні оточення
+.env
+.env.local
+
+# Системне сміття macOS та редакторів
+.DS_Store
+.vscode/</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Пастка: додали <code>node_modules/</code> у
+            <code>.gitignore</code> запізно!</strong
+          >
+          <ul>
+            <li>
+              <b>Чому не спрацювало:</b> <code>.gitignore</code> працює лише для
+              <b>нових (untracked)</b> файлів. Якщо ви вже встигли виконати
+              <code>git add .</code> до створення <code>.gitignore</code>, Git
+              запам'ятав папку і тягнутиме її далі.
+            </li>
+            <li>
+              <b>Як вилікувати за 2 команди:</b> прибираємо папку лише з пам'яті
+              Git (прапорець <code>--cached</code> залишає її на вашому
+              диску):<br />
+              <code>git rm -r --cached node_modules</code> → потім
+              <code>git commit -m "chore: ignore node_modules"</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          10.2. Візуалізатор для чайників: перевір життєвий цикл
+          <code>node_modules</code>
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s10-why" type="button" style="background: #2563eb">
+              1. Чому не в Git (57 000 файлів)
+            </button>
+            <button id="nv-s10-clone" type="button" style="background: #15803d">
+              2. Як відновити після git clone
+            </button>
+            <button id="nv-s10-fix" type="button" style="background: #dc2626">
+              3. Рятуємо, якщо вже закомітили
+            </button>
+            <button id="nv-s10-mac" type="button" style="background: #7c3aed">
+              4. Бонус для macOS (.DS_Store)
+            </button>
+          </div>
+
+          <div
+            id="nv-s10-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб перевірити правила роботи з
+            <code>node_modules</code> та <code>.gitignore</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 11: Розгортання проєкту — npm install проти npm ci -->
+      <section id="project-deployment" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              11. Розгортання проєкту: як правильно підняти код після
+              <code>git clone</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Коли ви скачуєте проєкт із GitHub на новий комп'ютер (або розгортаєте
+          його на сервері), папки <code>node_modules/</code> там немає. Щоб
+          підтягнути всі пакети з <code>dependencies</code> та
+          <code>devDependencies</code>, запускають одну з двох команд:
+          <strong><code>npm install</code></strong> або
+          <strong><code>npm ci</code></strong> (порівняння самих файлів див. у
+          <code>7.1</code>).
+        </p>
+
+        <h3>11.1. Вибір команди під задачу розгортання</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Команда</th>
+              <th>Звідки бере версії</th>
+              <th>Що робить зі старим <code>node_modules</code></th>
+              <th>Коли обирати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>npm install</code> (<code>npm i</code>)</td>
+              <td>
+                <code>package.json</code> + оновлює
+                <code>package-lock.json</code>
+              </td>
+              <td>Доставляє або оновлює пакети поверх наявних</td>
+              <td>Під час активної розробки на своєму ПК</td>
+            </tr>
+            <tr>
+              <td><code>npm ci</code> (<em>Clean Install</em>)</td>
+              <td><b>Суворо</b> з <code>package-lock.json</code></td>
+              <td>
+                <b>Повністю видаляє</b> старий <code>node_modules</code> і
+                ставить заново
+              </td>
+              <td>
+                Після <code>git clone</code>, у команді та на серверах деплою
+                (CI/CD)
+              </td>
+            </tr>
+            <tr>
+              <td><code>npm ci --omit=dev</code></td>
+              <td>
+                <code>package-lock.json</code> (тільки
+                <code>dependencies</code>)
+              </td>
+              <td>Видаляє старий і ставить без <code>devDependencies</code></td>
+              <td>На бойовому сервері, де не потрібні тести та лінтери</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Пастки при першому запуску чужого проєкту:</strong>
+          <ul>
+            <li>
+              <b
+                >Помилка
+                <code
+                  >npm ci can only install packages when your package.json and
+                  package-lock.json are in sync</code
+                >:</b
+              >
+              виникає, якщо хтось оновив <code>package.json</code> руками, але
+              забув оновити <code>package-lock.json</code>. Лікується запуском
+              звичайного <code>npm install</code>.
+            </li>
+            <li>
+              <b>Версія Node.js не збігається:</b> перед
+              <code>npm ci</code> зазирніть у поле <code>"engines"</code> у
+              <code>package.json</code> (або файл <code>.nvmrc</code>), щоб
+              переконатися, що ваш Node.js підходить для цього проєкту.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Покроковий чекліст розгортання проєкту з GitHub
+          </div>
+          <pre><code># 1. Клонуємо репозиторій (без node_modules)
+git clone https://github.com
+cd project
+
+# 2. Розгортаємо точні версії всіх залежностей у node_modules/
+npm ci
+
+# 3. Запускаємо локальний сервер розробки (Vite)
+npm run dev</code></pre>
+        </div>
+
+        <h3>11.2. Візуалізатор для чайників: обери сценарій розгортання</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s11-dev" type="button" style="background: #2563eb">
+              1. Свій проєкт (npm i)
+            </button>
+            <button id="nv-s11-clone" type="button" style="background: #15803d">
+              2. Після git clone (npm ci)
+            </button>
+            <button id="nv-s11-prod" type="button" style="background: #7c3aed">
+              3. Сервер (--omit=dev)
+            </button>
+            <button id="nv-s11-err" type="button" style="background: #dc2626">
+              4. Пастка розсинхрону lock-файлу
+            </button>
+          </div>
+
+          <div
+            id="nv-s11-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як поводиться інсталятор під час
+            розгортання проєкту.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 12: Альтернативні менеджери пакетів — npm vs Yarn vs pnpm vs Bower -->
+      <section id="package-managers-comparison" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              12. Альтернативи <code>npm</code>: <code>Yarn</code>,
+              <code>pnpm</code> та історичний <code>Bower</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Усі сучасні менеджери пакетів беруть бібліотеки з одного і того ж
+          реєстру (<code>registry.npmjs.org</code>) і читають один і той самий
+          <strong><code>package.json</code></strong
+          >. Відрізняються вони лише швидкістю завантаження, роботою з кешем та
+          форматом свого lock-файлу.
+        </p>
+
+        <h3>12.1. Порівняння менеджерів пакетів (історія та сучасність)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Інструмент</th>
+              <th>Lock-файл</th>
+              <th>Статус сьогодні</th>
+              <th>Головна особливість</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>npm</b></td>
+              <td><code>package-lock.json</code></td>
+              <td><b>Актуальний</b> (стандарт за замовчуванням)</td>
+              <td>
+                Вже вбудований у Node.js — нічого додатково ставити не треба
+              </td>
+            </tr>
+            <tr>
+              <td><b>Yarn</b> (від Meta / Facebook)</td>
+              <td><code>yarn.lock</code></td>
+              <td><b>Актуальний</b> (Classic v1 та Berry v4+)</td>
+              <td>
+                У 2016 році першим ввів lock-файл, паралельне завантаження та
+                офлайн-кеш
+              </td>
+            </tr>
+            <tr>
+              <td><b>pnpm</b> (<em>Performant npm</em>)</td>
+              <td><code>pnpm-lock.yaml</code></td>
+              <td><b>Актуальний</b> (тренд сучасних проєктів)</td>
+              <td>
+                Зберігає кожну версію пакета 1 раз на диску і робить посилання —
+                економить гігабайти
+              </td>
+            </tr>
+            <tr>
+              <td><b>Bower</b></td>
+              <td>
+                <code>bower.json</code> (замість <code>package.json</code>)
+              </td>
+              <td><b>Застарілий (Deprecated)</b></td>
+              <td>
+                Використовувався до появи Webpack/Vite для скачування
+                jQuery/Bootstrap
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>
+          12.2. Шпаргалка еквівалентних команд: <code>npm</code> ↔
+          <code>Yarn</code> ↔ <code>pnpm</code>
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Дія</th>
+              <th>npm</th>
+              <th>Yarn</th>
+              <th>pnpm</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Встановити всі залежності</td>
+              <td><code>npm install</code> (<code>npm i</code>)</td>
+              <td><code>yarn</code> (або <code>yarn install</code>)</td>
+              <td><code>pnpm install</code> (<code>pnpm i</code>)</td>
+            </tr>
+            <tr>
+              <td>Додати пакет у <code>dependencies</code></td>
+              <td><code>npm i axios</code></td>
+              <td><code>yarn add axios</code></td>
+              <td><code>pnpm add axios</code></td>
+            </tr>
+            <tr>
+              <td>Додати в <code>devDependencies</code></td>
+              <td><code>npm i -D vite</code></td>
+              <td><code>yarn add -D vite</code></td>
+              <td><code>pnpm add -D vite</code></td>
+            </tr>
+            <tr>
+              <td>Видалити пакет</td>
+              <td><code>npm uninstall axios</code></td>
+              <td><code>yarn remove axios</code></td>
+              <td><code>pnpm remove axios</code></td>
+            </tr>
+            <tr>
+              <td>Запустити скрипт із <code>package.json</code></td>
+              <td><code>npm run dev</code></td>
+              <td><code>yarn dev</code></td>
+              <td><code>pnpm dev</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Аудит слайду та золоте правило команди:</strong>
+          <ul>
+            <li>
+              <b
+                >Чому бенчмарк на слайді такий контрастний (3 хв проти 1 хв):</b
+              >
+              це порівняння 2016 року (<code>yarn v0.14.0</code> проти старого
+              <code>npm 3</code>). Після виходу <code>npm 5–7+</code> сам
+              <code>npm</code> також отримав lock-файл, паралельне скачування і
+              швидкий кеш.
+            </li>
+            <li>
+              <b>Ніколи не змішуйте менеджери в одному проєкті:</b> якщо в
+              репозиторії вже лежить <code>yarn.lock</code> — не запускайте
+              <code>npm i</code> (інакше створиться другий конфліктний
+              <code>package-lock.json</code>). Дивіться, який lock-файл лежить у
+              корені проєкту, і використовуйте відповідний інструмент.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          12.3. Візуалізатор для чайників: як визначити менеджер за файлами
+          проєкту
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s12-npm" type="button" style="background: #dc2626">
+              1. Бачу package-lock.json
+            </button>
+            <button id="nv-s12-yarn" type="button" style="background: #2563eb">
+              2. Бачу yarn.lock
+            </button>
+            <button id="nv-s12-pnpm" type="button" style="background: #d97706">
+              3. Бачу pnpm-lock.yaml
+            </button>
+            <button id="nv-s12-bower" type="button" style="background: #64748b">
+              4. Бачу bower.json (легасі)
+            </button>
+          </div>
+
+          <div
+            id="nv-s12-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб дізнатися, які команди вводити в терміналі
+            залежно від lock-файлу в репозиторії.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 13: Vite — архітектура, Dev-сервер (HMR) та Production-збірка (Rollup) -->
+      <section id="vite-architecture" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              13. Збирач <code>Vite</code>: чому він миттєвий та як влаштований
+              всередині
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Vite</strong> (від фр. <em>vite</em> — «швидкий», читається
+          <strong>/віт/</strong>) — сучасний інструмент розробки та збірки
+          веб-додатків. На відміну від класичних бандлерів (як-от Webpack), які
+          перед стартом перебирають увесь проєкт, Vite розділяє процес на
+          <strong>дві різні технології</strong>: одну для розробки, іншу — для
+          фінального релізу.
+        </p>
+
+        <div class="function-summary">
+          <strong>Дві головні складові Vite (зі слайду):</strong>
+          <ul>
+            <li>
+              <b>1. Dev-сервер (<code>npm run dev</code>):</b> працює поверх
+              нативних <b>ES-модулів (ESM)</b> браузера, миттєво компілює
+              TypeScript/JSX через <code>esbuild</code> (на мові Go) і підтримує
+              <b>HMR (Hot Module Replacement)</b> — точкове оновлення зміненого
+              модуля без перезавантаження всієї сторінки та без втрати стану
+              форми.
+            </li>
+            <li>
+              <b>2. Команда збірки (<code>npm run build</code>):</b> запускає
+              під капотом попередньо налаштований бандлер <b>Rollup</b>, який
+              склеює модулі, вирізає невикористаний код (<em>Tree Shaking</em>),
+              мінімізує CSS/JS та складає готові файли у папку
+              <code>dist/</code>.
+            </li>
+            <li>
+              <b>3. Розширюваність «з коробки»:</b> підтримує TypeScript,
+              CSS-модулі, PostCSS та статичні ресурси без конфігів, а за потреби
+              налаштовується у <code>vite.config.ts</code> через
+              <b>Plugin API</b> та <b>JavaScript API</b>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          13.1. Порівняння двох режимів роботи Vite та класичного бандлера
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Класичний бандлер (Webpack)</th>
+              <th>Vite: Dev-сервер (<code>dev</code>)</th>
+              <th>Vite: Production (<code>build</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Рушій під капотом</b></td>
+              <td>JavaScript (однопотоковий)</td>
+              <td><b>Native ESM + esbuild</b> (на Go)</td>
+              <td><b>Rollup</b> (оптимізована збірка)</td>
+            </tr>
+            <tr>
+              <td><b>Що робить при старті</b></td>
+              <td>Склеює <b>весь</b> проєкт до відкриття вкладки</td>
+              <td>Стартує миттєво, віддає файли <b>на вимогу</b> браузера</td>
+              <td>Збирає фінальні мінімізовані бандли у <code>dist/</code></td>
+            </tr>
+            <tr>
+              <td><b>Швидкість оновлення</b></td>
+              <td>Перезбирає залежний ланцюжок бандлу</td>
+              <td>Миттєвий <b>HMR</b> (оновлює лише 1 змінений файл)</td>
+              <td>Одноразова збірка перед завантаженням на хостинг</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Важливі практичні деталі про Vite:</strong>
+          <ul>
+            <li>
+              <b
+                ><code>index.html</code> у Vite лежить у корені проєкту, а не в
+                <code>public/</code>:</b
+              >
+              Vite вважає саме <code>index.html</code> головною точкою входу
+              (entry point) і сам знаходить у ньому
+              <code>&lt;script type="module" src="/src/main.ts"&gt;</code>.
+            </li>
+            <li>
+              <b>Попередній перегляд збірки (<code>npm run preview</code>):</b>
+              після <code>npm run build</code> не відкривайте
+              <code>dist/index.html</code> подвійним кліком як файл (<code
+                >file://</code
+              >
+              заблокує ES-модулі через CORS) — перевіряйте зібраний сайт
+              командою <code>npm run preview</code>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Базовий конфіг vite.config.ts (працює і без нього, але тут
+            підключають плагіни)
+          </div>
+          <pre><code>import { defineConfig } from "vite";
+
+export default defineConfig({
+  base: "./", // зручно, якщо деплоїте на GitHub Pages у підпапку
+  server: {
+    port: 5173,
+    open: true, // автоматично відкрити вкладку браузера при npm run dev
+  },
+  build: {
+    outDir: "dist", // куди Rollup покладе фінальну збірку
+  },
+});</code></pre>
+        </div>
+
+        <h3>
+          13.2. Візуалізатор для чайників: як Vite обробляє код у різних режимах
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="nv-s13-dev" type="button" style="background: #7c3aed">
+              1. Dev-сервер (Native ESM + esbuild)
+            </button>
+            <button id="nv-s13-hmr" type="button" style="background: #2563eb">
+              2. Як працює HMR
+            </button>
+            <button id="nv-s13-build" type="button" style="background: #15803d">
+              3. Production-збірка (Rollup)
+            </button>
+            <button
+              id="nv-s13-preview"
+              type="button"
+              style="background: #d97706"
+            >
+              4. Пастка file:// vs npm run preview
+            </button>
+          </div>
+
+          <div
+            id="nv-s13-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити різницю між режимом розробки та
+            продакшн-збіркою у Vite.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 14: Створення першого проєкту на Vite, структура файлів та скрипти -->
+      <section id="vite-project-scaffold" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              14. Старт проєкту на Vite: генератор шаблонів, структура папок та
+              скрипти
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Замість ручного створення <code>package.json</code> та налаштування
+          збирача, у Vite використовують офіційний CLI-генератор
+          <strong><code>npm create vite@latest</code></strong
+          >. Він за 2 секунди розгортає готову структуру папок, прописує команди
+          в <code>"scripts"</code> і додає готовий <code>.gitignore</code>.
+        </p>
+
+        <div class="function-summary">
+          <strong>Чотири кроки запуску проєкту (зі слайду):</strong>
+          <ul>
+            <li>
+              <b>1. Генерація каркасу:</b>
+              <code>npm create vite@latest my-app -- --template vanilla</code>
+              (або <code>vanilla-ts</code> для TypeScript).
+            </li>
+            <li>
+              <b>2. Вхід у папку проєкту:</b> <code>cd my-app</code> (не
+              забудьте перейти всередину перед наступною командою!).
+            </li>
+            <li>
+              <b>3. Встановлення залежностей:</b>
+              <code>npm install</code> (скачує сам <code>vite</code> у
+              <code>node_modules/</code>).
+            </li>
+            <li>
+              <b>4. Запуск сервера розробки:</b> <code>npm run dev</code> →
+              відкриваємо <code>http://localhost:5173</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>14.1. Анатомія згенерованого проєкту Vite</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Файл / Папка</th>
+              <th>Призначення у шаблоні Vite</th>
+              <th>Важливий нюанс</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>index.html</code> (у корені!)</td>
+              <td>Головна HTML-сторінка і точка входу (entry point)</td>
+              <td>
+                Підключає скрипт через
+                <code>&lt;script type="module" src="/src/main.js"&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/main.js</code> (або <code>.ts</code>)</td>
+              <td>Головний JS/TS-файл застосунку</td>
+              <td>
+                Тут імпортують CSS (<code>import "./style.css"</code>) та інші
+                модулі
+              </td>
+            </tr>
+            <tr>
+              <td><code>src/assets/</code></td>
+              <td>Картинки та іконки, які імпортуються в JS/CSS</td>
+              <td>
+                При <code>build</code> отримують хеш в імені (для кешування в
+                браузері)
+              </td>
+            </tr>
+            <tr>
+              <td><code>public/</code></td>
+              <td>
+                Статичні файли (<code>favicon</code>, <code>robots.txt</code>)
+              </td>
+              <td>
+                Копіюються в корінь <code>dist/</code> 1-в-1 без зміни назви
+              </td>
+            </tr>
+            <tr>
+              <td><code>.gitignore</code></td>
+              <td>Список виключень для Git</td>
+              <td>
+                Уже містить <code>node_modules</code>, <code>dist</code> та
+                <code>.DS_Store</code> з коробки
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>14.2. Три стандартні скрипти в <code>package.json</code></h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Команда в терміналі</th>
+              <th>Що запускає у <code>"scripts"</code></th>
+              <th>Результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>npm run dev</code></td>
+              <td><code>"dev": "vite"</code></td>
+              <td>Підіймає локальний Dev-сервер із миттєвим HMR</td>
+            </tr>
+            <tr>
+              <td><code>npm run build</code></td>
+              <td><code>"build": "vite build"</code></td>
+              <td>
+                Збирає оптимізований продакшн-сайт у папку
+                <code>dist/</code> (зупиніть <code>dev</code> через
+                <code>Ctrl+C</code> перед запуском)
+              </td>
+            </tr>
+            <tr>
+              <td><code>npm run preview</code></td>
+              <td><code>"preview": "vite preview"</code></td>
+              <td>
+                Запускає локальний сервер для перевірки вже зібраної папки
+                <code>dist/</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Пастки новачків при старті Vite:</strong>
+          <ul>
+            <li>
+              <b>Подвійний дефіс <code>--</code> у команді:</b> у сучасних
+              версіях <code>npm</code> пишіть
+              <code>npm create vite@latest my-app -- --template vanilla-ts</code
+              >, щоб прапорець <code>--template</code> точно дійшов до
+              генератора Vite.
+            </li>
+            <li>
+              <b>Імпорт CSS прямо в JS (<code>import "./style.css"</code>):</b>
+              у звичайному браузері такий рядок викликав би помилку, але Vite
+              розуміє його сам, автоматично вставляє стилі на сторінку і оновлює
+              їх без перезавантаження.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад чистого модуля в шаблоні Vite (src/counter.ts)
+          </div>
+          <pre><code>export function setupCounter(element: HTMLButtonElement): void {
+  let counter = 0;
+
+  const setCounter = (count: number) =&gt; {
+    counter = count;
+    element.innerHTML = `Count is ${counter}`;
+  };
+
+  element.addEventListener("click", () =&gt; setCounter(counter + 1));
+  setCounter(0);
+}</code></pre>
+        </div>
+
+        <h3>
+          14.3. Візуалізатор для чайників: перевір життєвий цикл команд Vite
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="nv-s14-create"
+              type="button"
+              style="background: #7c3aed"
+            >
+              1. npm create vite@latest
+            </button>
+            <button
+              id="nv-s14-assets"
+              type="button"
+              style="background: #2563eb"
+            >
+              2. src/assets vs public/
+            </button>
+            <button id="nv-s14-stop" type="button" style="background: #dc2626">
+              3. Ctrl + C → npm run build
+            </button>
+            <button id="nv-s14-dist" type="button" style="background: #15803d">
+              4. Що всередині dist/
+            </button>
+          </div>
+
+          <div
+            id="nv-s14-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб перевірити етапи створення та збірки
+            проєкту на Vite.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // =========================================================================
+      // Секція 1: Візуалізатор команд npm та Vite
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s1-out");
+        if (!out) return;
+
+        function showToolCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s1-init")?.addEventListener("click", () => {
+          showToolCard(
+            "#2563eb",
+            "#eff6ff",
+            `🚀 <b><code>npm create vite@latest</code> — створення каркаса проєкту:</b><br>` +
+              `• Запитує назву папки, фреймворк (Vanilla, React, Vue тощо) та мову (JS або TS).<br>` +
+              `• Створює <code>package.json</code>, <code>index.html</code> та папку <code>src/</code>, але ще <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">не завантажує node_modules</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s1-install")
+          ?.addEventListener("click", () => {
+            showToolCard(
+              "#16a34a",
+              "#dcfce7",
+              `📦 <b><code>npm install</code> (або <code>npm i</code>) — завантаження бібліотек:</b><br>` +
+                `• Читає <code>package.json</code> і завантажує всі пакети в <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">node_modules/</mark>.<br>` +
+                `• Якщо дописати назву (<code>npm i axios</code>), додасть бібліотеку в <code>dependencies</code>.`,
+            );
+          });
+
+        document.getElementById("nv-s1-dev")?.addEventListener("click", () => {
+          showToolCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `⚡ <b><code>npm run dev</code> — запуск локального сервера розробки:</b><br>` +
+              `• Підіймає <code>http://localhost:5173</code>.<br>` +
+              `• Вмикає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">HMR (Hot Module Replacement)</mark>: змінюєш код у редакторі — браузер оновлюється миттєво без перезавантаження сторінки.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s1-build")
+          ?.addEventListener("click", () => {
+            showToolCard(
+              "#d97706",
+              "#fef9c3",
+              `🏗️ <b><code>npm run build</code> — фінальна збірка для продакшену:</b><br>` +
+                `• Склеює всі модулі, вирізає зайвий код (Tree Shaking), стискає файли.<br>` +
+                `• Кладе результат у папку <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">dist/</mark>, яку вже можна вивантажувати на хостинг.`,
+            );
+          });
+      })();
+
+      // =========================================================================
+      // Секція 2: Візуалізатор Бібліотека vs Фреймворк
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s2-out");
+        if (!out) return;
+
+        function showLibCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s2-lib")?.addEventListener("click", () => {
+          showLibCard(
+            "#16a34a",
+            "#dcfce7",
+            `🛠️ <b>Бібліотека = ящик з інструментами:</b><br>` +
+              `• Ви самі пишете потік програми і дістаєте <code>dayjs()</code> чи <code>axios.get()</code> тільки там, де треба.<br>` +
+              `• Головне правило: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Ваш код викликає бібліотеку</mark>.`,
+          );
+        });
+
+        document.getElementById("nv-s2-fw")?.addEventListener("click", () => {
+          showLibCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🏗️ <b>Фреймворк = каркас будівлі (Inversion of Control):</b><br>` +
+              `• Ви кладете код у суворо визначені місця (компоненти, сервіси, роути), а система сама вирішує, коли його запустити.<br>` +
+              `• Головне правило: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Фреймворк викликає ваш код</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s2-multi")
+          ?.addEventListener("click", () => {
+            showLibCard(
+              "#2563eb",
+              "#eff6ff",
+              `🧩 <b>Чому можна підключити багато бібліотек:</b><br>` +
+                `• Оскільки жодна не претендує на роль «головного директора» проєкту, вони не сваряться за структуру папок.<br>` +
+                `• Наприклад: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">axios</mark> качає дані → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">zod</mark> їх перевіряє → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">dayjs</mark> малює дату.`,
+            );
+          });
+
+        document.getElementById("nv-s2-trap")?.addEventListener("click", () => {
+          showLibCard(
+            "#d97706",
+            "#fef9c3",
+            `⚠️ <b>Обмеження, про яке мовчать на слайдах — розмір бандлу:</b><br>` +
+              `• Кожна бібліотека додає кілобайти коду, який доведеться завантажити браузеру користувача.<br>` +
+              `• Обирайте сучасні ES-бібліотеки, з яких збирач (Vite) уміє вирізати невикористані функції (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Tree Shaking</mark>).`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 3: Візуалізатор методів Lodash та ES-імпорту у Vite
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s3-out");
+        if (!out) return;
+
+        function showLodashCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("nv-s3-clone")
+          ?.addEventListener("click", () => {
+            const original = [{ name: "Alex" }];
+            const shallow = [...original];
+            const deep = structuredClone(original);
+            showLodashCard(
+              "#16a34a",
+              "#dcfce7",
+              `🧬 <b>Чому потрібен <code>cloneDeep</code> (або <code>structuredClone</code>):</b><br>` +
+                `• Поверхнева копія <code>[...original]</code>: <code>shallow[0] === original[0]</code> → <b>${shallow[0] === original[0]}</b> (спільне посилання!).<br>` +
+                `• Глибока копія: <code>deep[0] === original[0]</code> → <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${deep[0] === original[0]}</mark> (незалежний об'єкт).`,
+            );
+          });
+
+        document.getElementById("nv-s3-part")?.addEventListener("click", () => {
+          const nums = [1, 2, 3, 4];
+          const odds = nums.filter((n) => n % 2 !== 0);
+          const evens = nums.filter((n) => n % 2 === 0);
+          showLodashCard(
+            "#2563eb",
+            "#eff6ff",
+            `✂️ <b><code>_.partition([1, 2, 3, 4], n =&gt; n % 2)</code>:</b><br>` +
+              `• Ділить масив на два підмасиви за один виклик:<br>` +
+              `• Результат: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${JSON.stringify([odds, evens])}</mark> (непарні ліворуч, парні праворуч).`,
+          );
+        });
+
+        document.getElementById("nv-s3-def")?.addEventListener("click", () => {
+          const res = Object.assign({}, { a: 3, b: 2 }, { a: 1 });
+          showLodashCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🛡️ <b><code>_.defaults({ a: 1 }, { a: 3, b: 2 })</code>:</b><br>` +
+              `• Ключ <code>a</code> вже заданий (<code>1</code>), тому <code>3</code> ігнорується, а відсутній <code>b: 2</code> підставляється.<br>` +
+              `• Результат: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">${JSON.stringify(res)}</mark>.`,
+          );
+        });
+
+        document.getElementById("nv-s3-vite")?.addEventListener("click", () => {
+          showLodashCard(
+            "#d97706",
+            "#fef9c3",
+            `📦 <b>Пастка збірки у Vite:</b><br>` +
+              `• <code>import _ from "lodash"</code> тягне в бандл <b>усі ~70 кБ</b> бібліотеки.<br>` +
+              `• <code>import { partition } from "lodash-es"</code> дозволяє Vite вирізати зайве (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Tree Shaking</mark>) і взяти лише 1–2 кБ.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 4: Візуалізатор базових команд терміналу (CLI)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s4-out");
+        if (!out) return;
+
+        function showCliCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s4-ls")?.addEventListener("click", () => {
+          showCliCard(
+            "#2563eb",
+            "#eff6ff",
+            `📂 <b><code>ls</code> проти <code>ls -la</code>:</b><br>` +
+              `• <code>ls</code> покаже: <code>index.html  package.json  src/  node_modules/</code><br>` +
+              `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">ls -la</mark> додатково відкриє приховані файли (на крапку): <code>.git/  .gitignore  .env</code>.`,
+          );
+        });
+
+        document.getElementById("nv-s4-cd")?.addEventListener("click", () => {
+          showCliCard(
+            "#16a34a",
+            "#dcfce7",
+            `🧭 <b>Навігація по папках (<code>cd</code>):</b><br>` +
+              `• Були в <code>~/projects</code> → ввели <code>cd my-app</code> → опинилися в <code>~/projects/my-app</code>.<br>` +
+              `• Ввели <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">cd ..</mark> → повернулися назад у <code>~/projects</code>.`,
+          );
+        });
+
+        document.getElementById("nv-s4-mv")?.addEventListener("click", () => {
+          showCliCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🚚 <b>Переміщення та перейменування (<code>mv</code>):</b><br>` +
+              `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">mv app1/* app2/</mark> перенесе всі звичайні файли з <code>app1</code> у <code>app2</code> (сама порожня папка <code>app1</code> залишиться).<br>` +
+              `• А якщо вказати назви файлів (<code>mv a.ts b.ts</code>) — команда просто перейменує файл.`,
+          );
+        });
+
+        document.getElementById("nv-s4-rm")?.addEventListener("click", () => {
+          showCliCard(
+            "#dc2626",
+            "#fee2e2",
+            `⚠️ <b>Видалення без Кошика (<code>rm -r</code>):</b><br>` +
+              `• Прапорець <code>-r</code> (<em>recursive</em>) дозволяє видалити папку разом з усіма вкладеними файлами.<br>` +
+              `• Відновити через <code>Ctrl+Z</code> <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">неможливо</mark> — завжди перевіряйте назву папки перед Enter.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 5: Візуалізатор команд npm (перевірка версій, оновлення, audit)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s5-out");
+        if (!out) return;
+
+        function showNpmCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s5-ver")?.addEventListener("click", () => {
+          showNpmCard(
+            "#2563eb",
+            "#eff6ff",
+            `🔍 <b>Перевірка встановлених версій у терміналі:</b><br>` +
+              `• <code>node --version</code> → показує версію рушія Node.js (наприклад, <code>v24.20.0</code>).<br>` +
+              `• <code>npm --version</code> → показує версію менеджера пакетів (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">11.19.0</mark>).`,
+          );
+        });
+
+        document.getElementById("nv-s5-upd")?.addEventListener("click", () => {
+          showNpmCard(
+            "#16a34a",
+            "#dcfce7",
+            `⬆️ <b><code>npm install -g npm@latest</code> — оновлення самого npm:</b><br>` +
+              `• Прапорець <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">-g</mark> (global) оновлює утиліту для всього комп'ютера, а не лише для однієї папки.<br>` +
+              `• На macOS при помилці прав доступу додайте <code>sudo</code> на початку команди.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s5-outdated")
+          ?.addEventListener("click", () => {
+            showNpmCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `📅 <b><code>npm outdated</code> — ревізія застарілих бібліотек у проєкті:</b><br>` +
+                `• Показує таблицю з колонками <code>Current</code> (що стоїть), <code>Wanted</code> (безпечне оновлення) та <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Latest</mark> (найсвіжіша версія на npmjs.com).`,
+            );
+          });
+
+        document
+          .getElementById("nv-s5-audit")
+          ?.addEventListener("click", () => {
+            showNpmCard(
+              "#d97706",
+              "#fef9c3",
+              `🛡️ <b><code>npm audit</code> — перевірка безпеки залежностей:</b><br>` +
+                `• Звіряє ваші пакети з базою відомих вразливостей.<br>` +
+                `• Команда <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm audit fix</mark> автоматично ставить безпечні патчі, якщо вони не ламають сумісність.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 6: Візуалізатор npm init та розділів package.json
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s6-out");
+        if (!out) return;
+
+        function showInitCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s6-init")?.addEventListener("click", () => {
+          showInitCard(
+            "#2563eb",
+            "#eff6ff",
+            `📄 <b><code>npm init -y</code> (або <code>npm init -f</code>):</b><br>` +
+              `• Створює порожній паспорт проєкту <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">package.json</mark> без жодного запитання в терміналі.<br>` +
+              `• До цього моменту в папці ще немає ні <code>node_modules/</code>, ні <code>package-lock.json</code>.`,
+          );
+        });
+
+        document.getElementById("nv-s6-dep")?.addEventListener("click", () => {
+          showInitCard(
+            "#16a34a",
+            "#dcfce7",
+            `📦 <b><code>npm i dayjs</code> → запис у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"dependencies"</mark>:</b><br>` +
+              `• Це бібліотеки, код яких поїде у фінальний сайт для користувача.<br>` +
+              `• Без них сторінка впаде в браузері під час роботи.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s6-devdep")
+          ?.addEventListener("click", () => {
+            showInitCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🛠️ <b><code>npm i -D vite</code> → запис у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"devDependencies"</mark>:</b><br>` +
+                `• Прапорець <code>-D</code> (<code>--save-dev</code>) позначає інструменти розробника: збирач <code>vite</code>, компілятор <code>typescript</code>, типи <code>@types/...</code>.<br>` +
+                `• У браузер користувача ці програми не завантажуються — вони працюють лише у вас на комп'ютері.`,
+            );
+          });
+
+        document.getElementById("nv-s6-err")?.addEventListener("click", () => {
+          showInitCard(
+            "#dc2626",
+            "#fee2e2",
+            `🚫 <b>Чому <code>npm init -y</code> ламається на папці <code>My App</code> або <code>Урок 12</code>:</b><br>` +
+              `• Специфікація npm забороняє великі літери, пробіли й кирилицю в полі <code>"name"</code>.<br>` +
+              `• Правильна назва папки для старту: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">lesson-12</mark> або <code>my-app</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 7: Візуалізатор package.json проти package-lock.json
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s7-out");
+        if (!out) return;
+
+        function showLockCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s7-pkg")?.addEventListener("click", () => {
+          showLockCard(
+            "#2563eb",
+            "#eff6ff",
+            `📋 <b><code>package.json</code> — гнучкий список вимог:</b><br>` +
+              `• Запис <code>"jquery": "^3.6.0"</code> означає: «постав <code>3.6.0</code> або будь-яку новішу версію в межах <code>3.x.x</code> (наприклад, <code>3.7.1</code>)».<br>` +
+              `• Зберігає лише <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">прямі залежності</mark>, які ви встановлювали самі.`,
+          );
+        });
+
+        document.getElementById("nv-s7-lock")?.addEventListener("click", () => {
+          showLockCard(
+            "#16a34a",
+            "#dcfce7",
+            `🔒 <b><code>package-lock.json</code> — заморожена фотографія проєкту:</b><br>` +
+              `• Записує точну версію <code>"3.6.0"</code> без <code>^</code> та розписує всі приховані бібліотеки, від яких залежать ваші пакети.<br>` +
+              `• Завдяки йому у вас і в колеги встановиться <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">один в один ідентичний код</mark>.`,
+          );
+        });
+
+        document.getElementById("nv-s7-hash")?.addEventListener("click", () => {
+          showLockCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🛡️ <b>Поля <code>resolved</code> та <code>integrity</code> — захист від підміни:</b><br>` +
+              `• <code>resolved</code> вказує точну адресу архіву на <code>registry.npmjs.org</code>.<br>` +
+              `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">integrity (sha512)</mark> звіряє відбиток завантаженого файлу: якщо архів пошкоджений або зламаний зловмисниками — <code>npm</code> зупинить встановлення.`,
+          );
+        });
+
+        document.getElementById("nv-s7-ci")?.addEventListener("click", () => {
+          showLockCard(
+            "#d97706",
+            "#fef9c3",
+            `⚡ <b>Коли <code>npm i</code>, а коли <code>npm ci</code>:</b><br>` +
+              `• <b><code>npm i</code></b> — коли додаєте нову бібліотеку в процесі розробки.<br>` +
+              `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm ci</mark> — коли клонували репозиторій з GitHub (як-от <code>zakharov-ievgen/Card</code>) і хочете розгорнути точні версії з <code>package-lock.json</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 8: Візуалізатор встановлення, версій та видалення пакетів
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s8-out");
+        if (!out) return;
+
+        function showInstallCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s8-base")?.addEventListener("click", () => {
+          showInstallCard(
+            "#16a34a",
+            "#dcfce7",
+            `📦 <b><code>npm i axios</code> (без прапорців):</b><br>` +
+              `• Прапорець <code>--save</code> спрацьовує автоматично.<br>` +
+              `• Додає запис у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"dependencies"</mark>, качає код у <code>node_modules/</code> та оновлює <code>package-lock.json</code>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s8-exact")
+          ?.addEventListener("click", () => {
+            showInstallCard(
+              "#2563eb",
+              "#eff6ff",
+              `🎯 <b><code>npm i bootstrap@3.3.7</code> проти <code>-E</code>:</b><br>` +
+                `• Без <code>-E</code> запише <code>"^3.3.7"</code> (дозволяє патчі <code>3.3.x</code>).<br>` +
+                `• З прапорцем <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">-E (--save-exact)</mark> запише суворо <code>"3.3.7"</code> без значка <code>^</code> — жодних автооновлень.`,
+            );
+          });
+
+        document.getElementById("nv-s8-dev")?.addEventListener("click", () => {
+          showInstallCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🛠️ <b><code>npm i -D gulp</code> (або <code>--save-dev</code>):</b><br>` +
+              `• Записує пакет у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"devDependencies"</mark>.<br>` +
+              `• Це сигнал для команди та сервера: пакет потрібен лише під час збірки/тестів, а не в браузері клієнта.`,
+          );
+        });
+
+        document.getElementById("nv-s8-un")?.addEventListener("click", () => {
+          showInstallCard(
+            "#dc2626",
+            "#fee2e2",
+            `🗑️ <b><code>npm uninstall bootstrap</code> (коротко <code>npm un</code>):</b><br>` +
+              `• Видаляє папку <code>node_modules/bootstrap</code> і всі її непотрібні підзалежності.<br>` +
+              `• Одночасно <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">прибирає рядок із package.json</mark> та перераховує <code>package-lock.json</code>.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 9: Візуалізатор SemVer (тильда ~, каретка ^, пастка ^0.x.y)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s9-out");
+        if (!out) return;
+
+        function showSemverCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("nv-s9-tilde")
+          ?.addEventListener("click", () => {
+            showSemverCard(
+              "#2563eb",
+              "#eff6ff",
+              `〰️ <b>Тильда <code>~7.3.3</code> — оновлює лише PATCH (3-тю цифру):</b><br>` +
+                `• ✅ Пропустить: <code>7.3.4</code>, <code>7.3.12</code>.<br>` +
+                `• 🚫 Заблокує: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">7.4.0</mark> та <code>8.0.0</code>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s9-caret")
+          ?.addEventListener("click", () => {
+            showSemverCard(
+              "#16a34a",
+              "#dcfce7",
+              `🎩 <b>Каретка <code>^7.3.3</code> — оновлює MINOR + PATCH (2-гу і 3-тю цифри):</b><br>` +
+                `• ✅ Пропустить: <code>7.3.12</code>, <code>7.4.0</code>, <code>7.9.5</code>.<br>` +
+                `• 🚫 Заблокує: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">8.0.0</mark> (не дасть змінити першу цифру).`,
+            );
+          });
+
+        document.getElementById("nv-s9-zero")?.addEventListener("click", () => {
+          showSemverCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `⚠️ <b>Пастка бета-версій <code>^0.3.3</code>:</b><br>` +
+              `• Коли перша цифра <code>0</code>, каретка <code>^</code> звужується до патчів: пропустить <code>0.3.9</code>, але <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">заблокує 0.4.0</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s9-exact")
+          ?.addEventListener("click", () => {
+            showSemverCard(
+              "#d97706",
+              "#fef9c3",
+              `📌 <b>Точна версія <code>"7.3.3"</code> (без значків):</b><br>` +
+                `• Ставиться командою <code>npm i -E pkg@7.3.3</code>.<br>` +
+                `• Навіть <code>npm update</code> <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">не змінить жодної цифри</mark> без вашого ручного втручання.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 10: Візуалізатор node_modules та .gitignore
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s10-out");
+        if (!out) return;
+
+        function showGitCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s10-why")?.addEventListener("click", () => {
+          showGitCard(
+            "#2563eb",
+            "#eff6ff",
+            `🔨 <b>Ефект «молота Тора» (328 МБ і 57 083 файли):</b><br>` +
+              `• Навіть одна бібліотека тягне за собою десятки підзалежностей.<br>` +
+              `• Тому в Git зберігаємо лише «рецепт» (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">package.json + package-lock.json</mark> на ~50 КБ), а не саму папку <code>node_modules/</code>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s10-clone")
+          ?.addEventListener("click", () => {
+            showGitCard(
+              "#16a34a",
+              "#dcfce7",
+              `♻️ <b>Як розгорнути проєкт на іншому комп'ютері без <code>node_modules</code>:</b><br>` +
+                `• 1) <code>git clone посилання_на_репозиторій</code><br>` +
+                `• 2) <code>cd назва_папки</code><br>` +
+                `• 3) <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm ci</mark> (або <code>npm i</code>) — і папка <code>node_modules/</code> автоматично з'явиться з нуля.`,
+            );
+          });
+
+        document.getElementById("nv-s10-fix")?.addEventListener("click", () => {
+          showGitCard(
+            "#dc2626",
+            "#fee2e2",
+            `🚑 <b>Якщо <code>node_modules/</code> вже потрапила в Git до створення <code>.gitignore</code>:</b><br>` +
+              `• Просте дописування в <code>.gitignore</code> не допоможе — виконайте:<br>` +
+              `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">git rm -r --cached node_modules</mark> → <code>git commit -m "Remove node_modules"</code>.`,
+          );
+        });
+
+        document.getElementById("nv-s10-mac")?.addEventListener("click", () => {
+          showGitCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🍎 <b>Порада для MacBook (<code>.DS_Store</code>):</b><br>` +
+              `• Finder на macOS автоматично створює прихований файл <code>.DS_Store</code> у кожній відкритій папці.<br>` +
+              `• Завжди додавайте <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">.DS_Store</mark> у <code>.gitignore</code>, щоб не засмічувати коміти.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 11: Візуалізатор розгортання проєкту (npm install vs npm ci)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s11-out");
+        if (!out) return;
+
+        function showDeployCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s11-dev")?.addEventListener("click", () => {
+          showDeployCard(
+            "#2563eb",
+            "#eff6ff",
+            `💻 <b><code>npm install</code> — режим розробника:</b><br>` +
+              `• Ставить усі пакети з <code>dependencies</code> та <code>devDependencies</code> у <code>node_modules/</code>.<br>` +
+              `• Може підтягнути свіжіші патчі в межах <code>^</code> і <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">перезаписати package-lock.json</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s11-clone")
+          ?.addEventListener("click", () => {
+            showDeployCard(
+              "#16a34a",
+              "#dcfce7",
+              `🚀 <b><code>npm ci</code> — еталонне розгортання після <code>git clone</code>:</b><br>` +
+                `• Спочатку зносить старий <code>node_modules/</code> (якщо він був), а потім ставить усе <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">суворо по package-lock.json</mark>.<br>` +
+                `• Працює швидше за <code>npm install</code> і ніколи не змінює <code>package-lock.json</code>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s11-prod")
+          ?.addEventListener("click", () => {
+            showDeployCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🏭 <b><code>npm ci --omit=dev</code> — полегшене розгортання для сервера:</b><br>` +
+                `• Ставить тільки <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">dependencies</mark> (те, що потрібно для роботи самої програми).<br>` +
+                `• Ігнорує <code>devDependencies</code> (лінтери, тести, типи TypeScript), економлячи місце й час на сервері.`,
+            );
+          });
+
+        document.getElementById("nv-s11-err")?.addEventListener("click", () => {
+          showDeployCard(
+            "#dc2626",
+            "#fee2e2",
+            `🛑 <b>Чому <code>npm ci</code> може впасти при старті:</b><br>` +
+              `• Якщо в репозиторії немає <code>package-lock.json</code> або його версії розійшлися з <code>package.json</code>, <code>npm ci</code> зупиниться.<br>` +
+              `• Рішення: виконайте <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm install</mark>, щоб перегенерувати lock-файл, і закомітьте його в Git.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 12: Візуалізатор порівняння npm, Yarn, pnpm та Bower
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s12-out");
+        if (!out) return;
+
+        function showPmCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s12-npm")?.addEventListener("click", () => {
+          showPmCard(
+            "#dc2626",
+            "#fee2e2",
+            `📦 <b>У проєкті лежить <code>package-lock.json</code> → працюємо через <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm</mark>:</b><br>` +
+              `• Ставимо пакети: <code>npm ci</code> (або <code>npm i</code>).<br>` +
+              `• Запускаємо проєкт: <code>npm run dev</code>.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s12-yarn")
+          ?.addEventListener("click", () => {
+            showPmCard(
+              "#2563eb",
+              "#eff6ff",
+              `🐱 <b>У проєкті лежить <code>yarn.lock</code> → працюємо через <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Yarn</mark>:</b><br>` +
+                `• Ставимо пакети: <code>yarn</code> (або <code>yarn install --frozen-lockfile</code>).<br>` +
+                `• Додаємо нову бібліотеку: <code>yarn add axios</code> (не <code>yarn install axios</code>!).`,
+            );
+          });
+
+        document
+          .getElementById("nv-s12-pnpm")
+          ?.addEventListener("click", () => {
+            showPmCard(
+              "#d97706",
+              "#fef9c3",
+              `⚡ <b>У проєкті лежить <code>pnpm-lock.yaml</code> → працюємо через <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">pnpm</mark>:</b><br>` +
+                `• Ставимо пакети: <code>pnpm install</code>.<br>` +
+                `• Плюс: усі 10 ваших проєктів посилаються на один спільний склад пакетів на диску, тому <code>node_modules</code> не з'їдає пам'ять.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s12-bower")
+          ?.addEventListener("click", () => {
+            showPmCard(
+              "#64748b",
+              "#f1f5f9",
+              `🏛️ <b>У старому проєкті лежить <code>bower.json</code> → це музейний експонат (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Bower</mark>):</b><br>` +
+                `• У нових проєктах його не використовують уже ~8 років — усі фронтенд-бібліотеки ставляться через <code>npm</code>, <code>Yarn</code> або <code>pnpm</code>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 13: Візуалізатор архітектури Vite (Dev ESM vs Rollup Build)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s13-out");
+        if (!out) return;
+
+        function showViteCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("nv-s13-dev")?.addEventListener("click", () => {
+          showViteCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `⚡ <b><code>npm run dev</code> — режим миттєвої розробки:</b><br>` +
+              `• Vite не витрачає час на склеювання всього сайту в один файл.<br>` +
+              `• Використовує <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Native ES Modules</mark> браузера та надшвидкий <b>esbuild</b> для миттєвого перекладу TypeScript у JS.`,
+          );
+        });
+
+        document.getElementById("nv-s13-hmr")?.addEventListener("click", () => {
+          showViteCard(
+            "#2563eb",
+            "#eff6ff",
+            `🔥 <b>HMR (Hot Module Replacement) — гаряча заміна модулів:</b><br>` +
+              `• Ви змінили колір кнопки або логіку в одному файлі → Vite замінює у браузері <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">лише цей модуль</mark>.<br>` +
+              `• Введені дані у формах та стан сторінки при цьому не скидаються.`,
+          );
+        });
+
+        document
+          .getElementById("nv-s13-build")
+          ?.addEventListener("click", () => {
+            showViteCard(
+              "#16a34a",
+              "#dcfce7",
+              `📦 <b><code>npm run build</code> — фінальна збірка через Rollup:</b><br>` +
+                `• Для реальних користувачів вигідніше завантажити кілька стиснутих файлів, ніж сотні окремих модулів.<br>` +
+                `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Rollup</mark> склеює код, стискає пробіли/імена змінних і кладе результат у папку <code>dist/</code>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s13-preview")
+          ?.addEventListener("click", () => {
+            showViteCard(
+              "#d97706",
+              "#fef9c3",
+              `🚫 <b>Чому не можна відкривати <code>dist/index.html</code> подвійним кліком:</b><br>` +
+                `• Браузер відкриє його за протоколом <code>file://</code> і заблокує модулі через політику безпеки CORS.<br>` +
+                `• Для перевірки готової збірки завжди запускайте <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm run preview</mark>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 14: Візуалізатор створення та збірки проєкту на Vite
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("nv-s14-out");
+        if (!out) return;
+
+        function showScaffoldCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("nv-s14-create")
+          ?.addEventListener("click", () => {
+            showScaffoldCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🚀 <b>Швидкий старт одним рядком:</b><br>` +
+                `• <code>npm create vite@latest my-app -- --template vanilla-ts</code><br>` +
+                `• Потім обов'язково 3 кроки: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">cd my-app</mark> → <code>npm i</code> → <code>npm run dev</code>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s14-assets")
+          ?.addEventListener("click", () => {
+            showScaffoldCard(
+              "#2563eb",
+              "#eff6ff",
+              `🖼️ <b>Куди класти картинки (<code>src/assets/</code> проти <code>public/</code>):</b><br>` +
+                `• <b><code>src/assets/hero.png</code></b>: імпортуємо в JS (<code>import heroImg from "./assets/hero.png"</code>) — Vite захешує ім'я файлу для ідеального кешування.<br>` +
+                `• <b><code>public/vite.svg</code></b>: лежить без змін, звертаємося напряму по шляху <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"/vite.svg"</mark>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s14-stop")
+          ?.addEventListener("click", () => {
+            showScaffoldCard(
+              "#dc2626",
+              "#fee2e2",
+              `⏹️ <b>Як перейти від <code>npm run dev</code> до <code>npm run build</code>:</b><br>` +
+                `• Поки працює сервер розробки, термінал зайнятий.<br>` +
+                `• Натисніть <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Ctrl + C</mark> (на Mac і Windows однаково!), щоб зупинити сервер, і запустіть <code>npm run build</code>.`,
+            );
+          });
+
+        document
+          .getElementById("nv-s14-dist")
+          ?.addEventListener("click", () => {
+            showScaffoldCard(
+              "#16a34a",
+              "#dcfce7",
+              `📦 <b>Що з'являється у папці <code>dist/</code> після <code>npm run build</code>:</b><br>` +
+                `• Мінімізований <code>index.html</code> та папка <code>dist/assets/</code> з одним стиснутим файлом <code>index-xxxxx.js</code> та <code>index-xxxxx.css</code>.<br>` +
+                `• Саме вміст <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">dist/</mark> завантажують на хостинг (Netlify, Vercel, GitHub Pages).`,
+            );
+          });
+      })();
+    </script>
+  </body>
+</html>
