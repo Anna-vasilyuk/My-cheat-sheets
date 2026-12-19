@@ -1,0 +1,4586 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Introduction to React — Шпаргалка</title>
+    <link rel="stylesheet" href="../../css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Introduction to React: основи, екосистема та Virtual DOM</h1>
+      <a href="../javascript.html">← Назад до JavaScript</a>
+    </header>
+
+    <main class="conversion-page">
+      <!-- Секція 1: Що таке React.js, історія створення та хто його використовує -->
+      <section id="react-basics" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>1. Що таке React.js та хто його використовує</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>React.js</strong> — це JavaScript-бібліотека з відкритим
+          вихідним кодом (<strong>Open Source</strong>, ліцензія MIT) для
+          розробки інтерфейсів користувача (<strong>UI</strong>). Вона
+          розробляється та підтримується компанією
+          <strong>Meta (Facebook, Instagram)</strong> разом зі спільнотою
+          незалежних розробників та корпорацій по всьому світу.
+        </p>
+
+        <div class="function-summary">
+          <strong>Головні факти зі слайду та екосистеми:</strong>
+          <ul>
+            <li>
+              <b>Хто створив і підтримує:</b> інженер Meta Джордан Волке (2011 —
+              стрічка Facebook, 2012 — Instagram,
+              <b>2013 — відкритий реліз</b> на GitHub).
+            </li>
+            <li>
+              <b>Вузька спеціалізація (тільки UI / View):</b> сам React
+              відповідає виключно за малювання інтерфейсу. Маршрутизацію (<code
+                >React Router</code
+              >), запити до сервера (<code>TanStack Query</code>) чи складний
+              стан (<code>Redux Toolkit / Zustand</code>) додають окремо за
+              потреби.
+            </li>
+            <li>
+              <b>Повноцінні фреймворки поверх React:</b> для великих проєктів із
+              серверним рендерингом (SSR) та SEO використовують
+              <b>Next.js</b> або <b>Remix</b>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>1.1. Відомі компанії та продукти, написані на React</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Сфера</th>
+              <th>Компанії та продукти</th>
+              <th>Яку задачу вирішує React</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Соцмережі та месенджери</b></td>
+              <td>Facebook, Instagram, WhatsApp Web, Discord, Pinterest</td>
+              <td>
+                Миттєве оновлення стрічки, лайків, коментарів і чатів без
+                перезавантаження сторінки
+              </td>
+            </tr>
+            <tr>
+              <td><b>Стрімінг та сервіси</b></td>
+              <td>Netflix, Airbnb, Uber, Spotify Web</td>
+              <td>
+                Швидкі фільтри пошуку, інтерактивні карти та плавна робота
+                інтерфейсу на будь-яких пристроях
+              </td>
+            </tr>
+            <tr>
+              <td><b>Робочі інструменти та AI</b></td>
+              <td>
+                Notion, Figma (інтерфейс), Atlassian (Jira/Trello), ChatGPT Web
+              </td>
+              <td>
+                Складні динамічні панелі та перевикористання сотень однакових
+                UI-компонентів
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>
+          1.2. Візуалізатор для чайників: з чого складається сучасний стек React
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s1-meta" type="button" style="background: #2563eb">
+              1. Open Source (Meta)
+            </button>
+            <button id="rc-s1-lib" type="button" style="background: #7c3aed">
+              2. Бібліотека vs Фреймворк
+            </button>
+            <button id="rc-s1-next" type="button" style="background: #15803d">
+              3. Коли беруть Next.js
+            </button>
+          </div>
+
+          <div
+            id="rc-s1-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб зрозуміти місце React у сучасній
+            веб-розробці.
+          </div>
+        </div>
+      </section>
+
+      <!-- Секція 2: Як працює React — Декларативність, Virtual DOM та react + react-dom -->
+      <section id="react-architecture" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              2. Як влаштований React: декларативний підхід, Virtual DOM та
+              <code>react-dom</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Головна причина популярності React — відмова від ручного маніпулювання
+          DOM-деревом. Замість того щоб шукати теги на сторінці й вручну
+          змінювати їм класи чи текст, ви описуєте інтерфейс як функцію від
+          даних, а <strong>Virtual DOM</strong> бере на себе швидке оновлення
+          екрана.
+        </p>
+
+        <div class="function-summary">
+          <strong>Три механізми під капотом React:</strong>
+          <ul>
+            <li>
+              <b>1. Декларативний стиль (Що показати, а не Як):</b> ви просто
+              описуєте вигляд блоку для поточного стану <code>state</code>. Коли
+              дані змінюються — React сам перебудовує потрібну частину UI.
+            </li>
+            <li>
+              <b>2. Virtual DOM (Віртуальний DOM):</b> легка копія DOM-дерева у
+              пам'яті JS. При зміні даних React порівнює нову копію зі старою
+              (<em>Diffing / Reconciliation</em>) і точково змінює в реальному
+              браузері лише один оновлений вузол.
+            </li>
+            <li>
+              <b
+                >3. Розділення на <code>react</code> та
+                <code>react-dom</code>:</b
+              >
+              пакет <code>react</code> містить логіку компонентів і хуків, а
+              <code>react-dom</code> «приклеює» їх до браузерного HTML (у
+              мобільній розробці його замінюють на <code>react-native</code>).
+            </li>
+          </ul>
+        </div>
+
+        <h3>2.1. Vanilla JS (Імперативно) проти React (Декларативно)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Vanilla JS (чистий JS)</th>
+              <th>React</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Зміна тексту / класів</b></td>
+              <td>
+                Ручний пошук: <code>querySelector</code>,
+                <code>textContent</code>, <code>classList</code>
+              </td>
+              <td>
+                Автоматично: змінився <code>state</code> → компонент
+                перемалювався сам
+              </td>
+            </tr>
+            <tr>
+              <td><b>Робота з DOM</b></td>
+              <td>Прямі звернення до важкого реального DOM браузера</td>
+              <td>
+                Швидкий розрахунок різниці у <b>Virtual DOM</b> + точковий патч
+              </td>
+            </tr>
+            <tr>
+              <td><b>Точка входу</b></td>
+              <td>Підключення <code>&lt;script&gt;</code> у HTML</td>
+              <td>
+                Монтування в один контейнер
+                <code>&lt;div id="root"&gt;</code> через
+                <code>createRoot()</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Швидке створення проєкту та точка входу (src/main.tsx)
+          </div>
+          <pre><code>// Термінал: створення React + TypeScript через Vite
+// npm create vite@latest my-react-app -- --template react-ts
+
+// Файл src/main.tsx:
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client"; // пакет react-dom
+import App from "./App.tsx";
+
+createRoot(document.getElementById("root")!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+        </div>
+
+        <h3>
+          2.2. Візуалізатор для чайників: 4 кроки оновлення через Virtual DOM
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s2-step1" type="button" style="background: #2563eb">
+              1. Змінилися дані (State)
+            </button>
+            <button id="rc-s2-step2" type="button" style="background: #7c3aed">
+              2. Новий Virtual DOM
+            </button>
+            <button id="rc-s2-step3" type="button" style="background: #15803d">
+              3. Diffing (пошук різниці)
+            </button>
+            <button id="rc-s2-step4" type="button" style="background: #d97706">
+              4. Точковий патч Real DOM
+            </button>
+          </div>
+
+          <div
+            id="rc-s2-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кроки 1 → 4 вище, щоб побачити, як React оновлює лише
+            змінений елемент сторінки.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 3: React — це не фреймворк (архітектура MVC та односторонній потік даних) -->
+      <section id="react-mvc" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              3. Чому React — не фреймворк: патерн MVC та роль React як шару
+              <code>View</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          На відміну від <strong>Angular</strong>, який дає готовий набір
+          інструментів «з коробки» (маршрутизацію, HTTP-клієнт, форми, роботу зі
+          станом), <strong>React</strong> закриває лише одну букву в класичній
+          архітектурній схемі <strong>MVC</strong> — <strong>View</strong>
+          (відображення інтерфейсу користувача).
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Розшифровка MVC (Model — View — Controller) зі слайду:</strong
+          >
+          <ul>
+            <li>
+              <b>M — Model (Модель, не плутати з <i>Modal</i>!):</b> відповідає
+              за бізнес-дані, стан додатку та роботу з API (наприклад,
+              <code>Redux Toolkit</code>, <code>Zustand</code> або внутрішній
+              <code>useState</code>).
+            </li>
+            <li>
+              <b>V — View (Вигляд / Інтерфейс):</b> те, що бачить користувач на
+              екрані і з чим взаємодіє — саме за цю частину відповідає
+              <b>React</b>.
+            </li>
+            <li>
+              <b>C — Controller (Контролер):</b> «міст», який приймає дії
+              користувача (кліки, введення тексту), оновлює <code>Model</code> і
+              передає свіжі дані назад у <code>View</code> (у зв'язці зі слайду
+              це бібліотека <code>react-redux</code> або функції-обробники
+              подій).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          3.1. Порівняння: монолітний фреймворк (Angular) проти бібліотеки UI
+          (React)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Частина додатку</th>
+              <th>Angular (Повний фреймворк)</th>
+              <th>React (Бібліотека для View)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Відображення (View)</b></td>
+              <td>Вбудовані шаблони Angular</td>
+              <td><b>Сам React (JSX + Virtual DOM)</b></td>
+            </tr>
+            <tr>
+              <td><b>Управління станом (Model)</b></td>
+              <td>Вбудовані сервіси / RxJS / Signals</td>
+              <td>
+                Вбудований <code>useState</code> або зовнішні
+                <code>Redux Toolkit</code> / <code>Zustand</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Маршрутизація (Routing)</b></td>
+              <td><code>@angular/router</code> з коробки</td>
+              <td>
+                Окремий пакет <code>react-router</code> (або фреймворк
+                <code>Next.js</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Запити на сервер (API)</b></td>
+              <td>Вбудований <code>HttpClient</code></td>
+              <td>
+                Нативний <code>fetch</code>, <code>axios</code> або
+                <code>TanStack Query</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Важливе уточнення до схеми на слайді (MVC проти Flux):</strong
+          >
+          <ul>
+            <li>
+              <b>Односторонній потік даних (One-Way Data Flow):</b> хоча схему
+              часто пояснюють через знайомий термін <b>MVC</b>, сам React і
+              Redux побудовані за архітектурою <b>Flux</b>. Дані тут рухаються
+              суворо по колу в один бік: <code>Користувач (Action)</code> →
+              <code>Оновлення стану (Model / Store)</code> →
+              <code>Перемальовка React (View)</code>.
+            </li>
+            <li>
+              <b
+                >Сучасний синтаксис замість старого <code>react-redux</code>:</b
+              >
+              сьогодні для зв'язку <code>React</code> і
+              <code>Redux</code> використовують <b>Redux Toolkit</b> та хуки
+              <code>useSelector</code> (читає дані з Model) і
+              <code>useDispatch</code> (відправляє дію користувача в
+              Controller/Store).
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як виглядає цикл User → Controller → Model → React (View) у
+            сучасному коді
+          </div>
+          <pre><code>// 1. Model (дані в Redux Store або useState)
+const count = useSelector((state) =&gt; state.counter.value);
+
+// 2. Controller (відправка дії користувача)
+const dispatch = useDispatch();
+const handleLike = () =&gt; dispatch(increment());
+
+// 3. View (React лише малює інтерфейс на основі даних)
+return &lt;button onClick={handleLike}&gt;Лайків: {count}&lt;/button&gt;;</code></pre>
+        </div>
+
+        <h3>
+          3.2. Візуалізатор для чайників: простеж рух даних по схемі MVC у React
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s3-view" type="button" style="background: #2563eb">
+              1. React (View) + User
+            </button>
+            <button id="rc-s3-ctrl" type="button" style="background: #7c3aed">
+              2. Controller (react-redux / Action)
+            </button>
+            <button id="rc-s3-model" type="button" style="background: #15803d">
+              3. Model (Redux Store / API)
+            </button>
+            <button id="rc-s3-loop" type="button" style="background: #d97706">
+              4. Зворотне оновлення View
+            </button>
+          </div>
+
+          <div
+            id="rc-s3-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кроки 1 → 4 вище, щоб побачити, як взаємодіють Model, View
+            та Controller на схемі зі слайду.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 4: У чому сила React — принципи та переваги -->
+      <section id="react-strengths" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>4. У чому сила React: ключові принципи та переваги</h2>
+          </div>
+        </div>
+
+        <p>
+          Популярність React пояснюється не модою, а двома суворими
+          архітектурними правилами:
+          <strong>поділом відповідальності</strong> всередині компонентів та
+          <strong>односпрямованим потоком даних</strong>. Завдяки цьому навіть
+          великі застосунки з сотнями екранів залишаються передбачуваними при
+          налагодженні.
+        </p>
+
+        <div class="function-summary">
+          <strong>Два фундаментальні принципи React (зі слайду):</strong>
+          <ul>
+            <li>
+              <b
+                >1. Тотальний поділ відповідальності (Separation of
+                Concerns):</b
+              >
+              React відмовляється від штучного розділення «HTML в одному файлі,
+              JS в іншому», але натомість чітко відокремлює
+              <b>опис інтерфейсу (JSX)</b> від
+              <b>логіки стану (<code>useState</code>)</b> та від
+              <b
+                >побічних ефектів (<code>useEffect</code> — API-запити, таймери,
+                підписки)</b
+              >.
+            </li>
+            <li>
+              <b>2. Односпрямований потік даних (One-Way Data Flow):</b> дані
+              передаються строго зверху вниз — від батьківського компонента до
+              дочірнього через <code>props</code>. Дочірній компонент не може
+              напряму змінювати стан батька, що захищає код від хаотичних
+              мутацій.
+            </li>
+          </ul>
+        </div>
+
+        <h3>4.1. Три головні переваги React на практиці</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Перевага</th>
+              <th>Як це працює в React</th>
+              <th>Практична користь для розробника</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Висока продуктивність</b></td>
+              <td>
+                Механізм порівняння (<b>Reconciliation / Diffing</b>) у Virtual
+                DOM
+              </td>
+              <td>
+                Мінімальна кількість важких операцій із реальним DOM браузера
+              </td>
+            </tr>
+            <tr>
+              <td><b>Декларативна розмітка</b></td>
+              <td>
+                Синтаксис <b>JSX</b> описує кінцевий вигляд UI для поточного
+                стану
+              </td>
+              <td>
+                Код читається як структура сторінки, без імперативних
+                <code>appendChild</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Багаторазові компоненти</b></td>
+              <td>Ізольовані блоки зі своїми <code>props</code> і стилями</td>
+              <td>
+                Можливість перевикористовувати свій код та підключати тисячі
+                готових UI-бібліотек (MUI, Ant Design, shadcn/ui)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong>🔍 Важливе уточнення про односпрямований потік даних:</strong>
+          <ul>
+            <li>
+              <b>Чому дитина не може напряму змінити батька:</b> у React об'єкт
+              <code>props</code> є <b>незмінним (read-only)</b>. Якщо дочірній
+              компонент спробує написати <code>props.count = 5</code>, React
+              викине помилку.
+            </li>
+            <li>
+              <b>Як дочірній компонент «спілкується» з батьком:</b> батько
+              передає вниз функцію-колбек (наприклад,
+              <code>&lt;Child onIncrement={handlePlus} /&gt;</code>). Дитина
+              викликає цю функцію, але фактичну зміну стану виконує сам батько.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад трьох рівнів відповідальності + односпрямованого потоку
+            даних
+          </div>
+          <pre><code>// Батьківський компонент тримає стан (State) і передає дані вниз
+function Parent() {
+  const [likes, setLikes] = useState(0); // 1. Логіка стану
+
+  useEffect(() =&gt; {
+    document.title = `Лайків: ${likes}`; // 2. Побічний ефект (Side Effect)
+  }, [likes]);
+
+  // 3. Опис UI (JSX): передаємо число вниз і callback для зворотного зв'язку
+  return &lt;LikeButton count={likes} onLike={() =&gt; setLikes(likes + 1)} /&gt;;
+}
+
+// Дочірній компонент лише читає props і викликає callback батька
+function LikeButton({ count, onLike }) {
+  return &lt;button onClick={onLike}&gt;❤️ {count}&lt;/button&gt;;
+}</code></pre>
+        </div>
+
+        <h3>4.2. Візуалізатор для чайників: перевір принципи сили React</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s4-soc" type="button" style="background: #2563eb">
+              1. Поділ відповідальності (UI / State / Effect)
+            </button>
+            <button id="rc-s4-flow" type="button" style="background: #7c3aed">
+              2. Односпрямований потік (Props)
+            </button>
+            <button id="rc-s4-reuse" type="button" style="background: #15803d">
+              3. Багаторазові компоненти
+            </button>
+          </div>
+
+          <div
+            id="rc-s4-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб розібрати кожен принцип на живому прикладі.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 5: Механізм порівняння (Diffing / Reconciliation) -->
+      <section id="react-diffing" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              5. Механізм порівняння (Diffing): як React точково оновлює
+              атрибути та <code>style</code>
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Алгоритм порівняння дерев (<strong>Diffing / Reconciliation</strong>)
+          аналізує старий і новий Virtual DOM згори вниз. Головне правило цього
+          механізму залежить від того, чи збігається
+          <strong>тип елемента</strong>
+          (назва HTML-тегу або компонента).
+        </p>
+
+        <div class="function-summary">
+          <strong>Три головні правила порівняння React-елементів:</strong>
+          <ul>
+            <li>
+              <b
+                >1. Елементи одного типу (наприклад, <code>&lt;div&gt;</code> →
+                <code>&lt;div&gt;</code>):</b
+              >
+              React зберігає наявний реальний DOM-вузол на сторінці та оновлює
+              лише ті атрибути, значення яких змінилися.
+            </li>
+            <li>
+              <b>2. Точкове оновлення об'єкта <code>style</code>:</b> при зміні
+              інлайн-стилів React порівнює ключі об'єкта і переписує в браузері
+              лише змінену CSS-властивість (наприклад, тільки
+              <code>color</code>), не чіпаючи <code>fontWeight</code>.
+            </li>
+            <li>
+              <b
+                >3. Елементи різних типів (наприклад, <code>&lt;div&gt;</code> →
+                <code>&lt;span&gt;</code>):</b
+              >
+              React повністю видаляє старий DOM-вузол разом з усіма вкладеними
+              компонентами та їхнім станом (<code>state</code>) і будує нову
+              гілку з нуля.
+            </li>
+          </ul>
+        </div>
+
+        <h3>5.1. Розбір прикладів зі слайду (виправлений синтаксис JSX)</h3>
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 1: Оновлення атрибута className без перестворення
+            &lt;div&gt;
+          </div>
+          <pre><code>// Було у попередньому рендері:
+&lt;div className="before" title="stuff" /&gt;
+
+// Стало у новому рендері:
+&lt;div className="after" title="stuff" /&gt;
+
+// Результат у Real DOM: сам &lt;div&gt; залишається тим самим вузлом,
+// title="stuff" не чіпається, змінюється тільки class="after".</code></pre>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад 2: Точкове оновлення властивостей усередині style={{ ... }}
+          </div>
+          <pre><code>// Було (зверніть увагу на подвійні фігурні дужки та camelCase у fontWeight!):
+&lt;div style={{ color: "red", fontWeight: "bold" }} /&gt;
+
+// Стало:
+&lt;div style={{ color: "green", fontWeight: "bold" }} /&gt;
+
+// Результат у Real DOM: React змінює лише element.style.color = "green",
+// залишаючи fontWeight без змін.</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Навіщо в списках обов'язково передають атрибут
+            <code>key</code>:</strong
+          >
+          <ul>
+            <li>
+              <b>Проблема однакових тегів підряд:</b> якщо у вас список із 100
+              елементів <code>&lt;li&gt;</code> і ви додали 1 новий пункт
+              <b>на початок</b> списку, без <code>key</code> React порівняє їх
+              за індексами (0 з 0, 1 з 1...) і перемалює всі 100 рядків.
+            </li>
+            <li>
+              <b>Як рятує унікальний <code>key={item.id}</code>:</b> по ключу
+              React миттєво бачить, що старі 100 елементів просто зсунулися, а
+              додати в DOM треба лише один новий <code>&lt;li&gt;</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          5.2. Візуалізатор для чайників: перевір, як React порівнює вузли
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s5-attr" type="button" style="background: #2563eb">
+              1. Зміна className (div → div)
+            </button>
+            <button id="rc-s5-style" type="button" style="background: #15803d">
+              2. Зміна style (color: red → green)
+            </button>
+            <button id="rc-s5-tag" type="button" style="background: #dc2626">
+              3. Зміна типу тегу (div → span)
+            </button>
+            <button id="rc-s5-key" type="button" style="background: #7c3aed">
+              4. Списки та атрибут key
+            </button>
+          </div>
+
+          <div
+            id="rc-s5-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, що саме React робить із реальним
+            DOM у кожному випадку.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 6: Проста розмітка — JSX (JavaScript XML) -->
+      <section id="react-jsx" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>6. Проста розмітка в React: синтаксис JSX (JavaScript XML)</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>JSX (JavaScript XML)</strong> — це розширення синтаксису
+          JavaScript, яке дозволяє писати звичну HTML-подібну розмітку прямо
+          всередині JS/TS-функцій. Браузер не розуміє JSX напряму — збирач
+          (Vite) миттєво перетворює теги на звичайні виклики JS-функцій, які
+          створюють об'єкти Virtual DOM.
+        </p>
+
+        <h3>6.1. Головні відмінності JSX від звичайного HTML</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Правило</th>
+              <th>Звичайний HTML</th>
+              <th>Синтаксис JSX у React</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>CSS-клас</b></td>
+              <td><code>&lt;div class="box"&gt;</code></td>
+              <td>
+                <code>&lt;div className="box"&gt;</code> (бо
+                <code>class</code> — зарезервоване слово в JS)
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b
+                  >Зв'язка <code>&lt;label&gt;</code> та
+                  <code>&lt;input&gt;</code></b
+                >
+              </td>
+              <td><code>&lt;label for="email"&gt;</code></td>
+              <td>
+                <code>&lt;label htmlFor="email"&gt;</code> (бо
+                <code>for</code> — цикл у JS)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Одиночні теги</b></td>
+              <td>
+                <code>&lt;input type="email"&gt;</code> або
+                <code>&lt;br&gt;</code>
+              </td>
+              <td>
+                <b>Обов'язково закривати:</b>
+                <code>&lt;input type="email" /&gt;</code>,
+                <code>&lt;br /&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Кореневий тег</b></td>
+              <td>Можна повертати кілька тегів підряд</td>
+              <td>
+                Має бути <b>один</b> батьківський тег або <b>Fragment</b>
+                <code>&lt;&gt;...&lt;/&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Вставка JS-коду</b></td>
+              <td>Неможливо без шаблонних рядків</td>
+              <td>
+                Будь-який JS-вираз у фігурних дужках: <code>{user.name}</code>,
+                <code>{2 + 2}</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="function-summary">
+          <strong
+            >Що виробляє JSX і як він потрапляє на сторінку (React 17 vs React
+            18/19):</strong
+          >
+          <ul>
+            <li>
+              <b>JSX створює «React-елемент» (JS-об'єкт, а не HTML-тег):</b>
+              запис
+              <code>const element = &lt;h1&gt;Hello, world&lt;/h1&gt;;</code>
+              формує у пам'яті незмінний (<em>immutable</em>) опис того, що має
+              з'явитися на екрані.
+            </li>
+            <li>
+              <b>Застарілий спосіб зі слайдів (React 17 і старіше):</b>
+              <code
+                >ReactDOM.render(element, document.getElementById('root'))</code
+              >
+              — у React 18 цей метод визнано застарілим, а у
+              <b>React 19 остаточно видалено</b>.
+            </li>
+            <li>
+              <b
+                >Сучасний стандарт у <code>src/main.jsx</code> (React 18+ /
+                19):</b
+              >
+              використовується
+              <code
+                >createRoot(document.getElementById('root')).render(element)</code
+              >, який вмикає конкурентний рендеринг (Concurrent Rendering).
+            </li>
+          </ul>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Важливі уточнення до прикладу зі слайду:</strong>
+          <ul>
+            <li>
+              <b>Ім'я компонента з Великої літери (PascalCase):</b> на слайді
+              функція названа <code>renderLogin</code> (як допоміжна функція).
+              Якщо ви хочете використовувати її як React-компонент
+              <code>&lt;Login /&gt;</code>, називайте функцію з великої літери —
+              <code>function Login({ prefilledEmail })</code>.
+            </li>
+            <li>
+              <b
+                >Що можна, а що не можна писати всередині
+                <code>{ ... }</code>:</b
+              >
+              у фігурні дужки підставляються лише <b>вирази</b> (змінні, виклики
+              <code>.map()</code>, тернарний оператор <code>a ? b : c</code>).
+              Інструкції <code>if</code> та цикли <code>for</code> всередині JSX
+              викликають синтаксичну помилку.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад форми входу зі слайду (оформлений як чистий React-компонент)
+          </div>
+          <pre><code>// Компонент називаємо з Великої літери (PascalCase)
+export function Login({ prefilledEmail = "" }) {
+  return (
+    &lt;section className="login-box"&gt;
+      &lt;input type="email" placeholder="email" defaultValue={prefilledEmail} /&gt;
+      &lt;input type="password" placeholder="password" /&gt;
+      &lt;button type="submit"&gt;Log In!&lt;/button&gt;
+    &lt;/section&gt;
+  );
+}
+
+// Як JSX виглядає після компіляції у чистий JavaScript (під капотом):
+// jsx("section", { className: "login-box", children: [...] })</code></pre>
+        </div>
+
+        <h3>
+          6.2. Візуалізатор для чайників: перевір 4 правила синтаксису JSX
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s6-braces" type="button" style="background: #2563eb">
+              1. Фігурні дужки { JS }
+            </button>
+            <button id="rc-s6-frag" type="button" style="background: #7c3aed">
+              2. Фрагмент &lt;&gt;...&lt;/&gt;
+            </button>
+            <button id="rc-s6-attrs" type="button" style="background: #15803d">
+              3. className та закриття /&gt;
+            </button>
+            <button
+              id="rc-s6-compile"
+              type="button"
+              style="background: #d97706"
+            >
+              4. У що компілюється JSX
+            </button>
+          </div>
+
+          <div
+            id="rc-s6-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб розібрати ключові особливості синтаксису
+            JSX.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 7: Компоненти багаторазового використання (Reusable Components) -->
+      <section id="react-components" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              7. Компоненти багаторазового використання: принцип LEGO та
+              перенесення між проєктами
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У React увесь інтерфейс складається з незалежних цеглинок —
+          <strong>компонентів</strong> (звичайних JS/TS-функцій, названих з
+          великої літери, які повертають JSX). Якщо компонент спроєктований
+          правильно і не містить зашитих всередину жорстких даних, його можна
+          використати десятки разів у поточному сайті або перенести в інший
+          додаток (<strong>App #1 → App #2</strong>).
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Три рівні повторного використання компонентів (зі слайду та
+            практики):</strong
+          >
+          <ul>
+            <li>
+              <b>1. У межах одного застосунку:</b> пишемо один універсальний
+              компонент (наприклад, <code>&lt;Button /&gt;</code> або
+              <code>&lt;ProductCard /&gt;</code>) і викликаємо його з різними
+              параметрами (<code>props</code>) по всьому проєкту.
+            </li>
+            <li>
+              <b>2. Між різними додатками (App #1 → App #2):</b> ізольовані
+              UI-компоненти оформлюють у спільну папку або власний
+              <b>npm-пакет (UI-kit / Design System)</b> і встановлюють через
+              <code>npm install</code> у будь-який новий сайт компанії.
+            </li>
+            <li>
+              <b>3. Підключення готових бібліотек спільноти:</b> завдяки єдиному
+              стандарту компонентів у React легко інтегруються готові UI-набори
+              — <b>MUI (Material UI)</b>, <b>Ant Design</b>, <b>Chakra UI</b>,
+              <b>shadcn/ui</b>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          7.1. Як зробити компонент справді універсальним (антипатерн vs
+          правильний підхід)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Погано (жорстко прив'язаний)</th>
+              <th>Добре (багаторазовий компонент)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Текст і дані</b></td>
+              <td>
+                Зашиті всередині:
+                <code>&lt;button&gt;Купити iPhone&lt;/button&gt;</code>
+              </td>
+              <td>
+                Передаються зовні через <code>props</code> або
+                <code>children</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Дія при кліку</b></td>
+              <td>Жорсткий <code>fetch("/api/cart")</code> усередині кнопки</td>
+              <td>
+                Гнучкий колбек <code>onClick={onAction}</code> від батьківського
+                компонента
+              </td>
+            </tr>
+            <tr>
+              <td><b>Зовнішній вигляд</b></td>
+              <td>Один фіксований колір без можливості налаштування</td>
+              <td>
+                Варіанти через <code>props</code> (наприклад,
+                <code>variant="primary" | "danger"</code>)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Один компонент Button працює по-різному в App #1 та App #2
+          </div>
+          <pre><code>// Універсальний компонент кнопки (можна перенести в будь-який проєкт)
+export function Button({ children, variant = "primary", onClick }) {
+  return (
+    &lt;button className={`btn btn-${variant}`} onClick={onClick}&gt;
+      {children}
+    &lt;/button&gt;
+  );
+}
+
+// Використання в App #1 (Інтернет-магазин):
+&lt;Button variant="primary" onClick={addToCart}&gt;Додати в кошик&lt;/Button&gt;
+
+// Використання того ж компонента в App #2 (Адмін-панель):
+&lt;Button variant="danger" onClick={deleteUser}&gt;Видалити користувача&lt;/Button&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Пам'ятка при створенні компонента:</strong>
+          <ul>
+            <li>
+              <b>Назва завжди з Великої літери (PascalCase):</b>
+              <code>function UserCard()</code> →
+              <code>&lt;UserCard /&gt;</code>. Якщо написати з малої (<code
+                >&lt;userCard /&gt;</code
+              >), React подумає, що це звичайний HTML-тег.
+            </li>
+            <li>
+              <b>Не мутуйте вхідні параметри (Pure Component):</b> компонент має
+              лише читати передані дані та повертати JSX, не змінюючи зовнішні
+              змінні під час рендеру.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          7.2. Візуалізатор для чайників: як один компонент працює в App #1 та
+          App #2
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s7-lego" type="button" style="background: #2563eb">
+              1. Принцип LEGO (один код — різні дані)
+            </button>
+            <button id="rc-s7-apps" type="button" style="background: #7c3aed">
+              2. Перенесення App #1 → App #2
+            </button>
+            <button id="rc-s7-uikit" type="button" style="background: #15803d">
+              3. Готові UI-бібліотеки
+            </button>
+          </div>
+
+          <div
+            id="rc-s7-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як компоненти
+            перевикористовуються всередині сайту та між різними проєктами.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 8: Готові бібліотеки компонентів (на прикладі Material UI / MUI) -->
+      <section id="react-ui-libraries" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              8. Готові бібліотеки компонентів: екосистема UI-кітів на прикладі
+              Material UI (MUI)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Завдяки тому, що всі компоненти в React мають єдиний стандарт
+          підключення та передачі <code>props</code>, навколо бібліотеки
+          сформувалася величезна екосистема готових
+          <strong>UI-бібліотек</strong>. Замість того щоб тижнями писати з нуля
+          складні випадаючі списки, календарі, таблиці чи модальні вікна,
+          розробник встановлює готовий пакет із документацією, тестами та
+          підтримкою доступності (a11y).
+        </p>
+
+        <div class="function-summary">
+          <strong>Що входить «з коробки» у Material UI (MUI v9):</strong>
+          <ul>
+            <li>
+              <b>Понад 400+ готових компонентів та 1200+ SVG-іконок:</b>
+              поділені на категорії <i>Inputs</i> (<code>Button</code>,
+              <code>TextField</code>, <code>Autocomplete</code>),
+              <i>Feedback</i> (<code>Backdrop</code>, <code>Dialog</code>,
+              <code>Snackbar</code>, <code>Skeleton</code>),
+              <i>Navigation</i> (<code>Drawer</code>, <code>Tabs</code>,
+              <code>Breadcrumbs</code>) та <i>Layout</i> (<code>Grid</code>,
+              <code>Stack</code>, <code>Box</code>).
+            </li>
+            <li>
+              <b>MUI X для складних дашбордів:</b> професійні таблиці з
+              фільтрацією та пагінацією (<code>Data Grid</code>), вибір дати й
+              часу (<code>Date Pickers</code>) та графіки (<code>Charts</code>).
+            </li>
+            <li>
+              <b>Вбудована доступність (WAI-ARIA) та темизація:</b> керування з
+              клавіатури (<code>Esc</code>, <code>Tab</code>), адаптивність і
+              швидка стилізація через проп <code>sx</code> або глобальну тему.
+            </li>
+          </ul>
+        </div>
+
+        <h3>8.1. Як обрати UI-бібліотеку під тип проєкту</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Бібліотека</th>
+              <th>Підхід до стилів</th>
+              <th>Для яких проєктів підходить найкраще</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Material UI (MUI)</b></td>
+              <td>
+                Готовий дизайн за стандартом Google Material Design + проп
+                <code>sx</code>
+              </td>
+              <td>
+                Адмін-панелі, CRM, банківські кабінети, аналітичні дашборди,
+                швидкі MVP
+              </td>
+            </tr>
+            <tr>
+              <td><b>Ant Design</b></td>
+              <td>
+                Корпоративний Enterprise-стиль із потужними формами й таблицями
+              </td>
+              <td>
+                Складні B2B-системи, ERP, табличні інтерфейси з купою фільтрів
+              </td>
+            </tr>
+            <tr>
+              <td><b>DevExpress (DevExtreme)</b></td>
+              <td>
+                Комерційний Enterprise UI-кіт (важкі таблиці, звіти,
+                планувальники)
+              </td>
+              <td>
+                Великі корпоративні системи, фінанси та аналітика (має платну
+                ліцензію)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Reactstrap / React Bootstrap</b></td>
+              <td>
+                Компоненти поверх класичної сітки та класів <b>Bootstrap</b>
+              </td>
+              <td>
+                Міграція або підтримка проєктів, де вже використовується
+                Bootstrap (для нових стартів обирають рідше)
+              </td>
+            </tr>
+            <tr>
+              <td><b>shadcn/ui + Radix UI</b></td>
+              <td>
+                Headless-логіка без нав'язаних стилів + Tailwind CSS (код
+                копіюється у ваш проєкт)
+              </td>
+              <td>
+                Сучасні SaaS-продукти, стартапи та сайти з індивідуальним
+                дизайном із Figma
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад підключення та використання компонента Backdrop з
+            документації MUI
+          </div>
+          <pre><code>// 1. Встановлення в терміналі:
+// npm install @mui/material @emotion/react @emotion/styled
+
+// 2. Використання готових компонентів &lt;Button /&gt;, &lt;Backdrop /&gt; та &lt;CircularProgress /&gt;:
+import { useState } from "react";
+import { Backdrop, Button, CircularProgress } from "@mui/material";
+
+export function LoaderDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    &lt;&gt;
+      &lt;Button variant="contained" onClick={() =&gt; setOpen(true)}&gt;
+        Показати затемнення (Backdrop)
+      &lt;/Button&gt;
+
+      &lt;Backdrop
+        sx={{ color: "#fff", zIndex: (theme) =&gt; theme.zIndex.drawer + 1 }}
+        open={open}
+        onClick={() =&gt; setOpen(false)}
+      &gt;
+        &lt;CircularProgress color="inherit" /&gt;
+      &lt;/Backdrop&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Головна пастка новачків при роботі з UI-бібліотеками:</strong
+          >
+          <ul>
+            <li>
+              <b>Не тягніть важку UI-бібліотеку заради 2 кнопок:</b> якщо у вас
+              простий лендинг з унікальним дизайном, переписувати вбудовані
+              CSS-правила MUI буде довше, ніж написати 30 рядків власного CSS.
+            </li>
+            <li>
+              <b>Вивчайте API компонента в документації:</b> кожен компонент у
+              MUI має чіткий розділ <b>Props / API</b> (наприклад,
+              <code>open</code>, <code>onClose</code>, <code>variant</code>,
+              <code>slots</code>) — не намагайтеся ламати його через глобальні
+              CSS-селектори <code>!important</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          8.2. Візуалізатор для чайників: перевір, що дає готова UI-бібліотека
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s8-speed" type="button" style="background: #2563eb">
+              1. Швидкість розробки (Dashboard)
+            </button>
+            <button id="rc-s8-a11y" type="button" style="background: #15803d">
+              2. Доступність (a11y) і тести
+            </button>
+            <button id="rc-s8-choice" type="button" style="background: #7c3aed">
+              3. MUI vs shadcn/ui (що обрати)
+            </button>
+          </div>
+
+          <div
+            id="rc-s8-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб зрозуміти, коли підключати готову
+            бібліотеку компонентів, а коли верстати самостійно.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 9: Потужні інструменти для стилізації в React -->
+      <section id="react-styling" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              9. Інструменти стилізації в React: CSS Modules, SCSS, Tailwind та
+              CSS-in-JS
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          React не нав'язує жорстких правил оформлення інтерфейсу — ви можете
+          використовувати класичний <strong>CSS</strong>, препроцесори (<strong
+            >Sass / SCSS</strong
+          >, <strong>Less</strong>), ізольовані <strong>CSS Modules</strong>,
+          утилітарний <strong>Tailwind CSS</strong> або підхід
+          <strong>CSS-in-JS</strong> (<code>styled-components</code>,
+          <code>Emotion</code>, <code>JSS</code>), який дозволяє керувати
+          стилями через змінні та <code>props</code> прямо в JavaScript.
+        </p>
+
+        <h3>9.1. Порівняння всіх підходів до стилізації в React</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Підхід / Інструмент</th>
+              <th>Як це виглядає в коді</th>
+              <th>Плюси, мінуси та коли обирають</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Звичайний CSS / SCSS</b></td>
+              <td>
+                <code>import "./Card.scss";</code><br /><code
+                  >&lt;div className="card"&gt;</code
+                >
+              </td>
+              <td>
+                <b>Плюс:</b> працює у Vite «з коробки» (для SCSS треба лише
+                <code>npm i -D sass</code>).<br /><b>Мінус:</b> класи глобальні
+                — можуть конфліктувати між компонентами.
+              </td>
+            </tr>
+            <tr>
+              <td><b>CSS Modules</b> (<code>*.module.css</code>)</td>
+              <td>
+                <code>import styles from "./Card.module.css";</code><br /><code
+                  >&lt;div className={styles.card}&gt;</code
+                >
+              </td>
+              <td>
+                <b>Золотий стандарт чистого CSS:</b> Vite автоматично додає
+                унікальний хеш до класу (<code>_card_1a2b3</code>), повністю
+                прибираючи конфлікти імен.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>CSS-in-JS</b> (<code>styled-components</code>,
+                <code>Emotion</code>)
+              </td>
+              <td>
+                <code
+                  >const Btn = styled.button`color: ${p =&gt; p.color};`</code
+                >
+              </td>
+              <td>
+                <b>Плюс:</b> динамічні стилі від <code>props</code> прямо в
+                JS.<br /><b>Мінус:</b> додає навантаження на CPU під час
+                виконання (runtime) і гірше дружить із Server Components.
+              </td>
+            </tr>
+            <tr>
+              <td><b>Tailwind CSS</b></td>
+              <td>
+                <code
+                  >&lt;button className="px-4 py-2 bg-blue-600 text-white
+                  rounded"&gt;</code
+                >
+              </td>
+              <td>
+                <b>Найпопулярніший у сучасних стартапах:</b> миттєва верстка без
+                вигадування імен класів і нульовий зайвий CSS у збірці.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Порівняння: CSS Modules проти styled-components (CSS-in-JS)
+          </div>
+          <pre><code>// Варіант А: CSS Modules (Card.module.css + Card.jsx) — максимальна швидкість
+import styles from "./Card.module.css";
+
+export function Card({ title }) {
+  return &lt;div className={styles.wrapper}&gt;{title}&lt;/div&gt;;
+}
+
+// Варіант Б: styled-components (CSS-in-JS) — стилі реагують на props у JS
+import styled from "styled-components";
+
+const StyledButton = styled.button`
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: ${(props) =&gt; (props.$primary ? "#2563eb" : "#e2e8f0")};
+  color: ${(props) =&gt; (props.$primary ? "#ffffff" : "#0f172a")};
+`;
+
+// Використання:
+// &lt;StyledButton $primary&gt;Зберегти&lt;/StyledButton&gt;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Три важливі нюанси для реальних проєктів:</strong>
+          <ul>
+            <li>
+              <b>Пастка глобального CSS:</b> якщо ви імпортували
+              <code>import "./Button.css"</code> в одному компоненті, його класи
+              стають видимими на всій сторінці. Для ізоляції завжди називайте
+              файл <code>Button.module.css</code>.
+            </li>
+            <li>
+              <b
+                >Що таке <code>Sass / SCSS</code> та <code>Less</code> зі
+                слайду:</b
+              >
+              це CSS-препроцесори (змінні <code>$primary</code>, вкладеність
+              селекторів, міксини). Сьогодні <code>Sass/SCSS</code> — стандарт,
+              а <code>Less</code> майже вийшов із вжитку (підтримується
+              переважно в старих проєктах).
+            </li>
+            <li>
+              <b>Inline-стилі (<code>style={{ ... }}</code>):</b> використовуйте
+              їх у React тільки для значень, які динамічно обчислюються в
+              реальному часі (наприклад, координати миші чи ширина прогрес-бару
+              <code>style={{ width: `${percent}%` }}</code>), а не для звичайної
+              верстки.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          9.2. Візуалізатор для чайників: порівняй підходи до стилізації в React
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="rc-s9-modules"
+              type="button"
+              style="background: #2563eb"
+            >
+              1. CSS Modules (ізоляція класів)
+            </button>
+            <button
+              id="rc-s9-cssinjs"
+              type="button"
+              style="background: #7c3aed"
+            >
+              2. styled-components / Emotion
+            </button>
+            <button
+              id="rc-s9-tailwind"
+              type="button"
+              style="background: #15803d"
+            >
+              3. Tailwind CSS (утиліти)
+            </button>
+            <button id="rc-s9-inline" type="button" style="background: #d97706">
+              4. Коли брати style={{ }}
+            </button>
+          </div>
+
+          <div
+            id="rc-s9-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як працює кожен спосіб стилізації
+            та де його краще застосовувати.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 10: Real DOM та чому часті маніпуляції з ним гальмують UI -->
+      <section id="react-real-dom" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              10. Virtual DOM та Reconciliation: що таке Real DOM і чому він
+              «важкий»
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong
+            >DOM (Document Object Model — Об'єктна модель документа)</strong
+          >
+          — це деревоподібне представлення HTML-сторінки в пам'яті браузера,
+          через яке JavaScript бачить і змінює інтерфейс користувача
+          (<strong>UI</strong>). Кожен тег (<code>&lt;html&gt;</code>,
+          <code>&lt;body&gt;</code>, <code>&lt;ul class="list"&gt;</code>,
+          <code>&lt;li class="list_item"&gt;</code>) у ньому є окремим важким
+          об'єктом із сотнями вбудованих властивостей і методів.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Чому часті прямі маніпуляції з Real DOM знижують
+            продуктивність:</strong
+          >
+          <ul>
+            <li>
+              <b>1. Кожен вузол Real DOM «важкий»:</b> на відміну від простого
+              JS-об'єкта <code>{ type: "li" }</code>, реальний DOM-елемент
+              містить понад 200–300 службових властивостей, подій, обчислених
+              стилів та посилань на батьків/сусідів.
+            </li>
+            <li>
+              <b
+                >2. Ланцюгова реакція рендерингу браузера (Reflow + Repaint):</b
+              >
+              зміна навіть одного елемента в Real DOM змушує браузер заново
+              перерахувати розміри й координати блоків на сторінці (<b
+                >Reflow / Layout</b
+              >) та перемалювати пікселі (<b>Repaint</b>).
+            </li>
+            <li>
+              <b>3. Відсутність автоматичного пакетування в ручному коді:</b>
+              якщо в циклі Vanilla JS 50 разів змінити
+              <code>innerHTML</code> або <code>style</code>, браузер може
+              десятки разів запускати важке перемальовування екрана.
+            </li>
+          </ul>
+        </div>
+
+        <h3>10.1. Що відбувається в браузері при зміні Real DOM</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Етап роботи браузера</th>
+              <th>Що робить браузер</th>
+              <th>Вартість для продуктивності</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. DOM + CSSOM → Render Tree</b></td>
+              <td>
+                Об'єднує HTML-дерево зі стилями CSS для всіх видимих вузлів
+              </td>
+              <td>Середня</td>
+            </tr>
+            <tr>
+              <td><b>2. Layout (Reflow)</b></td>
+              <td>
+                Обчислює точну ширину, висоту та координати (X, Y) кожного
+                елемента на екрані
+              </td>
+              <td><b>Дуже висока (головне гальмо!)</b></td>
+            </tr>
+            <tr>
+              <td><b>3. Paint (Repaint) та Composite</b></td>
+              <td>
+                Заливає кольори, тіні, шрифти та збирає шари сторінки на екран
+              </td>
+              <td>Висока</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="function-summary">
+          <strong
+            >Каскадний ререндер нащадків (схема
+            <code>Dirty → Re-rendered</code> зі слайду):</strong
+          >
+          <ul>
+            <li>
+              <b>Сам пошук вузла в дереві швидкий:</b> DOM — це дерево, тому
+              знайти об'єкт у пам'яті JavaScript займає мікросекунди.
+            </li>
+            <li>
+              <b>Проблема «брудного» вузла (<code>Dirty</code>):</b> коли в
+              класичному підході ви перезаписуєте батьківський контейнер
+              (наприклад, через <code>list.innerHTML = ...</code>), браузер
+              позначає цей вузол як змінений (<b>Dirty</b>) і змушений заново
+              перерендерити (<b>Re-rendered</b>) <b>усіх його нащадків</b>.
+            </li>
+            <li>
+              <b>Масштабування проблеми:</b> що більше UI-компонентів вкладено
+              всередину сторінки, то дорожчим стає кожне таке грубе оновлення
+              дерева.
+            </li>
+          </ul>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Головне уточнення для співбесід:</strong>
+          <ul>
+            <li>
+              <b>Virtual DOM не «швидший за Real DOM сам по собі»</b> — адже в
+              фіналі React усе одно звертається до того самого Real DOM, щоб
+              показати зміни користувачу.
+            </li>
+            <li>
+              <b>У чому справжній виграш:</b> React збирає всі зміни стану в
+              один пакет (<b>Batching</b>), швидко обчислює мінімальну різницю в
+              пам'яті (<b>Reconciliation</b>) і робить
+              <b>один точковий запис</b> у Real DOM замість десятків хаотичних
+              перемальовувань.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          10.2. Візуалізатор для чайників: шлях від зміни DOM до пікселів на
+          екрані
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s10-tree" type="button" style="background: #2563eb">
+              1. Дерево Real DOM (ul → li)
+            </button>
+            <button
+              id="rc-s10-reflow"
+              type="button"
+              style="background: #dc2626"
+            >
+              2. Чому Reflow / Repaint гальмує
+            </button>
+            <button id="rc-s10-batch" type="button" style="background: #15803d">
+              3. Як React рятує ситуацію
+            </button>
+          </div>
+
+          <div
+            id="rc-s10-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як влаштований Real DOM і чому
+            браузер витрачає ресурси при його зміні.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 11: Virtual DOM (VDOM) та синхронізація з Real DOM (RDOM) -->
+      <section id="react-vdom-concept" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              11. Virtual DOM (VDOM): легка копія в оперативній пам'яті та
+              синхронізація з RDOM
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Віртуальний DOM (Virtual DOM / VDOM)</strong> — це концепція
+          програмування, за якої структура інтерфейсу зберігається в оперативній
+          пам'яті клієнта у вигляді легких JavaScript-об'єктів. Ця копія не
+          відображається на екрані напряму і не прив'язана до рушія малювання
+          пікселів браузера, тому будувати та змінювати її в тисячі разів
+          швидше, ніж справжній DOM.
+        </p>
+
+        <h3>11.1. Чим Virtual DOM (VDOM) відрізняється від Real DOM (RDOM)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Параметр</th>
+              <th>Real DOM (RDOM)</th>
+              <th>Virtual DOM (VDOM)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Що це технічно</b></td>
+              <td>Важкі браузерні об'єкти вузлів (C++ / Web API)</td>
+              <td>Прості, легкі JS-об'єкти в оперативній пам'яті (RAM)</td>
+            </tr>
+            <tr>
+              <td><b>Відображення на екрані</b></td>
+              <td>Напряму прив'язаний до пікселів вкладки браузера</td>
+              <td>
+                <b>Не відображається на екрані</b> (існує лише для розрахунків)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Ціна змін</b></td>
+              <td>
+                Кожна зміна викликає <code>Reflow</code> та <code>Repaint</code>
+              </td>
+              <td>Змінюється миттєво без перерахунку геометрії сторінки</td>
+            </tr>
+            <tr>
+              <td><b>Синхронізація</b></td>
+              <td>Отримує вже готовий мінімальний пакет змін (Patch)</td>
+              <td>
+                Порівнюється з попередньою версією VDOM у процесі
+                <b>Reconciliation</b>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Як реальний HTML-вузол зі слайду (MDN) виглядає в об'єкті Virtual
+            DOM
+          </div>
+          <pre><code>// Фрагмент реального DOM (зі схеми MDN на слайді):
+// &lt;section&gt;
+//   &lt;img src="dinosaur.png" alt="A red Tyrannosaurus Rex..." /&gt;
+//   &lt;p&gt;Here we will add a link to the &lt;a href="https://www.mozilla.org/"&gt;Mozilla homepage&lt;/a&gt;&lt;/p&gt;
+// &lt;/section&gt;
+
+// Легковажна копія цього фрагмента у пам'яті (Virtual DOM):
+const vdomNode = {
+  type: "section",
+  props: {
+    children: [
+      { type: "img", props: { src: "dinosaur.png", alt: "A red Tyrannosaurus Rex..." } },
+      { type: "p", props: { children: ["Here we will add a link to the ", { type: "a", props: { href: "https://www.mozilla.org/", children: "Mozilla homepage" } }] } }
+    ]
+  }
+};</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Важливе технічне уточнення (як насправді працює
+            порівняння):</strong
+          >
+          <ul>
+            <li>
+              <b>Попередній VDOM vs Новий VDOM (а не читання з RDOM):</b> для
+              максимальної швидкості React не сканує реальний DOM перед кожним
+              оновленням. Він тримає в пам'яті <b>попередній знімок VDOM</b> (у
+              сучасному React це архітектура <b>React Fiber</b>), порівнює його
+              з <b>новим VDOM</b>, і лише обчислену різницю переносить у
+              реальний <b>RDOM</b>.
+            </li>
+            <li>
+              <b>Головна мета VDOM:</b> мінімізувати кількість звернень до
+              «важкого» реального DOM і уникнути зайвих циклів
+              <code>Reflow / Repaint</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          11.2. Візуалізатор для чайників: порівняй VDOM у пам'яті та RDOM на
+          екрані
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s11-ram" type="button" style="background: #2563eb">
+              1. VDOM в оперативній пам'яті
+            </button>
+            <button id="rc-s11-diff" type="button" style="background: #7c3aed">
+              2. Пошук різниці (Old VDOM vs New VDOM)
+            </button>
+            <button id="rc-s11-sync" type="button" style="background: #15803d">
+              3. Синхронізація з RDOM
+            </button>
+          </div>
+
+          <div
+            id="rc-s11-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб простежити, як легка копія в RAM
+            синхронізується зі справжнім DOM браузера.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 12: Reconciliation — процес узгодження та різниця між Render і Mount -->
+      <section id="react-reconciliation" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              12. Reconciliation (Узгодження): виклик функції рендеру проти
+              перемонтування DOM
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Reconciliation</strong> — це процес обчислення різниці між
+          попереднім та новим деревом Virtual DOM і синхронізації змін зі
+          «справжнім» DOM за допомогою бібліотеки <strong>ReactDOM</strong>.
+          Його головна задача — запобігти зайвим операціям із реальним
+          DOM-деревом браузера та зберегти внутрішній стан незмінних
+          компонентів.
+        </p>
+
+        <div class="function-summary">
+          <strong
+            >Головне правило зі слайду: «Re-render ≠ Unmount + Mount»:</strong
+          >
+          <ul>
+            <li>
+              <b>Що означає «повторний рендер» (Re-render):</b> це просто
+              <b>повторний виклик функції компонента</b> (або методу
+              <code>render()</code>) у JavaScript для побудови нового знімка
+              Virtual DOM.
+            </li>
+            <li>
+              <b>Чому це не скидає стан і не ламає DOM:</b> під час повторного
+              виклику функції React <b>не розмонтовує (unmount)</b> і
+              <b>не монтує заново (mount)</b> компонент, якщо його тип і позиція
+              в дереві залишилися тими самими.
+            </li>
+            <li>
+              <b>Що робить ReactDOM у фіналі:</b> якщо після порівняння
+              виявилося, що вихідний HTML компонента не змінився,
+              <code>ReactDOM</code> не виконує жодної зміни в реальному DOM.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          12.1. Три різні фази життя компонента (не плутати на співбесіді!)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Термін</th>
+              <th>Що відбувається насправді</th>
+              <th>Чи змінюється Real DOM і State?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. Mount (Монтування)</b></td>
+              <td>Компонент з'являється на екрані вперше</td>
+              <td>
+                <b>Так:</b> створюються реальні DOM-вузли, ініціалізується
+                <code>useState</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>2. Re-render (Повторний рендер)</b></td>
+              <td>
+                Викликається функція компонента при зміні <code>state</code> або
+                <code>props</code>
+              </td>
+              <td>
+                <b>State зберігається;</b> Real DOM змінюється <b>тільки</b> в
+                місцях, знайдених Reconciliation
+              </td>
+            </tr>
+            <tr>
+              <td><b>3. Unmount (Розмонтування)</b></td>
+              <td>
+                Компонент видаляється з дерева (наприклад, закрили модалку
+                <code>{isOpen && &lt;Modal /&gt;}</code>)
+              </td>
+              <td>
+                <b>Так:</b> DOM-вузли видаляються, увесь внутрішній
+                <code>state</code> компонента знищується
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Наочний приклад схеми зі слайду (дерево вузлів 1 → 2, 3 → 4,
+            5):</strong
+          >
+          <ul>
+            <li>
+              <b>Коли оновлюється лише вузол #4:</b> React може повторно
+              викликати функції батьківських компонентів (#1 та #2), але під час
+              <b>Reconciliation</b> побачить, що #1, #2, #3 і #5 не змінилися,
+              тому <code>ReactDOM</code> оновить у реальному браузері
+              <b>виключно вузол #4</b>.
+            </li>
+            <li>
+              <b>Як ми можемо ще більше прискорити цей процес:</b> якщо дочірній
+              компонент важкий, ми можемо обгорнути його в
+              <code>React.memo()</code>, щоб React пропускав навіть повторний
+              виклик його JS-функції, якщо його <code>props</code> не змінилися.
+            </li>
+          </ul>
+        </div>
+
+        <h3>12.2. Візуалізатор для чайників: перевір 3 фази Reconciliation</h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="rc-s12-render"
+              type="button"
+              style="background: #2563eb"
+            >
+              1. Render Phase (Виклик функцій)
+            </button>
+            <button id="rc-s12-diff" type="button" style="background: #7c3aed">
+              2. Reconciliation (Пошук змін)
+            </button>
+            <button
+              id="rc-s12-commit"
+              type="button"
+              style="background: #15803d"
+            >
+              3. Commit Phase (ReactDOM патч)
+            </button>
+            <button id="rc-s12-mount" type="button" style="background: #d97706">
+              4. Чому Re-render ≠ Unmount
+            </button>
+          </div>
+
+          <div
+            id="rc-s12-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб зрозуміти різницю між викликом функції
+            компонента та реальним оновленням DOM.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 13: Налаштування браузера — React Developer Tools та Redux DevTools -->
+      <section id="react-devtools" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              13. Інструменти налагодження в браузері: React Developer Tools та
+              Redux DevTools
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Звичайна вкладка <code>Elements</code> у Chrome DevTools показує лише
+          фінальний HTML (Real DOM), де не видно ні компонентів, ні
+          <code>props</code>, ні стану <code>useState</code>. Для професійної
+          розробки в Chrome встановлюють два офіційні розширення:
+          <strong>React Developer Tools</strong> та
+          <strong>Redux DevTools</strong>.
+        </p>
+
+        <h3>13.1. Порівняння можливостей інструментів у Chrome DevTools</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Розширення / Вкладка</th>
+              <th>Що показує в DevTools</th>
+              <th>Головна практична користь</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b>React DevTools → <code>Components</code></b>
+              </td>
+              <td>
+                Ієрархію компонентів, поточні <code>props</code>,
+                <code>hooks</code> (<code>useState</code>) та батьківський
+                компонент (<code>rendered by</code>)
+              </td>
+              <td>
+                Можна редагувати <code>state</code> і <code>props</code> прямо в
+                браузері та підсвічувати ререндери на екрані
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>React DevTools → <code>Profiler</code></b>
+              </td>
+              <td>
+                Час рендеру кожного компонента в мілісекундах (<code
+                  >Flamegraph</code
+                >
+                та <code>Ranked</code>)
+              </td>
+              <td>
+                Допомагає знайти «вузькі місця» продуктивності та дізнатися
+                точну причину ререндеру
+              </td>
+            </tr>
+            <tr>
+              <td><b>Redux DevTools</b></td>
+              <td>
+                Журнал усіх відправлених <code>Actions</code>, дерево
+                глобального <code>Store</code> та різницю (<code>Diff</code>)
+              </td>
+              <td>
+                Підтримує <b>Time-Travel Debugging</b> — відкат стану програми
+                на будь-який крок назад
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="explanation">
+          <strong
+            >🔍 Корисні фішки, які варто увімкнути одразу після
+            встановлення:</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Highlight updates when components render (у налаштуваннях
+                <code>⚙️</code> вкладки Components):</b
+              >
+              при кожному кліку рамкою підсвічуються компоненти, які
+              перерендерилися (синя рамка — рідко, зелена/жовта — часто, червона
+              — занадто часто).
+            </li>
+            <li>
+              <b
+                >Record why each component rendered while profiling (у
+                налаштуваннях <code>⚙️</code> вкладки Profiler):</b
+              >
+              при наведенні на компонент у графіку Profiler показує підказку, що
+              саме викликало рендер (зміна <code>props</code>, зміна
+              <code>hook</code> чи рендер батька).
+            </li>
+            <li>
+              <b>Колір іконки розширення в панелі Chrome:</b> на сайтах із
+              <b>development-збіркою</b> React іконка ⚛️ світиться
+              <b>червоним/помаранчевим</b>, а на реальних
+              <b>production-сайтах</b> (як-от Netflix чи Airbnb) —
+              <b>синім/зеленим</b>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          13.2. Візуалізатор для чайників: яку вкладку DevTools відкрити під
+          задачу
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s13-comp" type="button" style="background: #2563eb">
+              1. Вкладка Components (Props &amp; State)
+            </button>
+            <button id="rc-s13-prof" type="button" style="background: #7c3aed">
+              2. Вкладка Profiler (Швидкість у мс)
+            </button>
+            <button id="rc-s13-redux" type="button" style="background: #15803d">
+              3. Redux DevTools (Історія змін)
+            </button>
+          </div>
+
+          <div
+            id="rc-s13-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб дізнатися, як використовувати кожен
+            інструмент під час відладки React-додатку.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 14: Додавання React на сайт та створення проєкту через Vite -->
+      <section id="react-vite-setup" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              14. Як додати React на сайт: Vite, структура проєкту та переваги
+              HMR
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Підключити React можна трьома шляхами: через
+          <strong>CDN-скрипт</strong> прямо в HTML (лише для швидких тестів у
+          пісочниці), встановивши пакет вручну через
+          <strong><code>npm</code></strong> або розгорнувши повноцінне
+          середовище розробки за допомогою збирача <strong>Vite</strong> —
+          сучасного індустріального стандарту фронтенду.
+        </p>
+
+        <h3>14.1. Три способи підключення React</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Спосіб</th>
+              <th>Як підключається</th>
+              <th>Коли використовують</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. Через CDN</b></td>
+              <td>
+                Два теги <code>&lt;script&gt;</code> (<code>react</code> +
+                <code>react-dom</code>) у звичайному <code>.html</code>
+              </td>
+              <td>
+                Лише для швидких експериментів без термінала (немає збірки JSX
+                та оптимізації)
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>2. Ручне встановлення через <code>npm</code></b>
+              </td>
+              <td><code>npm install react react-dom</code> у наявний проєкт</td>
+              <td>
+                Коли React точково інтегрують у вже готовий сайт зі своїм
+                збирачем
+              </td>
+            </tr>
+            <tr>
+              <td><b>3. Через Vite (Рекомендовано)</b></td>
+              <td>
+                <code>npm create vite@latest my-app -- --template react</code>
+              </td>
+              <td>
+                <b>Основний спосіб для всіх сучасних SPA-проєктів:</b> миттєвий
+                старт, JSX, HMR та production-збірка
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Покроковий запуск проєкту в терміналі (виправлена команда зі
+            слайду!)
+          </div>
+          <pre><code># 1. Створюємо проєкт (увага: правильно --template, на слайді була одруківка --temlate!)
+npm create vite@latest my-app -- --template react
+
+# 2. Переходимо в папку проєкту
+cd my-app
+
+# 3. Встановлюємо залежності (node_modules)
+npm install
+
+# 4. Запускаємо локальний сервер розробки (відкриється на http://localhost:5173/)
+npm run dev
+
+# 5. Збірка оптимізованого продакшн-бандлу в папку dist/ (для хостингу)
+npm run build</code></pre>
+        </div>
+
+        <div class="function-summary">
+          <strong
+            >Що лежить усередині створеного проєкту Vite (зі скріншота VS Code
+            на слайді):</strong
+          >
+          <ul>
+            <li>
+              <b><code>index.html</code> (у корені проєкту):</b> єдина
+              HTML-сторінка додатку з контейнером
+              <code>&lt;div id="root"&gt;&lt;/div&gt;</code> та модульним
+              скриптом <code>/src/main.jsx</code>.
+            </li>
+            <li>
+              <b><code>src/main.jsx</code>:</b> точка входу React, яка підключає
+              <code>&lt;App /&gt;</code> до <code>#root</code>.
+            </li>
+            <li>
+              <b><code>src/App.jsx</code> та <code>src/App.css</code>:</b>
+              головний кореневий компонент інтерфейсу та його стилі.
+            </li>
+            <li>
+              <b><code>package.json</code> та <code>vite.config.js</code>:</b>
+              список усіх <code>npm</code>-пакетів, команди запуску
+              (<code>dev</code>, <code>build</code>) та налаштування збирача
+              Vite.
+            </li>
+          </ul>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Чому саме Vite переміг старий Create React App
+            (Webpack):</strong
+          >
+          <ul>
+            <li>
+              <b>Миттєвий старт сервера (Native ESM):</b> старий Webpack перед
+              запуском збирав увесь проєкт в один величезний файл (це займало
+              20–60 секунд). Vite віддає файли браузеру на вимогу через нативні
+              ES-модулі за ~300 мс.
+            </li>
+            <li>
+              <b>Lightning Fast HMR (Hot Module Replacement):</b> коли ви
+              зберігаєте зміни у <code>src/App.jsx</code>, Vite замінює в
+              браузері <b>лише цей змінений модуль</b> за долі секунди, не
+              перезавантажуючи сторінку і не скидаючи поточний
+              <code>state</code>.
+            </li>
+            <li>
+              <b>Оптимізований Production Build (Rolldown):</b> команда
+              <code>npm run build</code> вирізає невикористаний код
+              (<em>Tree-shaking</em>), стискає файли (мініфікація) і готує папку
+              <code>dist/</code> до публікації.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          14.2. Візуалізатор для чайників: розбери фішки Vite та структуру
+          проєкту
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s14-esm" type="button" style="background: #2563eb">
+              1. Чому старт за 300 мс (Native ESM)
+            </button>
+            <button id="rc-s14-hmr" type="button" style="background: #7c3aed">
+              2. Що таке HMR (Гаряча заміна)
+            </button>
+            <button id="rc-s14-files" type="button" style="background: #15803d">
+              3. Ланцюжок index.html → main.jsx → App.jsx
+            </button>
+            <button id="rc-s14-build" type="button" style="background: #d97706">
+              4. Production Build (npm run build)
+            </button>
+          </div>
+
+          <div
+            id="rc-s14-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб зрозуміти, як Vite запускає проєкт і готує
+            його до публікації в інтернеті.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 15: JSX як JavaScript-вираз та умовний рендеринг -->
+      <section id="react-jsx-expressions" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              15. JSX як вираз JavaScript: поєднання UI-логіки та умовний
+              рендеринг
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          React виходить із принципу, що розмітка та логіка відображення
+          нерозривно пов'язані між собою. Після компіляції будь-який тег
+          <strong>JSX перетворюється на звичайний вираз JavaScript</strong> —
+          його можна присвоювати змінним, повертати з умов
+          <code>if / else</code>, передавати в аргументи функцій і підставляти
+          всередину іншого JSX через фігурні дужки <code>{ ... }</code>.
+        </p>
+
+        <h3>
+          15.1. Три способи реалізувати умови в JSX (на базі прикладів зі
+          слайду)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Патерн</th>
+              <th>Де пишеться</th>
+              <th>Коли використовувати</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b>1. Early Return (<code>if</code> до <code>return</code>)</b>
+              </td>
+              <td>
+                На початку функції компонента (як у прикладі з <code>age</code>)
+              </td>
+              <td>
+                Коли потрібно повністю замінити екран (наприклад: завантаження
+                <code>isLoading</code>, помилка або перевірка віку/доступу)
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>2. Змінна з JSX (<code>let description</code>)</b>
+              </td>
+              <td>
+                У тілі функції перед фінальним <code>return</code> (як у
+                <code>NumberDescriber</code>)
+              </td>
+              <td>
+                Коли змінюється лише окремий фрагмент усередині великого
+                шаблону, а умова має кілька гілок <code>if / else</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b
+                  >3. Тернарний оператор <code>? :</code> або <code>&&</code></b
+                >
+              </td>
+              <td>Прямо всередині фігурних дужок <code>{ ... }</code> у JSX</td>
+              <td>Для коротких точкових умов у 1–2 рядки прямо в розмітці</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади зі слайду та VS Code: збереження JSX у змінну та ранній
+            return
+          </div>
+          <pre><code>// Приклад 1 зі слайду: JSX у змінній + вкладення у фігурні дужки
+function NumberDescriber({ number }) {
+  let description;
+  if (number % 2 === 0) {
+    description = &lt;strong&gt;even (парне)&lt;/strong&gt;;
+  } else {
+    description = &lt;i&gt;odd (непарне)&lt;/i&gt;;
+  }
+
+  return &lt;div&gt;{number} is an {description} number&lt;/div&gt;;
+}
+
+// Приклад 2 із вашого App.jsx: раннє повернення (Early Return) через if
+export function AgeCheck({ age = 20 }) {
+  if (age &gt;= 18) {
+    return &lt;span&gt;You're adult. Age: {age}&lt;/span&gt;;
+  }
+
+  return &lt;p&gt;You're kid! Age: {age}&lt;/p&gt;;
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Чому на слайді попереджають про «невмілі руки» (головний
+            антипатерн):</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Не перетворюйте компонент на «звалище» всієї логіки
+                програми:</b
+              >
+              те, що React дозволяє писати JS поруч із розміткою, не означає, що
+              в один <code>App.jsx</code> на 1000 рядків треба пхати
+              <code>fetch</code>-запити, валідацію форм, парсинг дат і верстку.
+            </li>
+            <li>
+              <b>Правило чистої архітектури:</b> бізнес-логіку та роботу з
+              сервером виносьте в окремі функції або
+              <b>кастомні хуки</b> (<code>useAuth()</code>,
+              <code>useProducts()</code>), а в компоненті залишайте тільки
+              <b>UI-логіку</b> (що і за якої умови показати користувачу).
+            </li>
+            <li>
+              <b>Уточнення для TypeScript (<code>.tsx</code>):</b> у TypeScript
+              JSX-вираз має тип <code>React.ReactElement</code> (або
+              <code>JSX.Element</code>), а не браузерний DOM-тип
+              <code>Element</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          15.2. Інтерактивна пісочниця: перевір обидва приклади зі слайду наживо
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 12px;
+              align-items: center;
+              margin-bottom: 12px;
+            "
+          >
+            <label style="font-weight: 600">
+              Число для <code>NumberDescriber</code>:
+              <input
+                id="rc-s15-num"
+                type="number"
+                value="7"
+                style="
+                  width: 80px;
+                  padding: 6px 8px;
+                  border: 1px solid #94a3b8;
+                  border-radius: 6px;
+                  margin-left: 6px;
+                "
+              />
+            </label>
+            <label style="font-weight: 600">
+              Вік (<code>age</code>) для <code>App</code>:
+              <input
+                id="rc-s15-age"
+                type="number"
+                value="20"
+                style="
+                  width: 80px;
+                  padding: 6px 8px;
+                  border: 1px solid #94a3b8;
+                  border-radius: 6px;
+                  margin-left: 6px;
+                "
+              />
+            </label>
+            <button id="rc-s15-run" type="button" style="background: #2563eb">
+              Виконати рендер компонентів
+            </button>
+          </div>
+
+          <div
+            id="rc-s15-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Введи будь-яке число чи вік і натисни кнопку, щоб побачити результат
+            роботи обох функцій зі слайду.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 16: Розділення відповідальності за компонентами та точка входу createRoot -->
+      <section id="react-separation-of-concerns" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              16. Розділення відповідальності в React та запуск першого
+              компонента (createRoot)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У класичній веб-розробці код ділили за технологіями: уся розмітка в
+          <code>index.html</code>, уся логіка в <code>script.js</code>. У
+          великих застосунках це створює хаос, бо зміна однієї кнопки змушує
+          шукати код у трьох різних місцях. React змінює підхід: він ділить
+          інтерфейс на слабко пов'язані <strong>компоненти</strong>, кожен із
+          яких відповідає за свою ділянку екрана.
+        </p>
+
+        <h3>
+          16.1. Класичний підхід (за технологіями) проти підходу React (за
+          компонентами)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Класичний сайт (HTML + Vanilla JS)</th>
+              <th>React-застосунок (Component-Based)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Принцип поділу</b></td>
+              <td>По горизонталі (за типом файлів: окремо HTML, окремо JS)</td>
+              <td>
+                По вертикалі (за бізнес-блоками: <code>Navbar</code>,
+                <code>ProductCard</code>, <code>Footer</code>)
+              </td>
+            </tr>
+            <tr>
+              <td><b>Зв'язність коду</b></td>
+              <td>
+                Висока: JS через <code>querySelector</code> жорстко прив'язаний
+                до класів у HTML
+              </td>
+              <td>
+                Слабка (<em>Loosely Coupled</em>): компонент ізольований і
+                спілкується лише через <code>props</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Чи завжди компонент має логіку?</b></td>
+              <td>Увесь JS змішаний в одному файлі</td>
+              <td>
+                <b>Ні («не завжди і не всю»):</b> є «тупі» UI-компоненти (лише
+                верстка) і кастомні хуки для складної логіки
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Точка входу React-додатку: як код потрапляє в &lt;div id="root"&gt;
+          </div>
+          <pre><code>// Файл src/main.jsx (у Vite) або src/index.js (у Create React App зі слайду)
+import ReactDOM from "react-dom/client";
+
+// 1. Знаходимо реальний контейнер &lt;div id="root"&gt; у файлі index.html
+const root = ReactDOM.createRoot(document.getElementById("root"));
+
+// 2. Створюємо JSX-елемент (або викликаємо компонент &lt;App /&gt;)
+const element = &lt;h1&gt;Привіт світ!&lt;/h1&gt;;
+
+// 3. Рендеримо React-дерево всередину браузерного DOM
+root.render(element);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Важливе порівняння скріншоту зі слайду (CRA) та вашого проєкту
+            (Vite):</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Чому на слайді <code>src/index.js</code> та
+                <code>localhost:3000</code>, а у вас
+                <code>src/main.jsx</code> та <code>localhost:5173</code>:</b
+              >
+              слайд записано на старішому інструменті <i>Create React App</i>, а
+              ви працюєте в сучасному <b>Vite</b>. Принцип роботи
+              <code>createRoot(...).render(...)</code> абсолютно ідентичний, але
+              у Vite файли з JSX обов'язково мають розширення
+              <code>.jsx</code> (або <code>.tsx</code>).
+            </li>
+            <li>
+              <b>Тільки один <code>createRoot</code> на весь SPA-додаток:</b>
+              зазвичай ви викликаєте <code>createRoot()</code> один раз для
+              кореневого тегу <code>#root</code>, а весь інший сайт будується як
+              дерево вкладених компонентів усередині <code>&lt;App /&gt;</code>.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          16.2. Візуалізатор для чайників: як працює поділ за компонентами та
+          createRoot
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s16-soc" type="button" style="background: #2563eb">
+              1. Чому React об'єднав HTML і JS
+            </button>
+            <button
+              id="rc-s16-notall"
+              type="button"
+              style="background: #7c3aed"
+            >
+              2. Що означає «не завжди і не всю»
+            </button>
+            <button id="rc-s16-root" type="button" style="background: #15803d">
+              3. Як працює createRoot().render()
+            </button>
+          </div>
+
+          <div
+            id="rc-s16-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб закріпити архітектуру компонентів та точку
+            запуску React.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 17: Закриття елементів у JSX, вкладеність та React Fragments -->
+      <section id="react-jsx-closing" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              17. Закриття тегів у JSX, дочірні елементи та React Fragments
+              (&lt;&gt;...&lt;/&gt;)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          JSX суворіший за звичайний HTML і підпорядковується правилам
+          синтаксису
+          <strong>XML</strong>. Будь-який елемент у JSX повинен мати чіткий
+          початок і кінець: якщо тег не має дочірніх елементів, він обов'язково
+          закривається слешем <code>/&gt;</code>, а якщо має вкладені теги —
+          вони повинні бути обгорнуті в один спільний кореневий контейнер.
+        </p>
+
+        <h3>17.1. HTML проти JSX: головні відмінності в синтаксисі тегів</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Правило</th>
+              <th>Звичайний HTML (пробачає)</th>
+              <th>JSX у React (видасть помилку збірки!)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b>Одинарні теги</b> (<code>img</code>, <code>input</code>,
+                <code>br</code>, <code>hr</code>)
+              </td>
+              <td>
+                <code>&lt;img src="a.jpg"&gt;</code> та
+                <code>&lt;br&gt;</code> працюють без слеша
+              </td>
+              <td>
+                Обов'язковий слеш у кінці:
+                <code>&lt;img src="a.jpg" /&gt;</code> та
+                <code>&lt;br /&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Власні компоненти без дітей</b></td>
+              <td>Не існують у чистому HTML</td>
+              <td>
+                Можна писати коротко: <code>&lt;UserAvatar /&gt;</code> замість
+                <code>&lt;UserAvatar&gt;&lt;/UserAvatar&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Кілька сусідніх елементів</b></td>
+              <td>Можна писати підряд скільки завгодно тегів</td>
+              <td>
+                Потрібен <b>один кореневий елемент</b>:
+                <code>&lt;div&gt;...&lt;/div&gt;</code> або порожній фрагмент
+                <code>&lt;&gt;...&lt;/&gt;</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклади зі слайду (виправлені) + використання React Fragment
+            (&lt;&gt;...&lt;/&gt;)
+          </div>
+          <pre><code>// 1. Самозакриття порожнього тегу через /&gt; (виправлено синтаксис зі слайду)
+const avatar = &lt;img src={user.avatarUrl} alt={user.name} /&gt;;
+
+// 2. Вкладені дочірні елементи всередині спільного батьківського &lt;div&gt;
+const greeting = (
+  &lt;div&gt;
+    &lt;h1&gt;Hello!&lt;/h1&gt;
+    &lt;h2&gt;Good to see you here.&lt;/h2&gt;
+  &lt;/div&gt;
+);
+
+// 3. Якщо зайвий &lt;div&gt; у DOM не потрібен — використовуємо React Fragment (&lt;&gt;...&lt;/&gt;):
+function HeaderTitles() {
+  return (
+    &lt;&gt;
+      &lt;h1&gt;Hello!&lt;/h1&gt;
+      &lt;h2&gt;Good to see you here.&lt;/h2&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Дві класичні помилки новачків (і як їх уникнути):</strong>
+          <ul>
+            <li>
+              <b
+                >Пастка <code>return</code> на новому рядку без круглих дужок
+                <code>( )</code>:</b
+              >
+              якщо написати <code>return</code>, а
+              <code>&lt;div&gt;</code> перенести на наступний рядок без
+              <code>(</code>, JavaScript автоматично поставить крапку з комою
+              після <code>return;</code> і компонент поверне порожнечу
+              (<code>undefined</code>).
+            </li>
+            <li>
+              <b>Навіщо потрібен Fragment <code>&lt;&gt;...&lt;/&gt;</code>:</b>
+              коли ви рендерите пункти списку <code>&lt;li&gt;</code> всередині
+              <code>&lt;ul&gt;</code> або комірки
+              <code>&lt;td&gt;</code> всередині <code>&lt;tr&gt;</code>,
+              обгортати їх у <code>&lt;div&gt;</code> заборонено стандартом
+              HTML. Фрагмент <code>&lt;&gt;...&lt;/&gt;</code> групує теги в
+              JSX, але <b>не створює жодного зайвого тегу в реальному DOM</b>!
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          17.2. Візуалізатор для чайників: перевір типові помилки закриття тегів
+          у JSX
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s17-self" type="button" style="background: #2563eb">
+              1. Самозакриття (&lt;img /&gt;, &lt;br /&gt;)
+            </button>
+            <button id="rc-s17-frag" type="button" style="background: #7c3aed">
+              2. &lt;div&gt; проти Fragment (&lt;&gt;...&lt;/&gt;)
+            </button>
+            <button id="rc-s17-asi" type="button" style="background: #dc2626">
+              3. Пастка return без дужок ( )
+            </button>
+          </div>
+
+          <div
+            id="rc-s17-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, як JSX перевіряє структуру тегів
+            і коли потрібен Fragment.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 18: Вирази та атрибути в JSX (лапки, фігурні дужки та camelCase) -->
+      <section id="react-jsx-attributes" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              18. Атрибути та вирази в JSX: лапки &quot;&quot;, дужки
+              &#123;&#125; та стиль camelCase
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Оскільки JSX під капотом компілюється у виклики JavaScript-функцій,
+          атрибути тегів у ньому працюють як властивості JS-об'єктів. Для
+          передачі значень у JSX є два способи: звичайні
+          <strong>лапки <code>&quot;&quot;</code></strong> для статичного тексту
+          та <strong>фігурні дужки <code>&#123;&#125;</code></strong> для
+          будь-якого JavaScript-виразу (змінних, чисел, функцій, умов чи
+          об'єктів).
+        </p>
+
+        <h3>18.1. Шпаргалка перетворення HTML-атрибутів у JSX (camelCase)</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Звичайний HTML</th>
+              <th>JSX у React (<code>camelCase</code>)</th>
+              <th>Чому так зроблено</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>class="btn"</code></td>
+              <td><code>className="btn"</code></td>
+              <td>
+                <code>class</code> — зарезервоване ключове слово для класів у
+                JavaScript
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>for="email-input"</code> (у <code>&lt;label&gt;</code>)
+              </td>
+              <td><code>htmlFor="email-input"</code></td>
+              <td>
+                <code>for</code> — зарезервоване ключове слово циклу в
+                JavaScript
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>tabindex="0"</code> / <code>readonly</code> /
+                <code>maxlength="10"</code>
+              </td>
+              <td>
+                <code>tabIndex={0}</code> / <code>readOnly</code> /
+                <code>maxLength={10}</code>
+              </td>
+              <td>
+                Усі багатослівні DOM-властивості в React мають формат
+                <code>camelCase</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>onclick="handleClick()"</code></td>
+              <td><code>onClick={handleClick}</code></td>
+              <td>
+                Події пишуться в <code>camelCase</code> і приймають посилання на
+                функцію в <code>{}</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>data-id="5"</code> / <code>aria-label="Menu"</code></td>
+              <td><code>data-id="5"</code> / <code>aria-label="Menu"</code></td>
+              <td>
+                <b>Виняток:</b> атрибути <code>data-*</code> та
+                <code>aria-*</code> зберігають дефіс!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Лапки проти фігурних дужок та правила атрибутів у JSX
+          </div>
+          <pre><code>// 1. Рядковий літерал — беремо в лапки ""
+const box = &lt;div tabIndex="0" className="card"&gt;Контент&lt;/div&gt;;
+
+// 2. JavaScript-вираз (змінна, число, об'єкт) — беремо у фігурні дужки {}
+const avatar = &lt;img src={user.avatarUrl} alt={user.name} width={120} /&gt;;
+
+// 3. ❌ ПОМИЛКА НОВАЧКІВ: не ставте одночасно лапки і дужки!
+// &lt;img src="{user.avatarUrl}" /&gt; -&gt; передасть буквально текст "{user.avatarUrl}"!
+
+// 4. Атрибут style приймає JS-об'єкт у camelCase (тому подвійні дужки {{ }})
+const banner = (
+  &lt;div style={{ backgroundColor: "#eff6ff", fontSize: "16px" }}&gt;
+    Підсвічений блок
+  &lt;/div&gt;
+);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong>🔍 Три важливі нюанси при роботі з атрибутами в JSX:</strong>
+          <ul>
+            <li>
+              <b>Передача чисел і логічних значень (<code>boolean</code>):</b>
+              якщо написати <code>count="5"</code> у лапках, компонент отримає
+              <b>рядок <code>"5"</code></b
+              >. Щоб передати справжнє число <code>5</code> або
+              <code>false</code>, завжди використовуйте фігурні дужки:
+              <code>count={5}</code>, <code>disabled={false}</code>.
+            </li>
+            <li>
+              <b>Скорочений булевий проп:</b> запис
+              <code>&lt;button disabled&gt;</code> без значення автоматично
+              означає <code>&lt;button disabled={true}&gt;</code>.
+            </li>
+            <li>
+              <b>Чому у <code>style={{ ... }}</code> подвійні дужки:</b>
+              зовнішні <code>{ }</code> відкривають режим JavaScript у JSX, а
+              внутрішні <code>{ }</code> — це сам об'єкт зі стилями в
+              <code>camelCase</code> (<code>backgroundColor</code> замість
+              <code>background-color</code>).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          18.2. Візуалізатор для чайників: перевір тип значення атрибута в JSX
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button
+              id="rc-s18-quotes"
+              type="button"
+              style="background: #2563eb"
+            >
+              1. Лапки "" (Рядок)
+            </button>
+            <button
+              id="rc-s18-braces"
+              type="button"
+              style="background: #7c3aed"
+            >
+              2. Дужки {} (JS-вираз)
+            </button>
+            <button id="rc-s18-trap" type="button" style="background: #dc2626">
+              3. Пастка "{user.url}"
+            </button>
+            <button id="rc-s18-camel" type="button" style="background: #15803d">
+              4. Правило camelCase
+            </button>
+          </div>
+
+          <div
+            id="rc-s18-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб перевірити, як React обробляє різні типи
+            атрибутів у JSX.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 19: Вбудовування JavaScript-виразів у JSX через фігурні дужки { } -->
+      <section id="react-jsx-curly-braces" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              19. Вбудовування JavaScript-виразів у JSX: що можна і чого не
+              можна писати в &#123; &#125;
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          Фігурні дужки <code>&#123; ... &#125;</code> у JSX — це «портал» у
+          звичайний JavaScript. Усередину них можна помістити будь-який валідний
+          <strong>JavaScript-вираз (Expression)</strong> — тобто будь-яку
+          конструкцію, яка після обчислення повертає конкретне значення (рядок,
+          число, масив або інший JSX-елемент).
+        </p>
+
+        <h3>
+          19.1. Що дозволено в &#123; &#125; (Вирази), а що заборонено
+          (Інструкції)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Тип конструкції</th>
+              <th>Приклади в коді</th>
+              <th>Чи працює всередині <code>&#123; ... &#125;</code> в JSX?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Змінні та властивості об'єктів</b></td>
+              <td>
+                <code>&#123;name&#125;</code>,
+                <code>&#123;user.firstName&#125;</code>
+              </td>
+              <td><b>Так</b> — миттєво виводить значення змінної на екран</td>
+            </tr>
+            <tr>
+              <td><b>Арифметика та операції з рядками</b></td>
+              <td>
+                <code>&#123;2 + 2&#125;</code>,
+                <code>&#123;price * count&#125;</code>,
+                <code>&#123;name.toUpperCase()&#125;</code>
+              </td>
+              <td><b>Так</b> — обчислює результат і підставляє його в тег</td>
+            </tr>
+            <tr>
+              <td><b>Виклики функцій</b></td>
+              <td><code>&#123;formatName(user)&#125;</code></td>
+              <td>
+                <b>Так</b> — підставляє те, що функція повернула через
+                <code>return</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b
+                  >Інструкції (<code>if</code>, <code>for</code>,
+                  <code>let</code>)</b
+                >
+              </td>
+              <td>
+                <code>&#123;if (isAdmin) &#123; ... &#125;&#125;</code> або
+                <code>&#123;for (let i=0...)&#125;</code>
+              </td>
+              <td>
+                <b>Ні (SyntaxError!)</b> — це інструкції, а не вирази; замість
+                них використовують <code>? :</code>, <code>&&</code> та
+                <code>.map()</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Відновлені та виправлені приклади зі слайду
+          </div>
+          <pre><code>// Приклад 1: вставка звичайної змінної у JSX
+const name = "Josh Perez";
+const greeting = &lt;h1&gt;Hello, {name}&lt;/h1&gt;;
+
+// Приклад 2: виклик функції форматування всередині фігурних дужок
+function formatName(user) {
+  return user.firstName + " " + user.lastName;
+}
+
+const user = {
+  firstName: "Harper",
+  lastName: "Perez"
+};
+
+const element = (
+  &lt;h1&gt;
+    Hello, {formatName(user)}!
+  &lt;/h1&gt;
+);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Що відбувається, якщо у &#123; &#125; потрапляють різні типи
+            даних:</strong
+          >
+          <ul>
+            <li>
+              <b
+                >Рядки та числа (<code>"Harper"</code>, <code>4</code>,
+                <code>0</code>):</b
+              >
+              виводяться на сторінку як звичайний текст (увага: число
+              <code>0</code> теж малюється на екрані!).
+            </li>
+            <li>
+              <b
+                ><code>true</code>, <code>false</code>, <code>null</code>,
+                <code>undefined</code>:</b
+              >
+              у JSX ігноруються і <b>нічого не рендерять</b> (саме на цьому
+              працює умовний рендеринг
+              <code>{isLoggedIn && &lt;Profile /&gt;}</code>).
+            </li>
+            <li>
+              <b
+                >Звичайний об'єкт <code>{ firstName: "Harper" }</code> без
+                виклику властивості:</b
+              >
+              якщо написати просто <code>&lt;h1&gt;{user}&lt;/h1&gt;</code>,
+              React видасть помилку
+              <i>Objects are not valid as a React child</i> — потрібно вказати
+              конкретне поле (<code>{user.firstName}</code>) або викликати
+              функцію (<code>{formatName(user)}</code>).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          19.2. Інтерактивна пісочниця: перевір роботу formatName(user) зі
+          слайду
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 12px;
+              align-items: center;
+              margin-bottom: 12px;
+            "
+          >
+            <label style="font-weight: 600">
+              <code>user.firstName</code>:
+              <input
+                id="rc-s19-first"
+                type="text"
+                value="Harper"
+                style="
+                  width: 120px;
+                  padding: 6px 8px;
+                  border: 1px solid #94a3b8;
+                  border-radius: 6px;
+                  margin-left: 6px;
+                "
+              />
+            </label>
+            <label style="font-weight: 600">
+              <code>user.lastName</code>:
+              <input
+                id="rc-s19-last"
+                type="text"
+                value="Perez"
+                style="
+                  width: 120px;
+                  padding: 6px 8px;
+                  border: 1px solid #94a3b8;
+                  border-radius: 6px;
+                  margin-left: 6px;
+                "
+              />
+            </label>
+            <button id="rc-s19-run" type="button" style="background: #2563eb">
+              Викликати formatName(user)
+            </button>
+          </div>
+
+          <div
+            id="rc-s19-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Зміни ім'я або прізвище та натисни кнопку, щоб побачити, як JSX
+            підставляє результат виклику функції
+            <code>{formatName(user)}</code>.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 20: Іменування React-компонентів з великої літери (PascalCase) -->
+      <section id="react-component-naming" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              20. Назви компонентів з великої літери (PascalCase): як JSX
+              відрізняє теги від компонентів
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У JSX перша літера назви тегу є вирішальною інструкцією для
+          компілятора. Якщо елемент починається з <strong>малої літери</strong>,
+          React вважає його вбудованим HTML-тегом і передає у функцію створення
+          елемента як звичайний рядок (наприклад, <code>"div"</code>). Якщо
+          назва починається з <strong>великої літери (PascalCase)</strong>,
+          React шукає відповідну JavaScript-функцію або клас у поточній області
+          видимості.
+        </p>
+
+        <h3>20.1. Як компілятор JSX перетворює малу та велику літеру</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Запис у JSX</th>
+              <th>У що компілюється (під капотом)</th>
+              <th>Що відбудеться в браузері</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>&lt;div className="box" /&gt;</code></td>
+              <td>
+                <code
+                  >React.createElement("div", &#123; className: "box"
+                  &#125;)</code
+                >
+              </td>
+              <td>
+                Створить стандартний браузерний HTML-тег
+                <code>&lt;div&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>&lt;Foo /&gt;</code> або <code>&lt;HelloWorld /&gt;</code>
+              </td>
+              <td><code>React.createElement(Foo, null)</code></td>
+              <td>
+                Викличе JS-функцію <code>Foo()</code> (вона має бути оголошена
+                або імпортована у файлі)
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>&lt;hello /&gt;</code> (помилка: власний компонент з малої
+                літери)
+              </td>
+              <td><code>React.createElement("hello", null)</code></td>
+              <td>
+                <b>Функція <code>hello()</code> не викличеться!</b> Браузер
+                створить невідомий порожній тег
+                <code>&lt;hello&gt;&lt;/hello&gt;</code> та видасть попередження
+                в консолі
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Приклад зі слайду: неправильне та правильне оголошення компонента
+          </div>
+          <pre><code>import ReactDOM from "react-dom/client";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+
+// ❌ НЕПРАВИЛЬНО: компонент названо з малої літери
+function hello(props) {
+  return &lt;div&gt;Привіт, {props.toWhat}!&lt;/div&gt;;
+}
+// root.render(&lt;hello toWhat="Світ" /&gt;); -&gt; React подумає, що &lt;hello&gt; це HTML-тег!
+
+// ✅ ПРАВИЛЬНО: назва компонента з великої літери (PascalCase)
+function Hello(props) {
+  // Використання &lt;div&gt; з малої літери всередині дозволено, бо це вбудований HTML-тег
+  return &lt;div&gt;Привіт, {props.toWhat}!&lt;/div&gt;;
+}
+
+root.render(&lt;Hello toWhat="Світ" /&gt;);</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Три практичні правила іменування компонентів у React:</strong
+          >
+          <ul>
+            <li>
+              <b>Завжди використовуйте <code>PascalCase</code>:</b> кожне нове
+              слово у назві компонента пишеться з великої літери без дефісів і
+              підкреслень (<code>UserCard</code>, <code>NavigationMenu</code>,
+              <code>HelloWorld</code>).
+            </li>
+            <li>
+              <b>Назва файлу зазвичай збігається з назвою компонента:</b>
+              компонент <code>HelloWorld</code> зберігають у файлі
+              <code>HelloWorld.jsx</code>.
+            </li>
+            <li>
+              <b>Що робити, якщо ім'я компонента лежить у змінній:</b> якщо ви
+              хочете відрендерити динамічний компонент зі змінної, спершу
+              присвойте її константі з великої літери (<code
+                >const DynamicTag = props.component; return &lt;DynamicTag
+                /&gt;;</code
+              >).
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          20.2. Візуалізатор для чайників: перевір, як React розпізнає тег за
+          першою літерою
+        </h3>
+        <div class="conversion-result">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 12px;
+            "
+          >
+            <button id="rc-s20-html" type="button" style="background: #2563eb">
+              1. &lt;div /&gt; (Вбудований HTML-тег)
+            </button>
+            <button id="rc-s20-comp" type="button" style="background: #15803d">
+              2. &lt;Hello /&gt; (Власний компонент)
+            </button>
+            <button id="rc-s20-err" type="button" style="background: #dc2626">
+              3. &lt;hello /&gt; (Помилка з малої літери)
+            </button>
+          </div>
+
+          <div
+            id="rc-s20-out"
+            style="
+              border: 2px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 12px 14px;
+              border-radius: 8px;
+            "
+          >
+            Натисни кнопку вище, щоб побачити, у який виклик
+            <code>React.createElement(...)</code> перетвориться кожен тег.
+          </div>
+        </div>
+      </section>
+      <!-- Секція 21: Композиція компонентів (поділ та повторне відображення) на прикладі TODO-листа -->
+      <section id="react-component-composition" class="conversion-topic">
+        <div class="topic-heading">
+          <div>
+            <h2>
+              21. Композиція компонентів: поділ інтерфейсу та повторне
+              використання (Практика TODO)
+            </h2>
+          </div>
+        </div>
+
+        <p>
+          У React компоненти можуть вкладатися один в одного, утворюючи дерево
+          інтерфейсу. Замість одного величезного файлу на тисячу рядків ми
+          ділимо сторінку на маленькі автономні частини
+          (<strong>композиція</strong>), кожну з яких можна легко підтримувати
+          та рендерити скільки завгодно разів.
+        </p>
+
+        <h3>
+          21.1. Архітектура TODO-додатку зі слайдів практики
+          (<code>src/components/</code>)
+        </h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Компонент</th>
+              <th>Файл</th>
+              <th>За що відповідає у дереві UI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b><code>&lt;App /&gt;</code></b>
+              </td>
+              <td><code>src/App.jsx</code></td>
+              <td>
+                Кореневий компонент сторінки: об'єднує
+                <code>&lt;Form /&gt;</code> та <code>&lt;List /&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b><code>&lt;Form /&gt;</code></b>
+              </td>
+              <td><code>src/components/Form.jsx</code></td>
+              <td>Поле введення тексту та кнопка відправки нового завдання</td>
+            </tr>
+            <tr>
+              <td>
+                <b><code>&lt;List /&gt;</code></b>
+              </td>
+              <td><code>src/components/List.jsx</code></td>
+              <td>
+                Контейнер списку <code>&lt;ul&gt;</code>, який багаторазово
+                рендерить <code>&lt;Item /&gt;</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b><code>&lt;Item /&gt;</code></b>
+              </td>
+              <td><code>src/components/Item.jsx</code></td>
+              <td>
+                Окрема картка завдання <code>&lt;li&gt;</code> з текстом та
+                кнопками дій (<code>Done</code>, <code>Delete</code>)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-example">
+          <div class="code-title">
+            Чистий код 4 компонентів TODO-листа (з виправленими класами
+            Bootstrap 5)
+          </div>
+          <pre><code>// 1. src/components/Item.jsx — перевикористовуваний елемент списку
+const Item = () =&gt; (
+  &lt;li className="d-flex justify-content-between align-items-center mb-2 mt-2 listItem"&gt;
+    &lt;span&gt;Learn React&lt;/span&gt;
+    &lt;div&gt;
+      &lt;button className="btn btn-success me-2"&gt;Done&lt;/button&gt;
+      &lt;button className="btn btn-danger"&gt;Delete&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+);
+export default Item;
+
+// 2. src/components/List.jsx — повторне відображення &lt;Item /&gt;
+import Item from "./Item";
+const List = () =&gt; (
+  &lt;ul className="listWrapper ps-0"&gt;
+    &lt;Item /&gt;
+    &lt;Item /&gt;
+    &lt;Item /&gt;
+  &lt;/ul&gt;
+);
+export default List;
+
+// 3. src/components/Form.jsx — форма створення завдання
+const Form = () =&gt; (
+  &lt;form className="d-flex gap-2 mb-3"&gt;
+    &lt;input type="text" className="form-control" placeholder="Нове завдання..." /&gt;
+    &lt;button type="submit" className="btn btn-primary"&gt;Send&lt;/button&gt;
+  &lt;/form&gt;
+);
+export default Form;
+
+// 4. src/App.jsx — фінальна збірка сторінки
+import Form from "./components/Form";
+import List from "./components/List";
+function App() {
+  return (
+    &lt;main className="container mt-4"&gt;
+      &lt;Form /&gt;
+      &lt;List /&gt;
+    &lt;/main&gt;
+  );
+}
+export default App;</code></pre>
+        </div>
+
+        <div class="explanation">
+          <strong
+            >🔍 Важливі дрібниці, на які варто звернути увагу в
+            практиці:</strong
+          >
+          <ul>
+            <li>
+              <b>Помічені одруківки у коді з лекції:</b> у класах Bootstrap 5
+              правильно писати <code>btn-success</code> (з двома <code>s</code>)
+              та <code>me-2</code> (замість застарілого <code>mr-2</code> з
+              Bootstrap 4).
+            </li>
+            <li>
+              <b>Фрагмент при рендері кількох однакових компонентів:</b> якщо ви
+              рендерите три <code>&lt;Welcome /&gt;</code> підряд у
+              <code>root.render()</code>, їх обов'язково треба обгорнути у
+              <code
+                >&lt;&gt; &lt;Welcome /&gt; &lt;Welcome /&gt; &lt;Welcome /&gt;
+                &lt;/&gt;</code
+              >.
+            </li>
+            <li>
+              <b>Наступний крок еволюції цього TODO-листа:</b> зараз усі три
+              <code>&lt;Item /&gt;</code> показують однаковий текст
+              <code>Learn React</code>. Далі ми передамо туди різні дані через
+              <b><code>props</code></b> та навчимося зберігати список у
+              <b><code>useState</code></b
+              >.
+            </li>
+          </ul>
+        </div>
+
+        <h3>
+          21.2. Інтерактивний макет TODO-листа зі слайду (перевір дерево
+          компонентів наживо)
+        </h3>
+        <div class="conversion-result">
+          <div style="display: flex; gap: 8px; margin-bottom: 12px">
+            <input
+              id="rc-s21-input"
+              type="text"
+              placeholder="Введи завдання (наприклад: Вивчити Props)..."
+              style="
+                flex: 1;
+                padding: 8px 10px;
+                border: 1px solid #94a3b8;
+                border-radius: 6px;
+              "
+            />
+            <button id="rc-s21-add" type="button" style="background: #2563eb">
+              Send (&lt;Form /&gt;)
+            </button>
+          </div>
+          <ul
+            id="rc-s21-list"
+            style="
+              list-style: none;
+              padding: 0;
+              margin: 0;
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+            "
+          ></ul>
+        </div>
+      </section>
+    </main>
+    <script>
+      // =========================================================================
+      // Секція 1: Візуалізатор місця React в екосистемі
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s1-out");
+        if (!out) return;
+
+        function showIntroCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s1-meta")?.addEventListener("click", () => {
+          showIntroCard(
+            "#2563eb",
+            "#eff6ff",
+            `🌍 <b>Відкритий код під крилом Meta:</b><br>` +
+              `• React безкоштовний (ліцензія MIT), перевірений на мільярдній аудиторії <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Facebook та Instagram</mark> і має найбільшу кількість готових бібліотек у світі.`,
+          );
+        });
+
+        document.getElementById("rc-s1-lib")?.addEventListener("click", () => {
+          showIntroCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🧩 <b>Чому React — це бібліотека, а не фреймворк:</b><br>` +
+              `• Він відповідає тільки за шар інтерфейсу (View).<br>` +
+              `• Ви самі обираєте інструменти під проєкт: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">React Router</mark> для сторінок, <code>Zustand / Redux</code> для стану.`,
+          );
+        });
+
+        document.getElementById("rc-s1-next")?.addEventListener("click", () => {
+          showIntroCard(
+            "#16a34a",
+            "#dcfce7",
+            `🚀 <b>Коли до React додають Next.js:</b><br>` +
+              `• Звичайний React (через Vite) ідеальний для кабінетів, дашбордів і SPA-додатків.<br>` +
+              `• Якщо сайту потрібна швидка індексація в Google (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">SEO та SSR</mark>), поверх React беруть фреймворк <b>Next.js</b>.`,
+          );
+        });
+      })();
+
+      // =========================================================================
+      // Секція 2: Візуалізатор циклу оновлення Virtual DOM у React
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s2-out");
+        if (!out) return;
+
+        function showVdomCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s2-step1")
+          ?.addEventListener("click", () => {
+            showVdomCard(
+              "#2563eb",
+              "#eff6ff",
+              `1️⃣ <b>Подія користувача змінює стан (<code>state</code>):</b><br>` +
+                `• Наприклад, клік по кнопці «Лайк» змінює лічильник <code>likes</code> з <code>10</code> на <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">11</mark>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s2-step2")
+          ?.addEventListener("click", () => {
+            showVdomCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `2️⃣ <b>React будує нове дерево Virtual DOM у пам'яті:</b><br>` +
+                `• Це звичайні легкі JS-об'єкти, створення яких займає долі мілісекунди (браузер ще нічого не перемальовує).`,
+            );
+          });
+
+        document
+          .getElementById("rc-s2-step3")
+          ?.addEventListener("click", () => {
+            showVdomCard(
+              "#16a34a",
+              "#dcfce7",
+              `3️⃣ <b>Алгоритм Diffing (Reconciliation) порівнює старий і новий знімки:</b><br>` +
+                `• React бачить: шапка, меню і текст посту не змінилися — змінився <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">тільки текст усередині &lt;span&gt;11&lt;/span&gt;</mark>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s2-step4")
+          ?.addEventListener("click", () => {
+            showVdomCard(
+              "#d97706",
+              "#fef9c3",
+              `4️⃣ <b>Оновлення реального DOM (Commit Phase):</b><br>` +
+                `• У справжній DOM-сторінці змінюється <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">лише один текстовий вузол</mark>, тому інтерфейс працює плавно без мерехтіння.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 3: Візуалізатор ролі React як View у схемі MVC
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s3-out");
+        if (!out) return;
+
+        function showMvcCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s3-view")?.addEventListener("click", () => {
+          showMvcCard(
+            "#2563eb",
+            "#eff6ff",
+            `👁️ <b>1. <code>React (View)</code> — шар відображення:</b><br>` +
+              `• Користувач бачить кнопку «Купити» на екрані та натискає на неї (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">User action</mark>).<br>` +
+              `• Сам React не змінює базу даних напряму — він лише передає сигнал про клік далі.`,
+          );
+        });
+
+        document.getElementById("rc-s3-ctrl")?.addEventListener("click", () => {
+          showMvcCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🎮 <b>2. <code>Controller</code> (<code>react-redux</code> / <code>dispatch</code>):</b><br>` +
+              `• Приймає дію користувача (<code>Action</code>), за потреби звертається до <b>API</b> сервера і віддає команду на оновлення даних у модель.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s3-model")
+          ?.addEventListener("click", () => {
+            showMvcCard(
+              "#16a34a",
+              "#dcfce7",
+              `🗄️ <b>3. <code>Model</code> (<code>Redux Store</code> — саме Model, не Modal!):</b><br>` +
+                `• Зберігає актуальний стан програми (список товарів у кошику, профіль юзера).<br>` +
+                `• Після зміни стану надсилає сповіщення (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Notify</mark>) підписаним компонентам.`,
+            );
+          });
+
+        document.getElementById("rc-s3-loop")?.addEventListener("click", () => {
+          showMvcCard(
+            "#d97706",
+            "#fef9c3",
+            `🔄 <b>4. Повернення в <code>React (View)</code>:</b><br>` +
+              `• React отримує оновлені дані з <code>Model</code> і автоматично перемальовує лічильник товарів у кошику (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Update</mark>).`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 4: Візуалізатор принципів та переваг React
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s4-out");
+        if (!out) return;
+
+        function showStrengthCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s4-soc")?.addEventListener("click", () => {
+          showStrengthCard(
+            "#2563eb",
+            "#eff6ff",
+            `🧱 <b>Поділ відповідальності всередині компонента:</b><br>` +
+              `• <b>JSX</b> відповідає за розмітку (кнопки, текст).<br>` +
+              `• <b>State (<code>useState</code>)</b> зберігає дані компонента.<br>` +
+              `• <b>Effects (<code>useEffect</code>)</b> ізолюють запити на сервер і таймери, щоб не змішувати їх із малюванням HTML.`,
+          );
+        });
+
+        document.getElementById("rc-s4-flow")?.addEventListener("click", () => {
+          showStrengthCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `⬇️ <b>Односпрямований потік даних (One-Way Data Flow):</b><br>` +
+              `• Дані течуть як водоспад: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Батько → Дитина (через props)</mark>.<br>` +
+              `• Дитина не може зламати дані батька напряму — вона лише викликає передану їй функцію-колбек (наприклад, <code>onLike()</code>).`,
+          );
+        });
+
+        document
+          .getElementById("rc-s4-reuse")
+          ?.addEventListener("click", () => {
+            showStrengthCard(
+              "#16a34a",
+              "#dcfce7",
+              `♻️ <b>Компоненти багаторазового використання:</b><br>` +
+                `• Один раз написали компонент <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;ProductCard /&gt;</mark> — і відмалювали 100 карток товарів із різними <code>props</code>.<br>` +
+                `• Так само легко підключаються готові бібліотеки компонентів (MUI, Chakra UI, shadcn/ui).`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 5: Візуалізатор механізму порівняння (Diffing) у React
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s5-out");
+        if (!out) return;
+
+        function showDiffCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s5-attr")?.addEventListener("click", () => {
+          showDiffCard(
+            "#2563eb",
+            "#eff6ff",
+            `🎯 <b>Один тип елемента (<code>&lt;div&gt;</code> → <code>&lt;div&gt;</code>):</b><br>` +
+              `• Реальний DOM-вузол <b>не видаляється</b> (фокус, скрол і внутрішній стан дітей зберігаються).<br>` +
+              `• React змінює лише один атрибут: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">class="after"</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s5-style")
+          ?.addEventListener("click", () => {
+            showDiffCard(
+              "#16a34a",
+              "#dcfce7",
+              `🎨 <b>Точкове оновлення об'єкта <code>style={{ ... }}</code>:</b><br>` +
+                `• Запам'ятайте синтаксис JSX: подвійні фігурні дужки <code>{{ }}</code> та <code>fontWeight</code> у camelCase.<br>` +
+                `• У реальному DOM змінюється тільки <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">style.color = "green"</mark>.`,
+            );
+          });
+
+        document.getElementById("rc-s5-tag")?.addEventListener("click", () => {
+          showDiffCard(
+            "#dc2626",
+            "#fee2e2",
+            `💥 <b>Різні типи елементів (<code>&lt;div&gt;</code> → <code>&lt;span&gt;</code>):</b><br>` +
+              `• Якщо тег змінився, React вважає це іншим деревом: <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">повністю знищує</mark> старий вузол разом зі станом усіх вкладених компонентів і створює новий.`,
+          );
+        });
+
+        document.getElementById("rc-s5-key")?.addEventListener("click", () => {
+          showDiffCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🔑 <b>Роль <code>key</code> при порівнянні списків:</b><br>` +
+              `• Унікальний <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">key={item.id}</mark> підказує алгоритму Diffing, який саме елемент додали чи видалили, щоб не перемальовувати весь список.`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 6: Візуалізатор правил синтаксису JSX (JavaScript XML)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s6-out");
+        if (!out) return;
+
+        function showJsxCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s6-braces")
+          ?.addEventListener("click", () => {
+            showJsxCard(
+              "#2563eb",
+              "#eff6ff",
+              `🧩 <b>Фігурні дужки <code>{ ... }</code> у JSX — портал у JavaScript:</b><br>` +
+                `• Усередині <code>{ }</code> працює будь-який JS-вираз: змінна <code>{prefilledEmail}</code>, математика <code>{price * count}</code> або тернарний оператор <code>{isAdmin ? "Адмін" : "Гість"}</code>.<br>` +
+                `• Важливо: у JSX пишуть просто <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">{x}</mark>, без знака долара <code>\${x}</code> як у шаблонних рядках.`,
+            );
+          });
+
+        document.getElementById("rc-s6-frag")?.addEventListener("click", () => {
+          showJsxCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `📦 <b>Один кореневий елемент і Fragment (<code>&lt;&gt;...&lt;/&gt;</code>):</b><br>` +
+              `• Компонент не може повернути два сусідні теги без обгортки (бо в JS функція повертає одне значення).<br>` +
+              `• Щоб не плодити зайві <code>&lt;div&gt;</code> у верстці, використовуйте порожній тег <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;&gt; ... &lt;/&gt;</mark> — він зникає при рендері в DOM.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s6-attrs")
+          ?.addEventListener("click", () => {
+            showJsxCard(
+              "#16a34a",
+              "#dcfce7",
+              `🏷️ <b>Атрибути та одиночні теги в JSX:</b><br>` +
+                `• Пишемо <code>className</code> замість <code>class</code>, <code>htmlFor</code> замість <code>for</code>, <code>onClick</code> замість <code>onclick</code>.<br>` +
+                `• Усі одиночні теги (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;input /&gt;</mark>, <code>&lt;img /&gt;</code>, <code>&lt;br /&gt;</code>) обов'язково закриваються слешем.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s6-compile")
+          ?.addEventListener("click", () => {
+            showJsxCard(
+              "#d97706",
+              "#fef9c3",
+              `⚙️ <b>Як браузер розуміє JSX:</b><br>` +
+                `• JSX — це лише зручний «синтаксичний цукор» для розробника.<br>` +
+                `• Vite автоматично компілює <code>&lt;button&gt;Log In!&lt;/button&gt;</code> у виклик JS-функції <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">jsx("button", { children: "Log In!" })</mark>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 7: Візуалізатор багаторазових компонентів (App #1 → App #2)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s7-out");
+        if (!out) return;
+
+        function showCompCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s7-lego")?.addEventListener("click", () => {
+          showCompCard(
+            "#2563eb",
+            "#eff6ff",
+            `🧱 <b>Принцип деталей LEGO:</b><br>` +
+              `• Замість копіювання 50 рядків HTML для кожної картки товару ви створюєте один компонент <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;ProductCard /&gt;</mark>.<br>` +
+              `• Якщо замовник попросить округлити кути карток — ви змінюєте код <b>в одному місці</b>, і оновлюються всі 100 карток на сайті.`,
+          );
+        });
+
+        document.getElementById("rc-s7-apps")?.addEventListener("click", () => {
+          showCompCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `📦 <b>Перенесення компонентів між додатками (App #1 → App #2):</b><br>` +
+              `• Коли компонент не прив'язаний до конкретних даних, його можна скопіювати або опублікувати як приватний <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">npm-пакет (UI-kit)</mark>.<br>` +
+              `• І основний сайт (<code>App #1</code>), і адмін-панель (<code>App #2</code>) використовують ті самі кнопки, модалки й інпути.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s7-uikit")
+          ?.addEventListener("click", () => {
+            showCompCard(
+              "#16a34a",
+              "#dcfce7",
+              `📚 <b>Величезна екосистема готових компонентів:</b><br>` +
+                `• Завдяки стандарту компонентів ви можете за 1 хвилину встановити через <code>npm i</code> готову дизайн-систему (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">MUI, Ant Design, shadcn/ui</mark>) і одразу використовувати їхні компоненти у своєму JSX.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 8: Візуалізатор готових UI-бібліотек компонентів (MUI)
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s8-out");
+        if (!out) return;
+
+        function showUiLibCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s8-speed")
+          ?.addEventListener("click", () => {
+            showUiLibCard(
+              "#2563eb",
+              "#eff6ff",
+              `⚡ <b>Швидкість збірки складних інтерфейсів:</b><br>` +
+                `• Замість написання автокомпліту, календаря, графіків і модалок з нуля ви берете готові компоненти <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">MUI / Ant Design</mark> і одразу підключаєте до них свої дані.`,
+            );
+          });
+
+        document.getElementById("rc-s8-a11y")?.addEventListener("click", () => {
+          showUiLibCard(
+            "#16a34a",
+            "#dcfce7",
+            `♿ <b>Невидима робота під капотом (Accessibility & Edge Cases):</b><br>` +
+              `• У готових бібліотеках уже враховані натискання <code>Esc</code>, фокус-пастки у модальних вікнах, мобільні тач-події та атрибути <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">ARIA для скрінрідерів</mark>.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s8-choice")
+          ?.addEventListener("click", () => {
+            showUiLibCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🧭 <b>Просте правило вибору бібліотеки:</b><br>` +
+                `• Робите адмінку, CRM або дашборд → беріть <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Material UI (MUI)</mark>.<br>` +
+                `• Верстаєте кастомний дизайн із Figma на Tailwind CSS → беріть <b>shadcn/ui</b> або <b>Radix UI</b>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 9: Візуалізатор інструментів стилізації в React
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s9-out");
+        if (!out) return;
+
+        function showStyleCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s9-modules")
+          ?.addEventListener("click", () => {
+            showStyleCard(
+              "#2563eb",
+              "#eff6ff",
+              `🛡️ <b>CSS Modules (<code>Button.module.css</code> або <code>.module.scss</code>):</b><br>` +
+                `• Ви пишете звичний CSS, але при імпорті <code>styles.btn</code> Vite перетворює клас на унікальний <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">_btn_x8k2p_1</mark>.<br>` +
+                `• Нуль конфліктів між компонентами та 100% швидкість нативного CSS.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s9-cssinjs")
+          ?.addEventListener("click", () => {
+            showStyleCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `💅 <b>CSS-in-JS (<code>styled-components</code> / <code>Emotion</code> / <code>JSS</code>):</b><br>` +
+                `• Стилі пишуться всередині JS-файлу за допомогою шаблонних рядків і мають прямий доступ до <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">props компонента</mark>.<br>` +
+                `• Зручно для динамічних тем, але створює додатковий шар роботи в браузері (runtime).`,
+            );
+          });
+
+        document
+          .getElementById("rc-s9-tailwind")
+          ?.addEventListener("click", () => {
+            showStyleCard(
+              "#16a34a",
+              "#dcfce7",
+              `⚡ <b>Tailwind CSS (Utility-First):</b><br>` +
+                `• Замість окремих <code>.css</code> файлів ви комбінуєте готові мікро-класи прямо в <code>className</code>.<br>` +
+                `• У фінальний бандл потрапляють <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">лише ті класи</mark>, які реально використані в проєкті.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s9-inline")
+          ?.addEventListener("click", () => {
+            showStyleCard(
+              "#d97706",
+              "#fef9c3",
+              `📐 <b>Інлайн-стилі <code>style={{ ... }}</code>:</b><br>` +
+                `• Не підтримують псевдокласи (<code>:hover</code>, <code>:focus</code>) та медіа-запити (<code>@media</code>).<br>` +
+                `• Використовуйте їх тільки для динамічних значень із JS, наприклад <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">style={{ width: progress + "%" }}</mark>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 10: Візуалізатор Real DOM та конвеєра рендерингу браузера
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s10-out");
+        if (!out) return;
+
+        function showRealDomCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s10-tree")
+          ?.addEventListener("click", () => {
+            showRealDomCard(
+              "#2563eb",
+              "#eff6ff",
+              `🌳 <b>Ієрархія Real DOM (приклад зі слайду):</b><br>` +
+                `• <code>document</code> → <code>&lt;html&gt;</code> → <code>&lt;body&gt;</code> → <code>&lt;ul class="list"&gt;</code> → <code>&lt;li class="list_item"&gt;List item&lt;/li&gt;</code>.<br>` +
+                `• Кожен вузол у цьому дереві — важкий браузерний об'єкт, напряму прив'язаний до малювання сторінки.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s10-reflow")
+          ?.addEventListener("click", () => {
+            showRealDomCard(
+              "#dc2626",
+              "#fee2e2",
+              `🐢 <b>Чому прямі зміни Real DOM дорогі:</b><br>` +
+                `• Коли ви змінюєте текст або розмір одного <code>&lt;li&gt;</code>, браузер запускає <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Reflow (перерахунок геометрії)</mark> та <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Repaint (перемальовку екрана)</mark>.<br>` +
+                `• На великих сторінках із тисячами елементів часті зміни викликають помітні «підвисання» інтерфейсу.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s10-batch")
+          ?.addEventListener("click", () => {
+            showRealDomCard(
+              "#16a34a",
+              "#dcfce7",
+              `⚡ <b>Як React вирішує проблему Real DOM:</b><br>` +
+                `• React спершу робить усі розрахунки в легкому <b>Virtual DOM</b> у пам'яті, знаходить мінімальну різницю (<b>Reconciliation</b>) і застосовує зміни до Real DOM <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">одним оптимізованим пакетом</mark>.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 11: Візуалізатор Virtual DOM (VDOM) та синхронізації з RDOM
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s11-out");
+        if (!out) return;
+
+        function showVdomConceptCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s11-ram")?.addEventListener("click", () => {
+          showVdomConceptCard(
+            "#2563eb",
+            "#eff6ff",
+            `🧠 <b>VDOM — креслення сторінки в оперативній пам'яті (RAM):</b><br>` +
+              `• Це звичайні JS-об'єкти <code>{ type, props }</code>, які не малюються на екрані напряму.<br>` +
+              `• Створювати і порівнювати тисячі таких об'єктів у пам'яті <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">в сотні разів швидше</mark>, ніж чіпати реальні теги браузера.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s11-diff")
+          ?.addEventListener("click", () => {
+            showVdomConceptCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🔍 <b>Як шукається різниця (Reconciliation):</b><br>` +
+                `• При зміні стану React будує нове дерево <code>New VDOM</code> і миттєво порівнює його з попереднім знімком <code>Old VDOM</code> у пам'яті (не чіпаючи повільний RDOM).`,
+            );
+          });
+
+        document
+          .getElementById("rc-s11-sync")
+          ?.addEventListener("click", () => {
+            showVdomConceptCard(
+              "#16a34a",
+              "#dcfce7",
+              `🔄 <b>Синхронізація з реальним DOM (RDOM):</b><br>` +
+                `• Знайшовши точні відмінності (наприклад, змінився лише атрибут <code>src</code> у картинки <code>dinosaur.png</code>), React <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">точково оновлює</mark> тільки цей вузол у RDOM без перемальовки решти сторінки.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 12: Візуалізатор Reconciliation та різниці між Re-render і Unmount
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s12-out");
+        if (!out) return;
+
+        function showReconCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s12-render")
+          ?.addEventListener("click", () => {
+            showReconCard(
+              "#2563eb",
+              "#eff6ff",
+              `⚙️ <b>1. Render Phase (Виклик JS-функцій компонентів):</b><br>` +
+                `• При зміні даних React викликає функції компонентів, щоб отримати новий знімок Virtual DOM.<br>` +
+                `• На цьому етапі <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">жоден тег у браузері ще не змінюється</mark>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s12-diff")
+          ?.addEventListener("click", () => {
+            showReconCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `🔍 <b>2. Reconciliation (Алгоритм узгодження):</b><br>` +
+                `• React порівнює старе й нове дерево вузлів (1 → 2, 3 → 4, 5) і виявляє, що змінився тільки вузол <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">#4</mark>, а вузли #1, #2, #3 і #5 залишилися ідентичними.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s12-commit")
+          ?.addEventListener("click", () => {
+            showReconCard(
+              "#16a34a",
+              "#dcfce7",
+              `🎯 <b>3. Commit Phase (Робота бібліотеки ReactDOM):</b><br>` +
+                `• <code>ReactDOM</code> отримує готовий список змін і точково оновлює у справжньому DOM браузера <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">тільки вузол #4</mark>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s12-mount")
+          ?.addEventListener("click", () => {
+            showReconCard(
+              "#d97706",
+              "#fef9c3",
+              `🛡️ <b>4. Головний висновок: Re-render ≠ Unmount + Mount:</b><br>` +
+                `• Повторний рендер — це лише перерахунок результату функції в пам'яті.<br>` +
+                `• Компонент <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">не знищується і не втрачає свій state</mark>, доки залишається на своєму місці в дереві.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 13: Візуалізатор React Developer Tools та Redux DevTools
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s13-out");
+        if (!out) return;
+
+        function showDevToolsCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s13-comp")
+          ?.addEventListener("click", () => {
+            showDevToolsCard(
+              "#2563eb",
+              "#eff6ff",
+              `⚛️ <b>Вкладка <code>Components</code> (React DevTools):</b><br>` +
+                `• Натисніть іконку прицілу, клікніть на кнопку на сторінці — і ви миттєво побачите її <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">props, hooks (state) та файл коду</mark>.<br>` +
+                `• Значення <code>state</code> можна змінити подвійним кліком прямо в панелі DevTools.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s13-prof")
+          ?.addEventListener("click", () => {
+            showDevToolsCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `⏱️ <b>Вкладка <code>Profiler</code> (React DevTools):</b><br>` +
+                `• Натисніть кнопку запису (кружечок), поклікайте по інтерфейсу й зупиніть запис.<br>` +
+                `• Графік <b>Flamegraph / Ranked</b> покаже в мілісекундах (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">наприклад, 5.4ms</mark>), який компонент рендериться найдовше.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s13-redux")
+          ?.addEventListener("click", () => {
+            showDevToolsCard(
+              "#16a34a",
+              "#dcfce7",
+              `🕰️ <b>Розширення <code>Redux DevTools</code>:</b><br>` +
+                `• Фіксує кожну дію користувача (<code>Action</code>) зліва та показує, як змінився глобальний <code>Store</code> справа.<br>` +
+                `• Дозволяє натиснути <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Jump (Подорож у часі)</mark> і відкотити стан сайту на кілька кроків назад.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 14: Візуалізатор Vite, структури проєкту та HMR
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s14-out");
+        if (!out) return;
+
+        function showViteCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s14-esm")?.addEventListener("click", () => {
+          showViteCard(
+            "#2563eb",
+            "#eff6ff",
+            `⚡ <b>Миттєвий старт сервера (Native ESM):</b><br>` +
+              `• Vite не витрачає час на збірку всього сайту перед запуском — він віддає модулі браузеру на вимогу (<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">ready in ~300ms</mark>), тому сервер стартує миттєво навіть у великих проєктах.`,
+          );
+        });
+
+        document.getElementById("rc-s14-hmr")?.addEventListener("click", () => {
+          showViteCard(
+            "#7c3aed",
+            "#f5f3ff",
+            `🔥 <b>HMR (Hot Module Replacement — миттєве оновлення):</b><br>` +
+              `• Ви змінили текст або стиль у <code>App.jsx</code> і натиснули <code>Cmd + S</code> — Vite точково оновлює модуль у браузері <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">без перезавантаження сторінки</mark> (навіть введений текст у формах не зникає!).`,
+          );
+        });
+
+        document
+          .getElementById("rc-s14-files")
+          ?.addEventListener("click", () => {
+            showViteCard(
+              "#16a34a",
+              "#dcfce7",
+              `🔗 <b>Як пов'язані три головні файли проєкту:</b><br>` +
+                `• <code>index.html</code> містить <code>&lt;div id="root"&gt;</code> → <code>src/main.jsx</code> знаходить цей <code>#root</code> і монтує туди головний компонент <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;App /&gt;</mark> із файлу <code>src/App.jsx</code>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s14-build")
+          ?.addEventListener("click", () => {
+            showViteCard(
+              "#d97706",
+              "#fef9c3",
+              `📦 <b>Production Build (<code>npm run build</code>):</b><br>` +
+                `• Коли сайт готовий до публікації, Vite (на базі Rolldown) стискає весь JSX і CSS у мініатюрні оптимізовані файли в папці <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">dist/</mark>, готові до завантаження на будь-який хостинг (Vercel, Netlify, GitHub Pages).`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 15: Інтерактивна перевірка NumberDescriber та AgeCheck зі слайду
+      // =========================================================================
+      (() => {
+        const numInput = document.getElementById("rc-s15-num");
+        const ageInput = document.getElementById("rc-s15-age");
+        const runBtn = document.getElementById("rc-s15-run");
+        const out = document.getElementById("rc-s15-out");
+        if (!numInput || !ageInput || !runBtn || !out) return;
+
+        function renderPreview() {
+          const n = Number(numInput.value) || 0;
+          const age = Number(ageInput.value) || 0;
+
+          const descHtml =
+            n % 2 === 0
+              ? `<strong>even (парне)</strong>`
+              : `<i>odd (непарне)</i>`;
+
+          const ageHtml =
+            age >= 18
+              ? `<span style="color:#15803d;font-weight:bold;">You're adult. Age: ${age}</span> (спрацював перший <code>if</code> — Early Return)`
+              : `<p style="display:inline;color:#b45309;font-weight:bold;">You're kid! Age: ${age}</p> (спрацював фінальний <code>return</code>)`;
+
+          out.style.borderColor = "#2563eb";
+          out.style.backgroundColor = "#eff6ff";
+          out.innerHTML =
+            `🔢 <b>Результат <code>&lt;NumberDescriber number={${n}} /&gt;</code>:</b> ` +
+            `<mark style="background:#fde047;padding:1px 6px;border-radius:4px;">${n} is an ${descHtml} number</mark><br><br>` +
+            `👤 <b>Результат <code>&lt;App /&gt;</code> при <code>age = ${age}</code>:</b> ${ageHtml}`;
+        }
+
+        runBtn.addEventListener("click", renderPreview);
+      })();
+      // =========================================================================
+      // Секція 16: Візуалізатор розділення відповідальності та createRoot()
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s16-out");
+        if (!out) return;
+
+        function showSocCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document.getElementById("rc-s16-soc")?.addEventListener("click", () => {
+          showSocCard(
+            "#2563eb",
+            "#eff6ff",
+            `🧩 <b>Реальне розділення відповідальності (Separation of Concerns):</b><br>` +
+              `• Кнопка, її зовнішній вигляд і її реакція на клік — це <b>одна спільна відповідальність</b>.<br>` +
+              `• Помістивши їх в один файл <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">LikeButton.jsx</mark>, ви робите компонент автономним і легким для перенесення.`,
+          );
+        });
+
+        document
+          .getElementById("rc-s16-notall")
+          ?.addEventListener("click", () => {
+            showSocCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `⚖️ <b>Чому «але не завжди і не всю логіку»:</b><br>` +
+                `• <b>Не завжди:</b> прості компоненти (наприклад, <code>&lt;Icon /&gt;</code> або <code>&lt;Footer /&gt;</code>) можуть містити лише JSX без жодного <code>if</code> чи <code>useState</code>.<br>` +
+                `• <b>Не всю:</b> складні запити до API та бізнес-розрахунки виносять у <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">кастомні хуки та сервіси</mark>, щоб не перевантажувати компонент.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s16-root")
+          ?.addEventListener("click", () => {
+            showSocCard(
+              "#16a34a",
+              "#dcfce7",
+              `🚀 <b>Міст між HTML та React (<code>createRoot</code>):</b><br>` +
+                `• <code>ReactDOM.createRoot(document.getElementById("root"))</code> бере порожній <code>&lt;div id="root"&gt;</code> зі сторінки <code>index.html</code> і перетворює його на «корінь», яким керує React.<br>` +
+                `• Виклик <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">root.render(&lt;App /&gt;)</mark> запускає перший рендер усього вашого додатку.`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 17: Візуалізатор закриття тегів у JSX та React Fragments
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s17-out");
+        if (!out) return;
+
+        function showClosingCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s17-self")
+          ?.addEventListener("click", () => {
+            showClosingCard(
+              "#2563eb",
+              "#eff6ff",
+              `🏷️ <b>Правило XML для порожніх тегів:</b><br>` +
+                `• У JSX кожен одинарний тег повинен закінчуватися на <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">/&gt;</mark>: <code>&lt;img src={user.avatarUrl} /&gt;</code>, <code>&lt;input /&gt;</code>, <code>&lt;br /&gt;</code>.<br>` +
+                `• Якщо забути слеш <code>/</code>, збирач Vite одразу зупиниться з помилкою <i>SyntaxError</i>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s17-frag")
+          ?.addEventListener("click", () => {
+            showClosingCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `👻 <b>Контейнер <code>&lt;div&gt;</code> проти невидимого <code>&lt;&gt;...&lt;/&gt;</code>:</b><br>` +
+                `• <code>&lt;div&gt;</code> створює реальний блок у DOM браузера (інколи це ламає Flexbox/Grid або таблиці).<br>` +
+                `• <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">React Fragment (&lt;&gt;...&lt;/&gt;)</mark> об'єднує дочірні елементи в JSX, але зникає при рендері в DOM.`,
+            );
+          });
+
+        document.getElementById("rc-s17-asi")?.addEventListener("click", () => {
+          showClosingCard(
+            "#dc2626",
+            "#fee2e2",
+            `⚠️ <b>Чому пишуть <code>return ( ... )</code> з круглими дужками:</b><br>` +
+              `• Якщо написати <code>return</code>, а відкриваючий тег <code>&lt;div&gt;</code> перенести на новий рядок без дужки <code>(</code>, рушій JS прочитає це як <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">return; (вихід з функції)</mark> і на екрані буде порожній білий лист!`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 18: Візуалізатор атрибутів та виразів у JSX
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s18-out");
+        if (!out) return;
+
+        function showAttrCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s18-quotes")
+          ?.addEventListener("click", () => {
+            showAttrCard(
+              "#2563eb",
+              "#eff6ff",
+              `🔤 <b>Лапки <code>""</code> — лише для статичного тексту:</b><br>` +
+                `• Запис <code>&lt;div className="card" tabIndex="0"&gt;</code> передає звичайні текстові рядки (<code>typeof === "string"</code>).`,
+            );
+          });
+
+        document
+          .getElementById("rc-s18-braces")
+          ?.addEventListener("click", () => {
+            showAttrCard(
+              "#7c3aed",
+              "#f5f3ff",
+              `⚙️ <b>Фігурні дужки <code>{}</code> — вікно у світ JavaScript:</b><br>` +
+                `• Усередину <code>{}</code> можна підставити змінну <code>{user.avatarUrl}</code>, число <code>{42}</code>, виклик функції <code>{formatPrice(100)}</code> або умову <code>{isAdmin ? "Адмін" : "Гість"}</code>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s18-trap")
+          ?.addEventListener("click", () => {
+            showAttrCard(
+              "#dc2626",
+              "#fee2e2",
+              `🚨 <b>Класична помилка <code>src="{user.avatarUrl}"</code>:</b><br>` +
+                `• Якщо загорнути фігурні дужки в лапки, React не буде обчислювати змінну, а підставить в HTML буквальний рядок <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"{user.avatarUrl}"</mark>, і зображення не завантажиться!`,
+            );
+          });
+
+        document
+          .getElementById("rc-s18-camel")
+          ?.addEventListener("click", () => {
+            showAttrCard(
+              "#16a34a",
+              "#dcfce7",
+              `🐫 <b>Чому <code>className</code>, <code>htmlFor</code> та <code>tabIndex</code>:</b><br>` +
+                `• JSX компілюється у JS-об'єкти, де слова <code>class</code> і <code>for</code> зайняті синтаксисом мови JavaScript.<br>` +
+                `• Тому ReactDOM використовує <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">camelCase</mark> для всіх атрибутів (крім <code>data-*</code> та <code>aria-*</code>).`,
+            );
+          });
+      })();
+      // =========================================================================
+      // Секція 19: Інтерактивна перевірка виразів у JSX та formatName(user)
+      // =========================================================================
+      (() => {
+        const firstInput = document.getElementById("rc-s19-first");
+        const lastInput = document.getElementById("rc-s19-last");
+        const runBtn = document.getElementById("rc-s19-run");
+        const out = document.getElementById("rc-s19-out");
+        if (!firstInput || !lastInput || !runBtn || !out) return;
+
+        function formatName(user) {
+          return `${user.firstName} ${user.lastName}`.trim();
+        }
+
+        function escapeHtml(str) {
+          return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        runBtn.addEventListener("click", () => {
+          const user = {
+            firstName: firstInput.value || "Josh",
+            lastName: lastInput.value || "Perez",
+          };
+
+          const formatted = escapeHtml(formatName(user));
+
+          out.style.borderColor = "#2563eb";
+          out.style.backgroundColor = "#eff6ff";
+          out.innerHTML =
+            `🧩 <b>Об'єкт у пам'яті:</b> <code>{ firstName: "${escapeHtml(user.firstName)}", lastName: "${escapeHtml(user.lastName)}" }</code><br><br>` +
+            `🎯 <b>Результат рендеру <code>&lt;h1&gt;Hello, {formatName(user)}!&lt;/h1&gt;</code>:</b><br>` +
+            `<div style="font-size: 1.25rem; font-weight: 700; margin-top: 6px; color: #0f172a;">Hello, <mark style="background:#fde047;padding:1px 6px;border-radius:4px;">${formatted}</mark>!</div>`;
+        });
+      })();
+      // =========================================================================
+      // Секція 20: Візуалізатор правила великої літери (PascalCase) у JSX
+      // =========================================================================
+      (() => {
+        const out = document.getElementById("rc-s20-out");
+        if (!out) return;
+
+        function showNamingCard(border, bg, html) {
+          out.style.borderColor = border;
+          out.style.backgroundColor = bg;
+          out.innerHTML = html;
+        }
+
+        document
+          .getElementById("rc-s20-html")
+          ?.addEventListener("click", () => {
+            showNamingCard(
+              "#2563eb",
+              "#eff6ff",
+              `🏷️ <b>Мала літера <code>&lt;div&gt;</code> — рядок для браузера:</b><br>` +
+                `• Компілятор перетворює тег у <code>React.createElement(<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">"div"</mark>, ...)</code> (перший аргумент у лапках — це рядок).<br>` +
+                `• Браузер малює стандартний блок <code>&lt;div&gt;</code>.`,
+            );
+          });
+
+        document
+          .getElementById("rc-s20-comp")
+          ?.addEventListener("click", () => {
+            showNamingCard(
+              "#16a34a",
+              "#dcfce7",
+              `⚛️ <b>Велика літера <code>&lt;Hello toWhat="Світ" /&gt;</code> — виклик функції:</b><br>` +
+                `• Компілятор перетворює тег у <code>React.createElement(<mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">Hello</mark>, { toWhat: "Світ" })</code> (без лапок — це посилання на JS-функцію!).<br>` +
+                `• React запускає функцію <code>Hello(props)</code> і виводить: <b>«Привіт, Світ!»</b>.`,
+            );
+          });
+
+        document.getElementById("rc-s20-err")?.addEventListener("click", () => {
+          showNamingCard(
+            "#dc2626",
+            "#fee2e2",
+            `🚨 <b>Пастка малої літери <code>&lt;hello toWhat="Світ" /&gt;</code>:</b><br>` +
+              `• Оскільки перша літера маленька, React сприймає <code>hello</code> як невідомий HTML-тег і створює порожній елемент <mark style="background:#fde047;padding:1px 6px;border-radius:4px;font-weight:bold;">&lt;hello towhat="Світ"&gt;&lt;/hello&gt;</mark>.<br>` +
+              `• Ваша функція <code>function hello()</code> взагалі не буде викликана, а на екрані буде порожнеча!`,
+          );
+        });
+      })();
+      // =========================================================================
+      // Секція 21: Інтерактивний макет TODO-листа (App -> Form + List -> Item)
+      // =========================================================================
+      (() => {
+        const input = document.getElementById("rc-s21-input");
+        const addBtn = document.getElementById("rc-s21-add");
+        const list = document.getElementById("rc-s21-list");
+        if (!input || !addBtn || !list) return;
+
+        let todos = [
+          { id: 1, text: "Learn React (<Item /> #1)", done: false },
+          { id: 2, text: "Learn React (<Item /> #2)", done: false },
+          { id: 3, text: "Learn React (<Item /> #3)", done: false },
+        ];
+
+        function escapeHtml(str) {
+          return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        function renderTodoList() {
+          list.innerHTML = todos
+            .map(
+              (item) => `
+              <li style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;">
+                <span style="text-decoration:${item.done ? "line-through" : "none"};color:${item.done ? "#64748b" : "#0f172a"};font-weight:500;">
+                  ${escapeHtml(item.text)}
+                </span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" data-action="done" data-id="${item.id}" style="background:#15803d;padding:4px 10px;font-size:0.85rem;">Done</button>
+                  <button type="button" data-action="delete" data-id="${item.id}" style="background:#dc2626;padding:4px 10px;font-size:0.85rem;">Delete</button>
+                </div>
+              </li>`,
+            )
+            .join("");
+        }
+
+        addBtn.addEventListener("click", () => {
+          const val = input.value.trim();
+          if (!val) return;
+          todos.push({ id: Date.now(), text: val, done: false });
+          input.value = "";
+          renderTodoList();
+        });
+
+        list.addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          const id = Number(btn.dataset.id);
+          const action = btn.dataset.action;
+
+          if (action === "done") {
+            todos = todos.map((t) =>
+              t.id === id ? { ...t, done: !t.done } : t,
+            );
+          } else if (action === "delete") {
+            todos = todos.filter((t) => t.id !== id);
+          }
+          renderTodoList();
+        });
+
+        renderTodoList();
+      })();
+    </script>
+  </body>
+</html>
