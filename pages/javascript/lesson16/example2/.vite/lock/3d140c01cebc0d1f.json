@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/Users/oleksiidomianych/Workspace/Hillel_27.10.2026/lesson16",
+  "configFile": null,
+  "mode": "development",
+  "pid": 39717,
+  "startTime": "darwin:Fri Dec 18 17:15:54 2026",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}

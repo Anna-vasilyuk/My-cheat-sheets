@@ -1,0 +1,13 @@
+@import "../node_modules/bootstrap/dist/css/bootstrap.css";
+
+.listWrapper {
+  margin: 0;
+  padding: 0;
+}
+
+.listItem {
+  border: 1px solid blue;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 4px;
+}
